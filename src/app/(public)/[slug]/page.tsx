@@ -79,9 +79,11 @@ export default async function HomePage({ params }: Props) {
   const on = (id: SectionId) => !sec[id].hidden;
   const media = resolveHomeMedia(site, readBackground(profile), blocks);
   const rows = listBlocks(blocks, "home");
-  const projects = homeProjects(blocks);
-  const writing = homeWriting(blocks);
   const showcase = homeShowcase(blocks);
+  // A project that is in the Showcase is not shown again in the Projects section of Home.
+  const inShowcase = new Set(showcase.map((b) => b.id));
+  const projects = homeProjects(blocks).filter((b) => !inShowcase.has(b.id));
+  const writing = homeWriting(blocks);
   const countdown = homeCountdown(blocks);
   const autoplay = style.motion !== "off";
   const [biblia, designs, github, shop, articles] = await Promise.all([
