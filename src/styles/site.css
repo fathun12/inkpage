@@ -282,6 +282,35 @@
   }
 }
 
+/* Gallery: like the hero, the photos drift slower than the page and zoom while the gallery crosses the screen.
+   Normal size in the middle of the screen, zoomed at both ends. Only transform, so the height of the page never changes. */
+.site-gallery {
+  view-timeline-name: --site-gallery;
+}
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .site-gallery-media {
+    animation: site-gallery-drift linear both;
+    animation-timeline: --site-gallery;
+    animation-range: cover 0% cover 100%;
+  }
+}
+@keyframes site-gallery-drift {
+  0% {
+    transform: translateY(-6svh) scale(var(--site-gallery-zoom, 1.4));
+  }
+  50% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(6svh) scale(var(--site-gallery-zoom, 1.4));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-gallery-media {
+    animation: none !important;
+  }
+}
+
 [data-motion="off"] *,
 [data-motion="off"] *::before,
 [data-motion="off"] *::after {

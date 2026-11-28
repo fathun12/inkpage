@@ -26,14 +26,14 @@ export function FadeGallery({ images, seconds = 6, autoplay = true, credits = {}
     <section
       id="gallery"
       aria-label="Gallery"
-      className="relative h-[calc(var(--site-vh,100svh)*0.8)] w-full overflow-hidden site-black"
+      className="site-gallery relative h-[calc(var(--site-vh,100svh)*0.8)] w-full overflow-hidden site-black"
     >
       {images.map((src, i) => (
         <Img
           key={`${src}-${i}`}
           src={src}
           loading={i === 0 ? "eager" : "lazy"}
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-[1400ms] ease-out ${
+          className={`site-gallery-media absolute inset-0 size-full object-cover transition-opacity duration-[1400ms] ease-out ${
             i === at ? "opacity-100" : "opacity-0"
           }`}
         />
