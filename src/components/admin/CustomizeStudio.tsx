@@ -1300,6 +1300,26 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             hint="Height of the big photos. Auto uses the shape that suits the layout."
             onChange={(projectMedia) => setStyle({ projectMedia })}
           />
+          {draft.style.projectWideView === "line" && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-ink-soft">Size on Home</span>
+              <div className="flex flex-wrap gap-2">
+                {projectSizes.map((m) => (
+                  <label key={m} className={pill}>
+                    <input
+                      type="radio"
+                      value={m}
+                      checked={draft.style.projectSize === m}
+                      onChange={() => setStyle({ projectSize: m })}
+                      className="sr-only"
+                    />
+                    {projectSizeLabels[m]}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-soft">{projectSizeHints[draft.style.projectSize]}</p>
+            </div>
+          )}
         </>
       )}
       {projectStack && (
@@ -1466,7 +1486,8 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             : bibliaViewHints[draft.style.bibliaView]}
         </p>
       </div>
-      {!bibliaWide && draft.style.bibliaView === "grid" && (
+      {((!bibliaWide && draft.style.bibliaView === "grid") ||
+        (bibliaWide && draft.style.bibliaWideView === "line")) && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-ink-soft">Size on Home</span>
           <div className="flex flex-wrap gap-2">

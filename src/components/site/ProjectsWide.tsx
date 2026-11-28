@@ -5,7 +5,7 @@ import { pickHomeMedia, readProjectItem, type ProjectFile, type ProjectItem } fr
 import type { Block } from "@/types/block";
 import { Downloads, TextLinks } from "./Downloads";
 import { MediaSlider } from "./MediaSlider";
-import { ItemMedia } from "./ProjectCard";
+import { ItemMedia, ProjectCard } from "./ProjectCard";
 import { Reveal } from "./Reveal";
 
 type Entry = {
@@ -263,6 +263,22 @@ function Sheet({ entries, height }: Shape) {
   );
 }
 
+// One row: every project side by side, each card as big as in Centered (photos on the left, text on the right).
+// If they do not all fit, the row slides by itself and has arrows (only then). data-project-mode makes Size apply.
+function Line({ blocks, height, slide }: { blocks: Block[]; height: number; slide: Slide }) {
+  return (
+    <div data-project-mode="home">
+      <MediaSlider count={blocks.length} seconds={slide.seconds} autoplay={slide.autoplay} inset hideWhenFits gap="gap-8">
+        {blocks.map((block, i) => (
+          <li key={block.id} className="w-full shrink-0 snap-start sm:w-[min(100%,60rem)]">
+            <ProjectCard block={block} mode="home" first={i === 0} total={blocks.length} mediaHeight={height} />
+          </li>
+        ))}
+      </MediaSlider>
+    </div>
+  );
+}
+
 // The Full width forms of the Projects section (edge to edge, no side space). Chosen in Customize.
 export function ProjectsWide({
   view,
@@ -281,6 +297,9 @@ export function ProjectsWide({
 }) {
   const entries = prepare(blocks);
   if (entries.length === 0) return null;
+  if (view === "line") {
+    return <Line blocks={entries.map((e) => e.block)} height={height} slide={slide} />;
+  }
   if (view === "split") return <Split entries={entries} height={height} />;
   if (view === "filmstrip") return <Filmstrip entries={entries} height={height} slide={slide} />;
   if (view === "sheet") return <Sheet entries={entries} height={height} />;

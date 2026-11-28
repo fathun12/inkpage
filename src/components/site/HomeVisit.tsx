@@ -27,29 +27,58 @@ const gridCols: Record<VisitSize, string> = {
   large: "sm:grid-cols-2",
 };
 
+// The original card: the name, the text and a Visit button. Used by Grid and by the One row layout.
+function Card({ item }: { item: VisitItem }) {
+  return (
+    <Reveal variant="still" className="flex h-full flex-col items-start">
+      <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
+      {item.body && <p className="mt-3 max-w-md whitespace-pre-line text-sm text-ink-soft">{item.body}</p>}
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Visit ${item.name}`}
+        className={`${button} mt-6`}
+      >
+        <span>Visit</span>
+        <span aria-hidden>↗</span>
+      </a>
+    </Reveal>
+  );
+}
+
 // Centered, Grid: the original cards, with Size.
 function Grid({ items, size }: { items: VisitItem[]; size: VisitSize }) {
   return (
     <ul className={`mx-auto grid max-w-5xl gap-x-8 gap-y-10 px-5 sm:px-8 site-pb ${gridCols[size]}`}>
       {items.map((item, i) => (
         <li key={`${item.url}-${i}`} className="border-t border-line pt-6">
-          <Reveal variant="still" className="flex h-full flex-col items-start">
-            <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
-            {item.body && <p className="mt-3 max-w-md whitespace-pre-line text-sm text-ink-soft">{item.body}</p>}
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Visit ${item.name}`}
-              className={`${button} mt-6`}
-            >
-              <span>Visit</span>
-              <span aria-hidden>↗</span>
-            </a>
-          </Reveal>
+          <Card item={item} />
         </li>
       ))}
     </ul>
+  );
+}
+
+// Width of one card in the One row layout: the same as in the Centered grid (Size). One across on a phone.
+const lineWidth: Record<VisitSize, string> = {
+  small: "w-full sm:w-[13.5rem]",
+  medium: "w-full sm:w-[18.5rem]",
+  large: "w-full sm:w-[29rem]",
+};
+
+// Full width, One row: all cards in one row at their normal size, edge to edge. If they do not fit, it slides by itself.
+function Line({ items, seconds, size }: { items: VisitItem[]; seconds: number; size: VisitSize }) {
+  return (
+    <div className="site-pb">
+      <MediaSlider count={items.length} seconds={seconds} inset hideWhenFits gap="gap-6 sm:gap-8">
+        {items.map((item, i) => (
+          <li key={`${item.url}-${i}`} className={`shrink-0 border-t border-line pt-6 ${lineWidth[size]}`}>
+            <Card item={item} />
+          </li>
+        ))}
+      </MediaSlider>
+    </div>
   );
 }
 
@@ -206,7 +235,9 @@ export function HomeVisit({
   let body: ReactNode;
   if (wide) {
     body =
-      wideView === "slide" ? (
+      wideView === "line" ? (
+        <Line items={items} seconds={seconds} size={size} />
+      ) : wideView === "slide" ? (
         <Slides items={items} seconds={seconds} wide />
       ) : wideView === "stack" ? (
         <Stack items={items} />

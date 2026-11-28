@@ -328,10 +328,11 @@ export type ArticleLeadMotion = (typeof articleLeadMotions)[number];
 
 // The Projects section of Home. List, Grid and Slider (Centered) are the original forms.
 // Mode (Centered or Full width), the title place, the fonts, the title sizes and the Stack ratio reuse the names above.
-export const projectWideViews = ["stack", "stackslide", "split", "filmstrip", "sheet"] as const;
+export const projectWideViews = ["stack", "stackslide", "split", "filmstrip", "sheet", "line"] as const;
 export type ProjectWideView = (typeof projectWideViews)[number];
 
 export const projectWideViewLabels: Record<ProjectWideView, string> = {
+  line: "One row",
   stack: "Stack",
   stackslide: "Stack slide",
   split: "Split",
@@ -340,6 +341,7 @@ export const projectWideViewLabels: Record<ProjectWideView, string> = {
 };
 
 export const projectWideViewHints: Record<ProjectWideView, string> = {
+  line: "All projects side by side in one row, each at the normal size, edge to edge. If they do not fit, the row slides by itself and has arrows.",
   stack: "One project per row: one photo across the whole screen, then its number, title, text and buttons.",
   stackslide: "Like Stack, but one project at a time across the whole screen. It slides by itself and has arrows.",
   split: "Photo on one half of the screen, text on the other half. The sides swap on each project.",
@@ -371,15 +373,17 @@ export const bibliaSizeHints: Record<WritingSize, string> = {
   large: "Three covers per row on a wide screen.",
 };
 
-export const bibliaWideViews = ["row", "feature"] as const;
+export const bibliaWideViews = ["row", "feature", "line"] as const;
 export type BibliaWideView = (typeof bibliaWideViews)[number];
 
 export const bibliaWideViewLabels: Record<BibliaWideView, string> = {
+  line: "One row",
   row: "Row",
   feature: "Feature",
 };
 
 export const bibliaWideViewHints: Record<BibliaWideView, string> = {
+  line: "All covers in one row at the normal size (see Size), edge to edge. If they do not fit, the row slides by itself and has arrows.",
   row: "All covers in one row, edge to edge. The title shows on hover (always on a phone).",
   feature:
     "One book big at a time across the whole screen, its cover whole and never cropped. It slides by itself and has arrows.",
@@ -469,16 +473,18 @@ export const visitViewHints: Record<VisitView, string> = {
   slider: "One site big at a time. It slides by itself and has arrows.",
 };
 
-export const visitWideViews = ["edge", "stack", "slide"] as const;
+export const visitWideViews = ["edge", "stack", "slide", "line"] as const;
 export type VisitWideView = (typeof visitWideViews)[number];
 
 export const visitWideViewLabels: Record<VisitWideView, string> = {
+  line: "One row",
   edge: "Edge index",
   stack: "Stack",
   slide: "Site slide",
 };
 
 export const visitWideViewHints: Record<VisitWideView, string> = {
+  line: "All sites in one row, each card at the normal size (see Size), edge to edge. If they do not fit, the row slides by itself and has arrows.",
   edge: "Like Index, but the rows and the lines run edge to edge.",
   stack: "Every site is a block across the whole screen, its name huge, with the text and Visit under it.",
   slide: "One site at a time across the whole screen, its name huge. It slides by itself and has arrows.",

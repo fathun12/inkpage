@@ -175,6 +175,28 @@ function Feature({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
   );
 }
 
+// Width of one cover in the One row layout: the same as in the Centered grid (Size). Two across on a phone.
+const lineWidth: Record<WritingSize, string> = {
+  small: "w-[calc((100%-0.75rem)/2)] sm:w-36",
+  medium: "w-[calc((100%-0.75rem)/2)] sm:w-56",
+  large: "w-[calc((100%-0.75rem)/2)] sm:w-72",
+};
+
+// Full width: all covers in one row at their normal size, edge to edge. If they do not fit, it slides by itself.
+function Line({ books, seconds, size }: { books: BibliaBook[]; seconds: number; size: WritingSize }) {
+  return (
+    <MediaSlider count={books.length} seconds={seconds} inset hideWhenFits gap="gap-3 sm:gap-5">
+      {books.map((book) => (
+        <li key={book.slug} className={`shrink-0 pt-1 ${lineWidth[size]}`}>
+          <Reveal variant="still">
+            <BibliaCard book={book} />
+          </Reveal>
+        </li>
+      ))}
+    </MediaSlider>
+  );
+}
+
 type Props = {
   data: BibliaData;
   title: string;
@@ -223,7 +245,13 @@ export function HomeBiblia({
 
   const body = wide ? (
     <div className="site-pb">
-      {wideView === "feature" ? <Feature books={books} seconds={seconds} /> : <Row books={books} />}
+      {wideView === "feature" ? (
+        <Feature books={books} seconds={seconds} />
+      ) : wideView === "line" ? (
+        <Line books={books} seconds={seconds} size={size} />
+      ) : (
+        <Row books={books} />
+      )}
     </div>
   ) : view === "shelf" ? (
     <div className="mx-auto max-w-5xl px-5 pt-4 sm:px-8 site-pb">
