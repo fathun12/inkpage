@@ -47,6 +47,8 @@ export function useSlider<T extends HTMLElement>(count: number, seconds: number)
   const dragging = useRef(false);
   const dragged = useRef(false);
   const lastActive = useRef(0);
+  // False while the row is out of the screen: it does not slide by itself there (nobody sees it).
+  const visible = useRef(true);
 
   const stop = useCallback(() => {
     if (raf.current) cancelAnimationFrame(raf.current);
@@ -115,14 +117,29 @@ export function useSlider<T extends HTMLElement>(count: number, seconds: number)
   useEffect(() => {
     if (count < 2) return;
     if (window.matchMedia(REDUCED).matches) return;
+    const el = track.current;
     lastActive.current = Date.now();
+    // Out of the screen it does not slide. Each time it comes into view it waits "seconds" again.
+    let watch: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      visible.current = false;
+      watch = new IntersectionObserver((entries) => {
+        const entry = entries[entries.length - 1];
+        visible.current = entry.isIntersecting;
+        if (entry.isIntersecting) lastActive.current = Date.now();
+      });
+      watch.observe(el);
+    }
     const id = window.setInterval(() => {
-      if (document.hidden || paused.current || dragging.current || raf.current) return;
+      if (document.hidden || !visible.current || paused.current || dragging.current || raf.current) return;
       if (Date.now() - lastActive.current < seconds * 1000) return;
       lastActive.current = Date.now();
       step(1);
     }, 200);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      watch?.disconnect();
+    };
   }, [count, seconds, step]);
 
   useEffect(() => () => stop(), [stop]);
