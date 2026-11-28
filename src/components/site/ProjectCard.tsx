@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
 import { projectLayout, ratioAspect } from "@/config/item-data";
 import { routes } from "@/config/site";
 import { pickHomeMedia, readProjectItem, type ProjectFile } from "@/lib/item-data";
@@ -53,16 +54,7 @@ export function ItemMedia({
       style={frame}
     >
       {file.kind === "video" ? (
-        <video
-          src={file.url}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload={eager ? "auto" : "metadata"}
-          aria-hidden
-          className={fill}
-        />
+        <LazyVideo src={file.url} eager={eager} className={fill} />
       ) : (
         <Img src={file.url} loading={eager ? "eager" : "lazy"} className={fill} />
       )}

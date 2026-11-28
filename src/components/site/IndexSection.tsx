@@ -1,4 +1,5 @@
 import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
 import { routes } from "@/config/site";
 import { mediaKind } from "@/lib/site-view";
 import type { Block } from "@/types/block";
@@ -46,16 +47,7 @@ export function IndexSection({ blocks, mediaUrl, tone = "dark", credit }: Props)
         <>
           <Reveal variant="still" className="absolute inset-0">
             {mediaKind(mediaUrl) === "video" ? (
-              <video
-                src={mediaUrl}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-hidden
-                className="site-media-reveal site-index-media size-full object-cover"
-              />
+              <LazyVideo src={mediaUrl} className="site-media-reveal site-index-media size-full object-cover" />
             ) : (
               <Img src={mediaUrl} className="site-media-reveal site-index-media size-full object-cover" />
             )}

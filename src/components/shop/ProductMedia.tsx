@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
 import { mediaKind } from "@/lib/site-view";
 
 type Props = {
@@ -24,16 +25,7 @@ export function ProductMedia({ url, alt = "", aspect, height, position, eager = 
   } as CSSProperties;
   const media =
     mediaKind(url) === "video" ? (
-      <video
-        src={url}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload={eager ? "auto" : "metadata"}
-        aria-hidden
-        className={fit}
-      />
+      <LazyVideo src={url} eager={eager} className={fit} />
     ) : (
       <Img src={url} alt={alt} loading={eager ? "eager" : "lazy"} className={fit} />
     );

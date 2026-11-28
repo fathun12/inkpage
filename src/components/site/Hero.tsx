@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
 import { creditOf, mediaKind } from "@/lib/site-view";
 import { Credit } from "./Credit";
 
@@ -49,6 +50,7 @@ export function Hero({ slides, name, caption, seconds, autoplay, gray, credits =
   return (
     <section
       id="top"
+      data-lazy-zone
       className="site-hero relative h-[var(--site-vh,100svh)] min-h-[28rem] w-full overflow-hidden site-black"
     >
       {count > 0 && (
@@ -56,16 +58,7 @@ export function Hero({ slides, name, caption, seconds, autoplay, gray, credits =
           {slides.map((src, i) => (
             <div key={src} className="site-hero-slide">
               {mediaKind(src) === "video" ? (
-                <video
-                  src={src}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload={i === 0 ? "auto" : "metadata"}
-                  aria-hidden
-                  className={media}
-                />
+                <LazyVideo src={src} eager={i === 0} className={media} />
               ) : (
                 <Img
                   src={src}

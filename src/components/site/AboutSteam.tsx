@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
 import type { SteamBackground, SteamLayout, SteamMode } from "@/config/about-style";
 import { mediaKind } from "@/lib/site-view";
 import { cn } from "@/lib/utils";
@@ -163,7 +164,7 @@ export function AboutSteam({
       {media && (
         <div aria-hidden className="absolute inset-0">
           {mediaKind(media) === "video" ? (
-            <video src={media} autoPlay muted loop playsInline preload="metadata" className={mediaClass} style={mediaStyle} />
+            <LazyVideo src={media} className={mediaClass} style={mediaStyle} />
           ) : (
             <Img src={media} className={mediaClass} style={mediaStyle} />
           )}

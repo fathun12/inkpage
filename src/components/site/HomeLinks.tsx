@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
 import type {
   DesignFont,
   DesignIntroSize,
@@ -241,16 +242,7 @@ export function HomeLinks({
         <>
           <Reveal variant="still" className="absolute inset-0">
             {mediaKind(mediaUrl) === "video" ? (
-              <video
-                src={mediaUrl}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-hidden
-                className="site-media-reveal site-index-media size-full object-cover"
-              />
+              <LazyVideo src={mediaUrl} className="site-media-reveal site-index-media size-full object-cover" />
             ) : (
               <Img src={mediaUrl} className="site-media-reveal site-index-media size-full object-cover" />
             )}

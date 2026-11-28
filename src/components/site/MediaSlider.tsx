@@ -69,6 +69,7 @@ export function MediaSlider({ count, seconds, inset = false, bleed = false, chil
       )}
       <ul
         ref={track}
+        data-lazy-zone
         onPointerDown={onPointerDown}
         onDragStart={(e) => e.preventDefault()}
         onClickCapture={onClickCapture}
