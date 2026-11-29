@@ -139,39 +139,61 @@ function Row({ books }: { books: BibliaBook[] }) {
   );
 }
 
-// Full width: one book big at a time across the whole screen, its cover whole (never cropped), sliding by itself.
+// One book big across the whole screen, its cover whole (never cropped). Used by Stack slide and by Stack.
+function FeatureItem({ book, index, total }: { book: BibliaBook; index: number; total: number }) {
+  return (
+    <a href={book.href} target="_blank" rel="noopener noreferrer" className="group grid md:grid-cols-2">
+      <span className="flex items-center justify-center bg-surface px-5 py-10 sm:px-8 md:py-16">
+        {book.cover ? (
+          <Img
+            src={book.cover}
+            alt={`Cover of ${book.title}`}
+            className="h-88 w-auto max-w-full object-contain sm:h-112"
+          />
+        ) : (
+          <span className="font-display text-4xl leading-tight">{book.title}</span>
+        )}
+      </span>
+      <span className="flex flex-col justify-end px-5 py-8 sm:px-8 md:px-14 md:py-16">
+        <span className="font-mono text-[11px] tracking-widest text-ink-soft">
+          {two(index + 1)} / {two(total)}
+        </span>
+        <span className="mt-3 block font-display text-4xl leading-[1.05] decoration-accent decoration-1 underline-offset-4 group-hover:underline sm:text-5xl lg:text-6xl">
+          {book.title}
+        </span>
+        <span className="mt-4 block text-ink-soft">{byline(book)}</span>
+        <Status book={book} className="mt-4 text-ink-soft" />
+        <span className="mt-6 font-mono text-xs uppercase tracking-widest">Open on Biblia &#8599;</span>
+      </span>
+    </a>
+  );
+}
+
+// Full width, Stack slide: one book at a time across the whole screen, sliding by itself.
 function Feature({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
   return (
     <MediaSlider count={books.length} seconds={seconds} bleed>
       {books.map((book, i) => (
         <li key={book.slug} className="w-full shrink-0 snap-start">
-          <a href={book.href} target="_blank" rel="noopener noreferrer" className="group grid md:grid-cols-2">
-            <span className="flex items-center justify-center bg-surface px-5 py-10 sm:px-8 md:py-16">
-              {book.cover ? (
-                <Img
-                  src={book.cover}
-                  alt={`Cover of ${book.title}`}
-                  className="h-88 w-auto max-w-full object-contain sm:h-112"
-                />
-              ) : (
-                <span className="font-display text-4xl leading-tight">{book.title}</span>
-              )}
-            </span>
-            <span className="flex flex-col justify-end px-5 py-8 sm:px-8 md:px-14 md:py-16">
-              <span className="font-mono text-[11px] tracking-widest text-ink-soft">
-                {two(i + 1)} / {two(books.length)}
-              </span>
-              <span className="mt-3 block font-display text-4xl leading-[1.05] decoration-accent decoration-1 underline-offset-4 group-hover:underline sm:text-5xl lg:text-6xl">
-                {book.title}
-              </span>
-              <span className="mt-4 block text-ink-soft">{byline(book)}</span>
-              <Status book={book} className="mt-4 text-ink-soft" />
-              <span className="mt-6 font-mono text-xs uppercase tracking-widest">Open on Biblia &#8599;</span>
-            </span>
-          </a>
+          <FeatureItem book={book} index={i} total={books.length} />
         </li>
       ))}
     </MediaSlider>
+  );
+}
+
+// Full width, Stack: every book is a block across the whole screen, one under the other.
+function Stack({ books }: { books: BibliaBook[] }) {
+  return (
+    <ul className="flex flex-col gap-6 sm:gap-10">
+      {books.map((book, i) => (
+        <li key={book.slug}>
+          <Reveal variant="still">
+            <FeatureItem book={book} index={i} total={books.length} />
+          </Reveal>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -247,6 +269,8 @@ export function HomeBiblia({
     <div className="site-pb">
       {wideView === "feature" ? (
         <Feature books={books} seconds={seconds} />
+      ) : wideView === "stack" ? (
+        <Stack books={books} />
       ) : wideView === "line" ? (
         <Line books={books} seconds={seconds} size={size} />
       ) : (

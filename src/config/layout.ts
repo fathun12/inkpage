@@ -383,18 +383,20 @@ export const bibliaSizeHints: Record<WritingSize, string> = {
   large: "Three covers per row on a wide screen.",
 };
 
-export const bibliaWideViews = ["row", "feature", "line"] as const;
+export const bibliaWideViews = ["row", "stack", "feature", "line"] as const;
 export type BibliaWideView = (typeof bibliaWideViews)[number];
 
 export const bibliaWideViewLabels: Record<BibliaWideView, string> = {
   line: "One row",
   row: "Row",
-  feature: "Feature",
+  stack: "Stack",
+  feature: "Stack slide",
 };
 
 export const bibliaWideViewHints: Record<BibliaWideView, string> = {
   line: "All covers in one row at the normal size (see Size), edge to edge. If they do not fit, the row slides by itself and has arrows.",
   row: "All covers in one row, edge to edge. The title shows on hover (always on a phone).",
+  stack: "Every book is a block across the whole screen, one under the other, its cover whole and never cropped.",
   feature:
     "One book big at a time across the whole screen, its cover whole and never cropped. It slides by itself and has arrows.",
 };
@@ -417,17 +419,19 @@ export const githubViewHints: Record<GithubView, string> = {
   stats: "Three huge numbers (commits, repositories, followers), tall activity bars and the newest repositories.",
 };
 
-export const githubWideViews = ["pulse", "slide", "edge"] as const;
+export const githubWideViews = ["pulse", "stack", "slide", "edge"] as const;
 export type GithubWideView = (typeof githubWideViews)[number];
 
 export const githubWideViewLabels: Record<GithubWideView, string> = {
   pulse: "Pulse",
-  slide: "Repo slide",
+  stack: "Stack",
+  slide: "Stack slide",
   edge: "Edge index",
 };
 
 export const githubWideViewHints: Record<GithubWideView, string> = {
   pulse: "30 tall activity bars from the left edge of the screen to the right edge, then the profile and the repositories.",
+  stack: "Every repository is a block across the whole screen, its name huge, one under the other.",
   slide: "One repository at a time across the whole screen, its name huge. It slides by itself and has arrows.",
   edge: "Like Index, but the rows and the lines run edge to edge.",
 };
