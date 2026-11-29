@@ -40,8 +40,11 @@ export function ItemMedia({
   // The parent box (position: relative, with its own size) gives the frame: the media fills that box.
   inFrame?: boolean;
 }) {
-  const fill =
-    "absolute inset-0 size-full object-cover [object-position:var(--crop,50%_50%)] transition-[scale] duration-500 ease-out group-hover/media:scale-105 motion-reduce:transition-none motion-reduce:group-hover/media:scale-100";
+  // A photo zooms a little on hover. A video or a GIF does not zoom: a soft light layer shows instead.
+  const zooms = file.kind !== "video" && !/\.gif(?:[?#]|$)/i.test(file.url);
+  const fill = zooms
+    ? "absolute inset-0 size-full object-cover [object-position:var(--crop,50%_50%)] transition-[scale] duration-500 ease-out group-hover/media:scale-105 motion-reduce:transition-none motion-reduce:group-hover/media:scale-100"
+    : "absolute inset-0 size-full object-cover [object-position:var(--crop,50%_50%)]";
   const base: CSSProperties = inFrame
     ? {}
     : height
@@ -54,9 +57,15 @@ export function ItemMedia({
       style={frame}
     >
       {file.kind === "video" ? (
-        <LazyVideo src={file.url} eager={eager} className={fill} />
+        <LazyVideo src={file.url} eager={eager} buffer className={fill} />
       ) : (
         <Img src={file.url} loading={eager ? "eager" : "lazy"} className={fill} />
+      )}
+      {!zooms && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[rgb(255_255_255/0.16)] opacity-0 transition-opacity duration-500 ease-out group-hover/media:opacity-100 motion-reduce:transition-none"
+        />
       )}
       <Credit text={file.credit} />
     </div>

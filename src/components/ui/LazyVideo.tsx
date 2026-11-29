@@ -8,6 +8,9 @@ type Props = {
   style?: CSSProperties;
   // The first thing on the page: the file is fetched at once and starts without waiting for the script.
   eager?: boolean;
+  // Near the screen, fetch the whole file (not only its first frame), so it starts without a stall.
+  // It still plays only while it can be seen.
+  buffer?: boolean;
 };
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -21,7 +24,7 @@ const PLAY_MARGIN = "200px";
 // and it plays only while it is on (or about to be on) the screen. Leaving the screen or the tab pauses it.
 // A row or the hero can hide its tiles behind its own edge: put data-lazy-zone on that row, and the whole row
 // prepares its first frames together, while each tile still plays only when it can be seen.
-export function LazyVideo({ src, className, style, eager = false }: Props) {
+export function LazyVideo({ src, className, style, eager = false, buffer = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [shown, setShown] = useState(false);
@@ -83,7 +86,7 @@ export function LazyVideo({ src, className, style, eager = false }: Props) {
       muted
       loop
       playsInline
-      preload={load ? (eager ? "auto" : "metadata") : "none"}
+      preload={load ? (eager || buffer ? "auto" : "metadata") : "none"}
       aria-hidden
       className={className}
       style={style}
