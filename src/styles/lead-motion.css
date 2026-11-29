@@ -48,17 +48,17 @@
   background: var(--c-line);
   transform-origin: left center;
   transition:
-    transform 700ms var(--ease-out) calc(800ms + var(--i, 0) * 70ms),
-    opacity 500ms ease calc(800ms + var(--i, 0) * 70ms);
+    transform 700ms var(--ease-out) calc(800ms + var(--i, 0) * 160ms),
+    opacity 500ms ease calc(800ms + var(--i, 0) * 160ms);
 }
 .lm-row > a {
   transition:
-    transform 600ms var(--ease-out) calc(900ms + var(--i, 0) * 70ms),
-    opacity 600ms var(--ease-out) calc(900ms + var(--i, 0) * 70ms);
+    transform 800ms var(--ease-out) calc(900ms + var(--i, 0) * 160ms),
+    opacity 600ms var(--ease-out) calc(900ms + var(--i, 0) * 160ms);
 }
 /* The line under the last row comes after the last row. --n = number of rows. */
 .lm-list > ul {
-  transition: border-color 600ms ease calc(900ms + var(--n, 0) * 70ms);
+  transition: border-color 600ms ease calc(900ms + var(--n, 0) * 160ms);
 }
 
 /* ----- Full: the starting places ----- */
@@ -89,7 +89,7 @@
   transform: scaleX(0);
 }
 [data-motion="full"] [data-reveal]:not([data-in]) .lm-row > a {
-  transform: translateY(-14px);
+  transform: translateY(-32px);
   opacity: 0;
 }
 [data-motion="full"] [data-reveal]:not([data-in]) .lm-list > ul {
