@@ -272,20 +272,20 @@ function Pulse({ data }: { data: GithubData }) {
   );
 }
 
-// One repository across the whole screen, its name huge. Used by Stack slide and by Stack.
+// One repository filling the whole screen, its name huge. Used by Stack slide.
 function RepoTile({ repo, index, total }: { repo: GithubRepo; index: number; total: number }) {
   return (
     <a
       href={repo.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex min-h-88 flex-col justify-between gap-10 border-y border-band-line px-5 py-8 sm:min-h-104 sm:px-8 sm:py-12"
+      className="group flex min-h-svh flex-col justify-between gap-10 border-y border-band-line px-5 py-8 sm:px-8 sm:py-12"
     >
       <span className="font-mono text-[11px] tracking-widest opacity-70">
         {two(index + 1)} / {two(total)}
       </span>
       <span className="block min-w-0">
-        <span className="block wrap-break-word font-display text-[clamp(2.5rem,11vw,9rem)] leading-[0.95] tracking-tight underline-offset-8 group-hover:underline">
+        <span className="block wrap-break-word font-display text-[clamp(3rem,16vw,18rem)] leading-[0.95] tracking-tight underline-offset-8 group-hover:underline">
           {repo.name}
         </span>
         {repo.description && <span className="mt-5 block max-w-2xl text-lg opacity-70">{repo.description}</span>}
@@ -295,32 +295,20 @@ function RepoTile({ repo, index, total }: { repo: GithubRepo; index: number; tot
   );
 }
 
-// Full width. slide = Stack slide: one repository at a time, sliding by itself. Without slide = Stack: every
-// repository is a block across the whole screen, one under the other (the lines of two blocks share one pixel).
-function RepoBlocks({ data, seconds, slide }: { data: GithubData; seconds: number; slide: boolean }) {
+// Full width, Stack slide: one repository at a time across the whole screen. It slides by itself.
+function RepoBlocks({ data, seconds }: { data: GithubData; seconds: number }) {
   const repos = data.recent;
   return (
     <div className="site-pb">
-      {repos.length > 0 &&
-        (slide ? (
-          <MediaSlider count={repos.length} seconds={seconds} bleed>
-            {repos.map((repo, i) => (
-              <li key={repo.name} className="w-full shrink-0 snap-start">
-                <RepoTile repo={repo} index={i} total={repos.length} />
-              </li>
-            ))}
-          </MediaSlider>
-        ) : (
-          <ul>
-            {repos.map((repo, i) => (
-              <li key={repo.name} className="not-first:-mt-px">
-                <Reveal variant="still">
-                  <RepoTile repo={repo} index={i} total={repos.length} />
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        ))}
+      {repos.length > 0 && (
+        <MediaSlider count={repos.length} seconds={seconds} bleed>
+          {repos.map((repo, i) => (
+            <li key={repo.name} className="w-full shrink-0 snap-start">
+              <RepoTile repo={repo} index={i} total={repos.length} />
+            </li>
+          ))}
+        </MediaSlider>
+      )}
       <div className="px-5 pt-8 sm:px-8">
         <Reveal variant="still">
           <Who data={data} />
@@ -410,9 +398,7 @@ export function HomeGithub({
   if (wide) {
     body =
       wideView === "slide" ? (
-        <RepoBlocks data={data} seconds={seconds} slide />
-      ) : wideView === "stack" ? (
-        <RepoBlocks data={data} seconds={seconds} slide={false} />
+        <RepoBlocks data={data} seconds={seconds} />
       ) : wideView === "edge" ? (
         <EdgeIndex data={data} />
       ) : (
