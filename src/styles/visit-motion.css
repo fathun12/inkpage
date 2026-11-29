@@ -1,0 +1,64 @@
+/* visit-motion.css: how the cards of Visit website (Home, Full width, One row) arrive on the screen. Each card has
+   its own Reveal. The line on top of the card is drawn from the left, then the name, the text and the Visit button
+   slide in from the left one after the other, like the tabs of the header. The cards go one after the other from the
+   left (--i comes from the place of the card in the row).
+   Full = this motion. Subtle = fades only. Off and "reduce motion" = no motion. */
+
+.vs-li:nth-child(1) { --i: 0; }
+.vs-li:nth-child(2) { --i: 1; }
+.vs-li:nth-child(3) { --i: 2; }
+.vs-li:nth-child(4) { --i: 3; }
+.vs-li:nth-child(n + 5) { --i: 4; }
+
+.vs-line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--c-line);
+  transform-origin: left center;
+  transition:
+    transform 700ms var(--ease-out) calc(var(--i, 0) * 80ms),
+    opacity 500ms ease calc(var(--i, 0) * 80ms);
+}
+
+/* --k = the turn inside the card: 0 name, 1 text, 2 button. */
+.vs-in {
+  transition:
+    transform 800ms var(--ease-out) calc(var(--i, 0) * 80ms + 300ms + var(--k, 0) * 110ms),
+    opacity 800ms var(--ease-out) calc(var(--i, 0) * 80ms + 300ms + var(--k, 0) * 110ms);
+}
+
+/* ----- Full: the starting places ----- */
+
+[data-motion="full"] [data-reveal]:not([data-in]) .vs-line {
+  transform: scaleX(0);
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .vs-in {
+  transform: translateX(-24px);
+  opacity: 0;
+}
+
+/* ----- Subtle: only fades ----- */
+
+[data-motion="subtle"] .vs-line {
+  transition: opacity 600ms ease calc(var(--i, 0) * 80ms);
+}
+[data-motion="subtle"] .vs-in {
+  transition: opacity 600ms ease calc(var(--i, 0) * 80ms + 300ms + var(--k, 0) * 110ms);
+}
+[data-motion="subtle"] [data-reveal]:not([data-in]) :is(.vs-line, .vs-in) {
+  opacity: 0;
+}
+
+/* ----- A visitor who asked for less motion sees everything at once ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-line,
+  .vs-in {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

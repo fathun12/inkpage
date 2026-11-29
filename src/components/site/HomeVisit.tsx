@@ -14,6 +14,7 @@ import { DesignHeading } from "./DesignHeading";
 import { MediaSlider } from "./MediaSlider";
 import { Reveal } from "./Reveal";
 import { VisitCards } from "./VisitCards";
+import "@/styles/visit-motion.css";
 
 const button =
   "inline-flex items-center gap-2 border border-ink px-4 py-2.5 font-mono text-xs uppercase tracking-widest transition-colors duration-(--dur-base) hover:bg-ink hover:text-bg";
@@ -28,27 +29,44 @@ const gridCols: Record<VisitSize, string> = {
 };
 
 // The original card: the name, the text and a Visit button. Used by Grid and by the One row layout.
-function Card({ item, reserve = false }: { item: VisitItem; reserve?: boolean }) {
+// "arrive" (One row only): the card draws its own top line and its parts slide in (styles/visit-motion.css).
+function Card({
+  item,
+  reserve = false,
+  arrive = false,
+}: {
+  item: VisitItem;
+  reserve?: boolean;
+  arrive?: boolean;
+}) {
+  const turn = (k: number) => (arrive ? ({ "--k": k } as CSSProperties) : undefined);
+  const part = arrive ? " vs-in" : "";
   return (
-    <Reveal variant="still" className="flex h-full flex-col items-start">
-      <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
+    <Reveal variant="still" className={`flex h-full flex-col items-start${arrive ? " relative pt-6" : ""}`}>
+      {arrive && <span aria-hidden className="vs-line" />}
+      <h3 className={`font-display text-2xl leading-tight${part}`} style={turn(0)}>
+        {item.name}
+      </h3>
       {(item.body || reserve) && (
         <p
-          className={`mt-3 max-w-md whitespace-pre-line text-sm text-ink-soft${reserve ? " line-clamp-5 h-25 leading-5" : ""}`}
+          className={`mt-3 max-w-md whitespace-pre-line text-sm text-ink-soft${reserve ? " line-clamp-5 h-25 leading-5" : ""}${part}`}
+          style={turn(1)}
         >
           {item.body}
         </p>
       )}
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Visit ${item.name}`}
-        className={`${button} mt-6`}
-      >
-        <span>Visit</span>
-        <span aria-hidden>↗</span>
-      </a>
+      <div className={`mt-6${part}`} style={turn(2)}>
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit ${item.name}`}
+          className={button}
+        >
+          <span>Visit</span>
+          <span aria-hidden>↗</span>
+        </a>
+      </div>
     </Reveal>
   );
 }
@@ -89,10 +107,10 @@ function Line({ items, seconds }: { items: VisitItem[]; seconds: number }) {
         {items.map((item, i) => (
           <li
             key={`${item.url}-${i}`}
-            className="shrink-0 border-t border-line pt-6"
+            className="vs-li shrink-0"
             style={{ width: "calc((100% - 2rem * (var(--per) - 1)) / var(--per))" }}
           >
-            <Card item={item} reserve={reserve} />
+            <Card item={item} reserve={reserve} arrive />
           </li>
         ))}
       </MediaSlider>
