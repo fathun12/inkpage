@@ -1,0 +1,129 @@
+/* lead-motion.css: how the Lead layout of Articles (Home, Full width) arrives on the screen.
+   One Reveal wraps the whole Lead and sets data-in on itself when the Lead is on the screen. Order: the cover slides
+   in from the left edge, the title comes out from behind it, the small texts fade in, then the line under the big
+   article is drawn and the rows follow one by one, each with its own line.
+   Full = this motion. Subtle = fades only. Off and "reduce motion" = no motion at all. */
+
+/* ----- the way things look when they have arrived, and how they get there ----- */
+
+.lm-cover {
+  transition:
+    transform 900ms var(--ease-out),
+    opacity 300ms ease;
+}
+
+/* The title waits until the cover is in place, then jumps from invisible to visible while it starts to move. */
+.lm-title {
+  transition:
+    transform 800ms var(--ease-out) 450ms,
+    opacity 0s linear 450ms;
+}
+
+.lm-fade {
+  transition:
+    transform 700ms var(--ease-out) calc(700ms + var(--k, 0) * 120ms),
+    opacity 700ms var(--ease-out) calc(700ms + var(--k, 0) * 120ms);
+}
+
+/* The whole list as one piece (when its rows change by themselves, so they cannot arrive one by one). */
+.lm-block {
+  transition:
+    transform 700ms var(--ease-out) 800ms,
+    opacity 700ms var(--ease-out) 800ms;
+}
+
+/* One row of the list: its own line is drawn from the left, then its text comes down onto it. */
+.lm-row {
+  position: relative;
+}
+.lm-row::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--c-line);
+  transform-origin: left center;
+  transition:
+    transform 700ms var(--ease-out) calc(800ms + var(--i, 0) * 70ms),
+    opacity 500ms ease calc(800ms + var(--i, 0) * 70ms);
+}
+.lm-row > a {
+  transition:
+    transform 600ms var(--ease-out) calc(900ms + var(--i, 0) * 70ms),
+    opacity 600ms var(--ease-out) calc(900ms + var(--i, 0) * 70ms);
+}
+/* The line under the last row comes after the last row. --n = number of rows. */
+.lm-list > ul {
+  transition: border-color 600ms ease calc(900ms + var(--n, 0) * 70ms);
+}
+
+/* ----- Full: the starting places ----- */
+
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-cover {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-title {
+  transform: translateX(calc(-100% - 2rem));
+  opacity: 0;
+}
+/* On a phone the cover is above the text, so the title comes out from behind its bottom edge. */
+@media (max-width: 767.98px) {
+  [data-motion="full"] [data-reveal]:not([data-in]) .lm-title {
+    transform: translateY(calc(-100% - 2rem));
+  }
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-fade {
+  transform: translateY(10px);
+  opacity: 0;
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-block {
+  transform: translateY(14px);
+  opacity: 0;
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-row::before {
+  transform: scaleX(0);
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-row > a {
+  transform: translateY(-14px);
+  opacity: 0;
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .lm-list > ul {
+  border-bottom-color: transparent;
+}
+
+/* ----- Subtle: only fades ----- */
+
+[data-motion="subtle"] .lm-title {
+  transition: opacity 600ms ease 400ms;
+}
+[data-motion="subtle"] [data-reveal]:not([data-in]) :is(.lm-cover, .lm-title, .lm-fade, .lm-block, .lm-row > a) {
+  opacity: 0;
+}
+[data-motion="subtle"] [data-reveal]:not([data-in]) .lm-row::before {
+  opacity: 0;
+}
+[data-motion="subtle"] [data-reveal]:not([data-in]) .lm-list > ul {
+  border-bottom-color: transparent;
+}
+
+/* ----- A visitor who asked for less motion sees everything at once ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-cover,
+  .lm-title,
+  .lm-fade,
+  .lm-block,
+  .lm-row::before,
+  .lm-row > a,
+  .lm-list > ul {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .lm-list > ul {
+    border-bottom-color: var(--c-line) !important;
+  }
+}

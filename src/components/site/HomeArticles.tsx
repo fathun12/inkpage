@@ -24,6 +24,7 @@ import { DesignHeading } from "./DesignHeading";
 import { LeadRows } from "./LeadRows";
 import { MediaSlider } from "./MediaSlider";
 import { Reveal } from "./Reveal";
+import "@/styles/lead-motion.css";
 
 type Entry = ArticleSummary & { slug: string };
 
@@ -88,7 +89,15 @@ function stackFrame(height: number, ratio: StackRatio, crop: number): CSSPropert
 
 // Only type: a number, the big title, and the date at the right. Like the contents page of a book.
 // One row of the index. "vars" = the space above and below comes from the Customize settings (the Lead list).
-function indexRow(article: Entry, i: number, username: string, start: number, vars: boolean, reveal: boolean) {
+function indexRow(
+  article: Entry,
+  i: number,
+  username: string,
+  start: number,
+  vars: boolean,
+  reveal: boolean,
+  chain = false,
+) {
   const lead = article.subtitle ?? article.excerpt;
   const link = (
     <Link
@@ -110,7 +119,11 @@ function indexRow(article: Entry, i: number, username: string, start: number, va
     </Link>
   );
   return (
-    <li key={article.id} className="border-t border-line">
+    <li
+      key={article.id}
+      className={chain ? "lm-row border-t border-transparent" : "border-t border-line"}
+      style={chain ? ({ "--i": String(i) } as CSSProperties) : undefined}
+    >
       {reveal ? <Reveal delay={Math.min(i, 6) * 60}>{link}</Reveal> : link}
     </li>
   );
@@ -249,41 +262,58 @@ type LeadSettings = {
 function Lead({ entries, username, settings }: { entries: Entry[]; username: string; settings: LeadSettings }) {
   const [first, ...rest] = entries;
   if (!first) return null;
-  // More articles than rows: the list changes by itself, so its rows do not use the rise-in effect.
+  // More articles than rows: the list changes by itself, so it arrives as one piece. Otherwise each row arrives
+  // by itself, one after the other (styles/lead-motion.css).
   const changing = rest.length > settings.rows;
-  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, !changing));
+  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, !changing));
   const vars = {
     "--row-top": `calc(var(--row-base) + ${settings.top}rem)`,
     "--row-bot": `calc(var(--row-base) + ${settings.bottom}rem)`,
+    "--n": String(rest.length),
   } as CSSProperties;
   const cover = first.cover_url;
   const lead = first.subtitle ?? first.excerpt;
   return (
-    <div>
-      <Reveal variant="still">
-        <Link href={routes.article(username, first.slug)} className="group grid md:grid-cols-2 md:items-stretch">
-          <span className="relative block aspect-4/3 w-full bg-surface md:aspect-auto md:min-h-120">
-            {cover && (
-              <Img
-                src={cover}
-                {...storageImage(cover, LEAD_SIZES)}
-                loading="eager"
-                className="absolute inset-0 size-full object-cover"
-              />
-            )}
+    <Reveal variant="still">
+      <Link href={routes.article(username, first.slug)} className="group grid md:grid-cols-2 md:items-stretch">
+        <span className="lm-cover relative z-10 block aspect-4/3 w-full bg-surface md:aspect-auto md:min-h-120">
+          {cover && (
+            <Img
+              src={cover}
+              {...storageImage(cover, LEAD_SIZES)}
+              loading="eager"
+              className="absolute inset-0 size-full object-cover"
+            />
+          )}
+        </span>
+        <span className="flex flex-col justify-end px-5 py-8 sm:px-8 md:py-12">
+          <span
+            className="lm-fade font-mono text-[11px] uppercase tracking-widest text-ink-soft"
+            style={{ "--k": "0" } as CSSProperties}
+          >
+            {metaOf(first)}
           </span>
-          <span className="flex flex-col justify-end px-5 py-8 sm:px-8 md:py-12">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">{metaOf(first)}</span>
-            <span className="mt-3 block font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              <span className="site-sweep-thin">{first.title}</span>
+          <span className="lm-title mt-3 block font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+            <span className="site-sweep-thin">{first.title}</span>
+          </span>
+          {lead && (
+            <span className="lm-fade mt-4 block max-w-md text-ink-soft" style={{ "--k": "1" } as CSSProperties}>
+              {lead}
             </span>
-            {lead && <span className="mt-4 block max-w-md text-ink-soft">{lead}</span>}
-            <span className="mt-6 font-mono text-xs uppercase tracking-widest">Read &rarr;</span>
+          )}
+          <span
+            className="lm-fade mt-6 font-mono text-xs uppercase tracking-widest"
+            style={{ "--k": "2" } as CSSProperties}
+          >
+            Read &rarr;
           </span>
-        </Link>
-      </Reveal>
+        </span>
+      </Link>
       {rest.length > 0 && (
-        <div className="mt-10 px-5 [--row-base:1.5rem] sm:px-8 sm:[--row-base:2rem]" style={vars}>
+        <div
+          className={`lm-list mt-10 px-5 [--row-base:1.5rem] sm:px-8 sm:[--row-base:2rem]${changing ? " lm-block" : ""}`}
+          style={vars}
+        >
           <LeadRows
             items={items}
             rows={settings.rows}
@@ -293,7 +323,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
           />
         </div>
       )}
-    </div>
+    </Reveal>
   );
 }
 
