@@ -398,7 +398,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
     style,
   }));
   const [draft, setDraft] = useState<Draft>(initial);
-  const [device, setDevice] = useState<"phone" | "desktop">("phone");
+  const [device, setDevice] = useState<"phone" | "desktop">("desktop");
   // The section selected by a click in the preview (the Sections panel opens its row).
   const [picked, setPicked] = useState<SectionId | null>(null);
   // True once the preview page is loaded and has said it is ready.

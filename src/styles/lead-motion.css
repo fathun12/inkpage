@@ -1,9 +1,10 @@
 /* lead-motion.css: how the Lead layout of Articles (Home, Full width) arrives on the screen and rolls away.
    One Reveal wraps the whole Lead and sets data-in on itself when the Lead is on the screen. Arrival: the cover slides
    in from the left edge, the title comes out from behind it, the small texts fade in, then the line under the big
-   article is drawn and the rows come down one by one from the first row to the last, each with its own line.
-   Rolling away (Roll on scroll) is the same backwards: the last row goes first and the rows go up one by one to the
-   first row, hidden behind the line; then the texts, the title goes back behind the cover, and the cover leaves to the left.
+   article is drawn and the rows open downward one after another, from the first row to the last (each row is
+   uncovered from its top edge to its bottom edge while it falls a little), each with its own line.
+   Rolling away (Roll on scroll) is the same backwards: the LAST row closes upward first and the rows go up one by one to
+   the first row, hidden behind the line; then the texts, the title goes back behind the cover, and the cover leaves to the left.
    Full = this motion. Subtle = fades only. Off and "reduce motion" = no motion at all. */
 
 /* ----- the way things look when they have arrived, and how they get there ----- */
@@ -34,7 +35,7 @@
     opacity 700ms var(--ease-out) 800ms;
 }
 
-/* One row of the list: its own line is drawn from the left, then its text comes down onto it. */
+/* One row of the list: its own line is drawn from the left, then the row opens downward onto it. */
 .lm-row {
   position: relative;
 }
@@ -51,10 +52,13 @@
     transform 700ms var(--ease-out) calc(800ms + var(--i, 0) * 160ms),
     opacity 500ms ease calc(800ms + var(--i, 0) * 160ms);
 }
+/* The clip is a little larger than the row (negative inset) so underlines and focus rings are not cut. */
 .lm-row > a {
+  clip-path: inset(-0.5rem -1rem -0.5rem -1rem);
   transition:
     transform 800ms var(--ease-out) calc(900ms + var(--i, 0) * 160ms),
-    opacity 600ms var(--ease-out) calc(900ms + var(--i, 0) * 160ms);
+    opacity 0s linear calc(900ms + var(--i, 0) * 160ms),
+    clip-path 800ms var(--ease-out) calc(900ms + var(--i, 0) * 160ms);
 }
 /* The line under the last row comes after the last row. --n = number of rows. */
 .lm-list > ul {
@@ -88,9 +92,11 @@
 [data-motion="full"] [data-reveal]:not([data-in]) .lm-row::before {
   transform: scaleX(0);
 }
+/* A row starts closed at its top edge (nothing of it is drawn) and a little above its place. */
 [data-motion="full"] [data-reveal]:not([data-in]) .lm-row > a {
   transform: translateY(-32px);
   opacity: 0;
+  clip-path: inset(0 -1rem 100% -1rem);
 }
 [data-motion="full"] [data-reveal]:not([data-in]) .lm-list > ul {
   border-bottom-color: transparent;
@@ -100,6 +106,9 @@
 
 [data-motion="subtle"] .lm-title {
   transition: opacity 600ms ease 400ms;
+}
+[data-motion="subtle"] .lm-row > a {
+  transition: opacity 600ms ease calc(900ms + var(--i, 0) * 160ms);
 }
 [data-motion="subtle"] [data-reveal]:not([data-in]) :is(.lm-cover, .lm-title, .lm-fade, .lm-block, .lm-row > a) {
   opacity: 0;
@@ -112,20 +121,22 @@
 }
 
 /* ----- Roll on scroll: LeadRoll sets data-rolled on the Reveal box when most of the Lead has left the screen -----
-   Rolling away: the LAST row goes first and the rows go up to the first row (the delay counts from the last row), then the
-   small texts, then the title goes back behind the cover, and last the cover slides out to the left. Taking data-rolled
-   away again plays the normal arrival above (first row first, going down). */
+   Rolling away: the LAST row closes upward first and the rows go up to the first row (the delay counts from the last
+   row), then the small texts, then the title goes back behind the cover, and last the cover slides out to the left.
+   Taking data-rolled away again plays the normal arrival above (first row first, opening downward). */
 
 [data-motion="full"] [data-reveal][data-rolled] .lm-row > a {
-  transform: translateY(-14px);
+  transform: translateY(-32px);
   opacity: 0;
+  clip-path: inset(0 -1rem 100% -1rem);
   transition:
-    transform 450ms var(--ease-out) calc((var(--n, 1) - 1 - var(--i, 0)) * 50ms),
-    opacity 450ms ease calc((var(--n, 1) - 1 - var(--i, 0)) * 50ms);
+    transform 500ms var(--ease-out) calc((var(--n, 1) - 1 - var(--i, 0)) * 60ms),
+    opacity 0s linear calc(500ms + (var(--n, 1) - 1 - var(--i, 0)) * 60ms),
+    clip-path 500ms var(--ease-out) calc((var(--n, 1) - 1 - var(--i, 0)) * 60ms);
 }
 [data-motion="full"] [data-reveal][data-rolled] .lm-row::before {
   transform: scaleX(0);
-  transition: transform 450ms var(--ease-out) calc(80ms + (var(--n, 1) - 1 - var(--i, 0)) * 50ms);
+  transition: transform 450ms var(--ease-out) calc(80ms + (var(--n, 1) - 1 - var(--i, 0)) * 60ms);
 }
 [data-motion="full"] [data-reveal][data-rolled] .lm-list > ul {
   border-bottom-color: transparent;
@@ -142,15 +153,15 @@
   transform: translateY(10px);
   opacity: 0;
   transition:
-    transform 450ms var(--ease-out) 150ms,
-    opacity 450ms var(--ease-out) 150ms;
+    transform 450ms var(--ease-out) 250ms,
+    opacity 450ms var(--ease-out) 250ms;
 }
 [data-motion="full"] [data-reveal][data-rolled] .lm-title {
   transform: translateX(calc(-100% - 2rem));
   opacity: 0;
   transition:
-    transform 600ms var(--ease-out) 300ms,
-    opacity 0s linear 900ms;
+    transform 600ms var(--ease-out) 400ms,
+    opacity 0s linear 1000ms;
 }
 @media (max-width: 767.98px) {
   [data-motion="full"] [data-reveal][data-rolled] .lm-title {
@@ -161,8 +172,8 @@
   transform: translateX(-100%);
   opacity: 0;
   transition:
-    transform 700ms var(--ease-out) 850ms,
-    opacity 0s linear 1550ms;
+    transform 700ms var(--ease-out) 950ms,
+    opacity 0s linear 1650ms;
 }
 
 /* Subtle: only fades */
@@ -192,6 +203,7 @@
     transition: none !important;
     transform: none !important;
     opacity: 1 !important;
+    clip-path: none !important;
   }
   .lm-list > ul {
     border-bottom-color: var(--c-line) !important;
