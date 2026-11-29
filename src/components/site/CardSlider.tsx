@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Block } from "@/types/block";
+import "@/styles/writing-motion.css";
 import { Reveal } from "./Reveal";
 import { useSlider } from "./useSlider";
 import { WritingCard } from "./WritingCard";
@@ -66,8 +67,10 @@ export function CardSlider({ items, title, seconds, spacing = "site-py", id = "s
       >
         {items.map((block, index) => (
           <li key={block.id} className="shrink-0 basis-[78%] sm:basis-[24rem]">
-            <Reveal delay={Math.min(index, 4) * 80}>
-              <WritingCard block={block} />
+            <Reveal variant="still">
+              <div className="wr-in" style={{ "--i": Math.min(index, 4) } as CSSProperties}>
+                <WritingCard block={block} />
+              </div>
             </Reveal>
           </li>
         ))}
