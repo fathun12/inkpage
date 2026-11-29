@@ -52,6 +52,14 @@
     transform 700ms var(--ease-out) calc(800ms + var(--i, 0) * 160ms),
     opacity 500ms ease calc(800ms + var(--i, 0) * 160ms);
 }
+/* The turn of a row comes from its place in the window, not from the number of its article. When the list changes by
+   itself the window can start at any article, and the top row of the window must always go first. */
+.lm-list li:nth-child(1) { --i: 0; }
+.lm-list li:nth-child(2) { --i: 1; }
+.lm-list li:nth-child(3) { --i: 2; }
+.lm-list li:nth-child(4) { --i: 3; }
+.lm-list li:nth-child(5) { --i: 4; }
+.lm-list li:nth-child(6) { --i: 5; }
 /* The clip is a little larger than the row (negative inset) so underlines and focus rings are not cut. */
 .lm-row > a {
   clip-path: inset(-0.5rem -1rem -0.5rem -1rem);

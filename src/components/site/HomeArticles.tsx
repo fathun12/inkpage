@@ -107,7 +107,6 @@ function indexRow(
   vars: boolean,
   reveal: boolean,
   chain = false,
-  at = i,
 ) {
   const lead = article.subtitle ?? article.excerpt;
   const link = (
@@ -133,7 +132,6 @@ function indexRow(
     <li
       key={article.id}
       className={chain ? "lm-row border-t border-transparent" : "border-t border-line"}
-      style={chain ? ({ "--i": String(at) } as CSSProperties) : undefined}
     >
       {reveal ? <Reveal delay={Math.min(i, 6) * 60}>{link}</Reveal> : link}
     </li>
@@ -276,7 +274,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
   if (!first) return null;
   // Each row arrives by itself, one after the other (styles/lead-motion.css). When the list changes by itself,
   // every window counts its rows from the first one, so any window arrives from the top row down.
-  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, true, i % settings.rows));
+  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, true));
   const vars = {
     "--row-top": `calc(var(--row-base) + ${settings.top}rem)`,
     "--row-bot": `calc(var(--row-base) + ${settings.bottom}rem)`,
