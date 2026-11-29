@@ -1,0 +1,57 @@
+/* writing-motion.css: how the cards of the Writing section (Home) arrive on the screen, like the tabs of the header:
+   one after the other, each one sliding in to its place. Every card (or row) has its own Reveal, so the turn (--i)
+   only matters for cards that arrive together, like the cards of one row.
+   Full = this motion. Subtle = fades only. Off and "reduce motion" = no motion. */
+
+.wr-in {
+  transition:
+    transform 800ms var(--ease-out) calc(var(--i, 0) * 80ms),
+    opacity 800ms var(--ease-out) calc(var(--i, 0) * 80ms);
+}
+
+/* The turn of a row in the List. */
+.wr-list > li:nth-child(1) { --i: 0; }
+.wr-list > li:nth-child(2) { --i: 1; }
+.wr-list > li:nth-child(3) { --i: 2; }
+.wr-list > li:nth-child(4) { --i: 3; }
+.wr-list > li:nth-child(5) { --i: 4; }
+.wr-list > li:nth-child(n + 6) { --i: 5; }
+
+/* The turn of a card in its row of the Grid: two per row on a tablet, three or four on a wide screen. */
+.wr-grid > li:nth-child(2n + 1) { --i: 0; }
+.wr-grid > li:nth-child(2n + 2) { --i: 1; }
+@media (min-width: 1024px) {
+  .wr-c3 > li:nth-child(3n + 1) { --i: 0; }
+  .wr-c3 > li:nth-child(3n + 2) { --i: 1; }
+  .wr-c3 > li:nth-child(3n + 3) { --i: 2; }
+  .wr-c4 > li:nth-child(4n + 1) { --i: 0; }
+  .wr-c4 > li:nth-child(4n + 2) { --i: 1; }
+  .wr-c4 > li:nth-child(4n + 3) { --i: 2; }
+  .wr-c4 > li:nth-child(4n + 4) { --i: 3; }
+}
+
+/* ----- Full: the starting place ----- */
+
+[data-motion="full"] [data-reveal]:not([data-in]) .wr-in {
+  transform: translateX(-24px);
+  opacity: 0;
+}
+
+/* ----- Subtle: only fades ----- */
+
+[data-motion="subtle"] .wr-in {
+  transition: opacity 600ms ease calc(var(--i, 0) * 80ms);
+}
+[data-motion="subtle"] [data-reveal]:not([data-in]) .wr-in {
+  opacity: 0;
+}
+
+/* ----- A visitor who asked for less motion sees everything at once ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-in {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

@@ -20,6 +20,7 @@ import { DesignHeading } from "./DesignHeading";
 import { MediaSlider } from "./MediaSlider";
 import { Reveal } from "./Reveal";
 import { WritingCard } from "./WritingCard";
+import "@/styles/writing-motion.css";
 
 type Entry = { block: Block; item: ReturnType<typeof readWritingItem> };
 
@@ -79,13 +80,13 @@ function Linked({ entry, className, children }: { entry: Entry; className: strin
 function List({ entries }: { entries: Entry[] }) {
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <ul className="border-b border-line">
+      <ul className="wr-list border-b border-line">
         {entries.map((e) => (
           <li key={e.block.id} className="border-t border-line">
-            <Reveal>
+            <Reveal variant="still">
               <Linked
                 entry={e}
-                className="group grid gap-3 py-7 sm:py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] md:gap-10"
+                className="wr-in group grid gap-3 py-7 sm:py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] md:gap-10"
               >
                 <span className="block min-w-0">
                   <span className="block font-display text-3xl leading-tight sm:text-4xl">
@@ -111,11 +112,15 @@ function List({ entries }: { entries: Entry[] }) {
 
 function Grid({ entries, size }: { entries: Entry[]; size: WritingSize }) {
   return (
-    <ul className={`mx-auto grid max-w-6xl gap-x-8 gap-y-14 px-5 sm:px-8 ${gridColumns[size]}`}>
-      {entries.map((e, i) => (
+    <ul
+      className={`wr-grid ${size === "small" ? "wr-c4" : "wr-c3"} mx-auto grid max-w-6xl gap-x-8 gap-y-14 px-5 sm:px-8 ${gridColumns[size]}`}
+    >
+      {entries.map((e) => (
         <li key={e.block.id}>
-          <Reveal delay={Math.min(i, 4) * 80}>
-            <WritingCard block={e.block} />
+          <Reveal variant="still">
+            <div className="wr-in">
+              <WritingCard block={e.block} />
+            </div>
           </Reveal>
         </li>
       ))}
@@ -198,10 +203,12 @@ function Stack({
 function Filmstrip({ entries, seconds }: { entries: Entry[]; seconds: number }) {
   return (
     <MediaSlider count={entries.length} seconds={seconds} inset>
-      {entries.map((e) => (
+      {entries.map((e, i) => (
         <li key={e.block.id} className="w-[82%] shrink-0 sm:w-[46%] lg:w-[31%]">
           <Reveal variant="still">
-            <WritingCard block={e.block} />
+            <div className="wr-in" style={{ "--i": Math.min(i, 4) } as CSSProperties}>
+              <WritingCard block={e.block} />
+            </div>
           </Reveal>
         </li>
       ))}
