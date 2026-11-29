@@ -206,6 +206,7 @@ export const appearanceSchema = z.object({
   site_articles_lead_top: steps("Articles row space above", styleRanges.articlesLeadSpace),
   site_articles_lead_bottom: steps("Articles row space below", styleRanges.articlesLeadSpace),
   site_articles_lead_roll: z.enum(["off", "on"], { error: "Pick Roll on scroll On or Off." }),
+  site_articles_pair_top: z.enum(["on", "off"], { error: "Pick Big article on top On or Off." }),
   site_project_mode: z.enum(designModes, { error: "Pick a Projects mode." }),
   site_project_wide_view: z.enum(projectWideViews, { error: "Pick a Projects full width layout." }),
   site_project_title_align: z.enum(designTitleAligns, { error: "Pick a Projects title place." }),

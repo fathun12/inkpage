@@ -304,19 +304,21 @@ export const articleViewHints: Record<ArticleView, string> = {
   grid: "Cards side by side: cover on top, title and text below. One column on a phone.",
 };
 
-export const articleWideViews = ["stack", "stackslide", "lead"] as const;
+export const articleWideViews = ["stack", "stackslide", "lead", "pair"] as const;
 export type ArticleWideView = (typeof articleWideViews)[number];
 
 export const articleWideViewLabels: Record<ArticleWideView, string> = {
   stack: "Stack",
   stackslide: "Stack slide",
   lead: "Lead",
+  pair: "Pair",
 };
 
 export const articleWideViewHints: Record<ArticleWideView, string> = {
   stack: "One article per row: one cover across the whole screen, then the title and text.",
   stackslide: "Like Stack, but one article at a time across the whole screen. It slides by itself and has arrows.",
   lead: "Like a magazine front page: the newest article big, its cover running to the edge of the screen, and the others as a numbered list below.",
+  pair: "Asymmetric: a big article on top (you can switch it off), then two covers of different size running to the edges of the screen. With more than two articles they change by themselves.",
 };
 
 // The list under the big article of the Lead layout (Articles): how it changes and how.
@@ -329,6 +331,10 @@ export type ArticleLeadMotion = (typeof articleLeadMotions)[number];
 // Roll on scroll: the Lead rolls away when most of it has left the screen, and arrives again when it is back.
 export const articleLeadRolls = ["off", "on"] as const;
 export type ArticleLeadRoll = (typeof articleLeadRolls)[number];
+
+// Pair: whether the big article is shown above the two covers.
+export const articlePairTops = ["on", "off"] as const;
+export type ArticlePairTop = (typeof articlePairTops)[number];
 
 // The Projects section of Home. List, Grid and Slider (Centered) are the original forms.
 // Mode (Centered or Full width), the title place, the fonts, the title sizes and the Stack ratio reuse the names above.

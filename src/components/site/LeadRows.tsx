@@ -11,6 +11,13 @@ type Props = {
 };
 
 const GLIDE_MS = 700;
+// With a slide the rows move one after the other, from the top row to the bottom row.
+const STAGGER_MS = 70;
+const stagger = Array.from(
+  { length: 6 },
+  (_, k) =>
+    `.lead-in-slide>ul>li:nth-child(${k + 1}),.lead-out-slide>ul>li:nth-child(${k + 1}){animation-delay:${k * STAGGER_MS}ms}`,
+).join("\n");
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 const inClass = { slide: "lead-in-slide", fade: "lead-in-fade" } as const;
@@ -18,15 +25,17 @@ const outClass = { slide: "lead-out-slide", fade: "lead-out-fade" } as const;
 
 const css = `
 .lead-layer{grid-area:1/1;min-width:0}
-@keyframes lead-in-slide{from{opacity:0;transform:translateX(6%)}to{opacity:1;transform:none}}
-@keyframes lead-out-slide{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-6%)}}
+@keyframes lead-in-slide{from{transform:translateX(105%)}to{transform:none}}
+@keyframes lead-out-slide{from{transform:none}to{transform:translateX(-105%)}}
 @keyframes lead-in-fade{from{opacity:0}to{opacity:1}}
 @keyframes lead-out-fade{from{opacity:1}to{opacity:0}}
-.lead-in-slide{animation:lead-in-slide ${GLIDE_MS}ms cubic-bezier(0.22,1,0.36,1) both}
-.lead-out-slide{animation:lead-out-slide ${GLIDE_MS}ms cubic-bezier(0.22,1,0.36,1) both;pointer-events:none}
+.lead-in-slide>ul>li{animation:lead-in-slide ${GLIDE_MS}ms cubic-bezier(0.22,1,0.36,1) both}
+.lead-out-slide>ul>li{animation:lead-out-slide ${GLIDE_MS}ms cubic-bezier(0.22,1,0.36,1) both}
+.lead-out-slide{pointer-events:none}
+${stagger}
 .lead-in-fade{animation:lead-in-fade ${GLIDE_MS}ms ease both}
 .lead-out-fade{animation:lead-out-fade ${GLIDE_MS}ms ease both;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.lead-layer{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lead-layer,.lead-layer li{animation:none!important}}
 `;
 
 // The numbered list under the big article. If every row fits, it is a plain list. If there are more articles than
@@ -60,9 +69,11 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
   // The old window leaves the page when its animation is over.
   useEffect(() => {
     if (state.prev === null) return;
-    const t = window.setTimeout(() => setState((s) => ({ ...s, prev: null })), GLIDE_MS);
+    // A slide moves the rows one after the other, so the old window stays until the last row has left.
+    const wait = motion === "slide" ? GLIDE_MS + STAGGER_MS * Math.max(0, shown - 1) + 50 : GLIDE_MS;
+    const t = window.setTimeout(() => setState((s) => ({ ...s, prev: null })), wait);
     return () => window.clearTimeout(t);
-  }, [state.n, state.prev]);
+  }, [state.n, state.prev, motion, shown]);
 
   // The list never gets shorter than the tallest window seen, so the page below does not jump.
   useEffect(() => {

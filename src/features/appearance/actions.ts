@@ -272,6 +272,7 @@ export async function updateAppearanceAction(formData: FormData): Promise<void> 
         articlesLeadTop: v.site_articles_lead_top,
         articlesLeadBottom: v.site_articles_lead_bottom,
         articlesLeadRoll: v.site_articles_lead_roll,
+        articlesPairTop: v.site_articles_pair_top,
         projectMode: v.site_project_mode,
         projectWideView: v.site_project_wide_view,
         projectTitleAlign: v.site_project_title_align,

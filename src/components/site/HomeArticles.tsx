@@ -5,6 +5,7 @@ import {
   stackAspect,
   type ArticleLeadMotion,
   type ArticleLeadRoll,
+  type ArticlePairTop,
   type ArticleLeadStep,
   type ArticleView,
   type ArticleWideView,
@@ -25,6 +26,7 @@ import { DesignHeading } from "./DesignHeading";
 import { LeadRoll } from "./LeadRoll";
 import { LeadRows } from "./LeadRows";
 import { MediaSlider } from "./MediaSlider";
+import { PairSlides } from "./PairSlides";
 import { Reveal } from "./Reveal";
 import "@/styles/lead-motion.css";
 
@@ -40,6 +42,8 @@ const gridColumns: Record<WritingSize, string> = {
 const GRID_SIZES = "(min-width: 1024px) 24rem, (min-width: 640px) 45vw, calc(100vw - 2.5rem)";
 const WIDE_SIZES = "100vw";
 const LEAD_SIZES = "(min-width: 768px) 50vw, 100vw";
+const PAIR_BIG_SIZES = "60vw";
+const PAIR_SMALL_SIZES = "42vw";
 
 type Props = {
   articles: ArticleSummary[];
@@ -64,6 +68,8 @@ type Props = {
   leadBottom?: number;
   // Roll on scroll: the Lead rolls away when most of it has left the screen and arrives again when it is back.
   leadRoll?: ArticleLeadRoll;
+  // Pair: show the newest article big above the two covers. How the covers change uses leadStep and leadMotion.
+  pairTop?: ArticlePairTop;
   // Seconds between slides (Stack slide, Lead list).
   seconds?: number;
   intro?: string | null;
@@ -333,6 +339,97 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
   );
 }
 
+// One article as a card in the Pair layout: the cover, then the date, the title and the text. The big slot (left) has a
+// wide cover and the small slot (right) a tall one. An article without a cover gets a tinted box with its title.
+function PairCard({
+  article,
+  username,
+  big,
+  eager,
+}: {
+  article: Entry;
+  username: string;
+  big: boolean;
+  eager: boolean;
+}) {
+  const cover = article.cover_url;
+  const lead = article.subtitle ?? article.excerpt;
+  const shape = big ? "aspect-4/3" : "aspect-4/5";
+  return (
+    <Link href={routes.article(username, article.slug)} className="group block">
+      {cover ? (
+        <Img
+          src={cover}
+          {...storageImage(cover, big ? PAIR_BIG_SIZES : PAIR_SMALL_SIZES)}
+          loading={eager ? "eager" : "lazy"}
+          className={`${shape} w-full bg-highlight object-cover`}
+        />
+      ) : (
+        <span
+          className={`${shape} flex w-full items-end bg-highlight p-4 font-display text-2xl leading-tight sm:p-6 sm:text-4xl`}
+        >
+          {article.title}
+        </span>
+      )}
+      <span className={`block ${big ? "pl-5 pr-4 sm:pl-8" : "pl-4 pr-5 sm:pr-8"}`}>
+        <span className="mt-4 block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
+          {metaOf(article)}
+        </span>
+        {cover && (
+          <span className="mt-1 block font-display text-xl leading-tight sm:text-3xl">
+            <span className="site-sweep-thin">{article.title}</span>
+          </span>
+        )}
+        {lead && <span className="mt-2 line-clamp-2 block max-w-md text-sm text-ink-soft">{lead}</span>}
+      </span>
+    </Link>
+  );
+}
+
+// Asymmetric: the newest article big on top (optional, same photo shape as Stack), then two covers of different size
+// running to the edges of the screen. With more than two articles the covers change by themselves (PairSlides).
+function Pair({
+  entries,
+  username,
+  top,
+  height,
+  ratio,
+  crop,
+  step,
+  motion,
+  seconds,
+}: {
+  entries: Entry[];
+  username: string;
+  top: boolean;
+  height: number;
+  ratio: StackRatio;
+  crop: number;
+  step: ArticleLeadStep;
+  motion: ArticleLeadMotion;
+  seconds: number;
+}) {
+  const [first, ...rest] = entries;
+  const bigOne = top ? first : undefined;
+  const pairs = top ? rest : entries;
+  const left = pairs.map((article, i) => (
+    <PairCard key={article.id} article={article} username={username} big eager={i < 2} />
+  ));
+  const right = pairs.map((article, i) => (
+    <PairCard key={article.id} article={article} username={username} big={false} eager={i < 2} />
+  ));
+  return (
+    <div>
+      {bigOne && <Stack entries={[bigOne]} username={username} height={height} ratio={ratio} crop={crop} />}
+      {pairs.length > 0 && (
+        <Reveal className={bigOne ? "mt-12 sm:mt-20" : undefined}>
+          <PairSlides left={left} right={right} step={step} motion={motion} seconds={seconds} />
+        </Reveal>
+      )}
+    </div>
+  );
+}
+
 // The newest articles written inside the site, with a link to all of them (the Articles page).
 // Centered + List = the original. The other layouts draw the title with DesignHeading, like Showcase.
 export function HomeArticles({
@@ -354,6 +451,7 @@ export function HomeArticles({
   leadTop = 0,
   leadBottom = 0,
   leadRoll = "off",
+  pairTop = "on",
   intro = null,
   titleAlign = "center",
   titleFont = "default",
@@ -440,6 +538,19 @@ export function HomeArticles({
             bottom: leadBottom,
             roll: leadRoll,
           }}
+        />
+      )}
+      {wide && wideView === "pair" && (
+        <Pair
+          entries={shown}
+          username={username}
+          top={pairTop === "on"}
+          height={mediaHeight}
+          ratio={stackRatio}
+          crop={stackCrop}
+          step={leadStep}
+          motion={leadMotion}
+          seconds={seconds}
         />
       )}
       {wide && wideView === "stackslide" && (

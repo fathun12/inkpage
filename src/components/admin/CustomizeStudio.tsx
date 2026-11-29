@@ -974,7 +974,10 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
   );
   const articlesWide = draft.style.articlesMode === "full";
   const articlesStack =
-    articlesWide && (draft.style.articlesWideView === "stack" || draft.style.articlesWideView === "stackslide");
+    articlesWide &&
+    (draft.style.articlesWideView === "stack" ||
+      draft.style.articlesWideView === "stackslide" ||
+      (draft.style.articlesWideView === "pair" && draft.style.articlesPairTop === "on"));
   const leadSteps = [
     ["page", "Whole page", "The whole list is replaced at once by the next articles."],
     ["one", "One by one", "One article leaves and the next one comes in. It looks best with Fade."],
@@ -982,6 +985,14 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
   const leadMotions = [
     ["slide", "Slide", "The list slides sideways."],
     ["fade", "Fade", "The list fades into the next one."],
+  ] as const;
+  const pairSteps = [
+    ["page", "Both at once", "Both covers are replaced together, the small one a moment after the big one."],
+    ["one", "One by one", "One cover leaves and the next comes in. The two covers take turns."],
+  ] as const;
+  const pairMotions = [
+    ["slide", "Slide", "The covers slide sideways, like the other sliders."],
+    ["fade", "Fade", "The covers fade into the next ones."],
   ] as const;
   const articlesControls = (
     <>
@@ -1153,6 +1164,71 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             On: when most of the Lead has left the screen it rolls away (the list goes up, the title goes back behind the
             cover, the cover slides out to the left). When most of it is back, it arrives again.
           </p>
+        </div>
+      )}
+      {articlesWide && draft.style.articlesWideView === "pair" && (
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Pair of covers</span>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink-soft">Big article on top</span>
+            <div className="flex flex-wrap gap-2">
+              {(["on", "off"] as const).map((m) => (
+                <label key={m} className={pill}>
+                  <input
+                    type="radio"
+                    value={m}
+                    checked={draft.style.articlesPairTop === m}
+                    onChange={() => setStyle({ articlesPairTop: m })}
+                    className="sr-only"
+                  />
+                  {m === "on" ? "On" : "Off"}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">
+              On: the newest article is shown big above the two covers (Photo height, Ratio and Crop position below).
+              Off: only the two covers.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink-soft">Change by</span>
+            <div className="flex flex-wrap gap-2">
+              {pairSteps.map(([m, label]) => (
+                <label key={m} className={pill}>
+                  <input
+                    type="radio"
+                    value={m}
+                    checked={draft.style.articlesLeadStep === m}
+                    onChange={() => setStyle({ articlesLeadStep: m })}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">{pairSteps.find(([m]) => m === draft.style.articlesLeadStep)?.[2]}</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink-soft">Change with</span>
+            <div className="flex flex-wrap gap-2">
+              {pairMotions.map(([m, label]) => (
+                <label key={m} className={pill}>
+                  <input
+                    type="radio"
+                    value={m}
+                    checked={draft.style.articlesLeadMotion === m}
+                    onChange={() => setStyle({ articlesLeadMotion: m })}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">
+              {pairMotions.find(([m]) => m === draft.style.articlesLeadMotion)?.[2]} The covers change by themselves
+              only when there are more than two articles.
+            </p>
+          </div>
         </div>
       )}
       {articlesStack && (
@@ -1895,6 +1971,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_articles_lead_top" value={draft.style.articlesLeadTop} />
       <input type="hidden" name="site_articles_lead_bottom" value={draft.style.articlesLeadBottom} />
       <input type="hidden" name="site_articles_lead_roll" value={draft.style.articlesLeadRoll} />
+      <input type="hidden" name="site_articles_pair_top" value={draft.style.articlesPairTop} />
       <input type="hidden" name="site_project_mode" value={draft.style.projectMode} />
       <input type="hidden" name="site_project_wide_view" value={draft.style.projectWideView} />
       <input type="hidden" name="site_project_title_align" value={draft.style.projectTitleAlign} />
@@ -2127,6 +2204,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 articlesLeadTop: siteStyleDefaults.articlesLeadTop,
                 articlesLeadBottom: siteStyleDefaults.articlesLeadBottom,
                 articlesLeadRoll: siteStyleDefaults.articlesLeadRoll,
+                articlesPairTop: siteStyleDefaults.articlesPairTop,
                 projectMode: siteStyleDefaults.projectMode,
                 projectWideView: siteStyleDefaults.projectWideView,
                 projectTitleAlign: siteStyleDefaults.projectTitleAlign,

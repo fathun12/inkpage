@@ -344,6 +344,7 @@ export function StudioPreview({
           leadTop={draft.style.articlesLeadTop}
           leadBottom={draft.style.articlesLeadBottom}
           leadRoll={draft.style.articlesLeadRoll}
+          pairTop={draft.style.articlesPairTop}
           seconds={draft.style.heroSeconds}
           intro={site.articlesHomeIntro}
           titleAlign={draft.style.articlesTitleAlign}
