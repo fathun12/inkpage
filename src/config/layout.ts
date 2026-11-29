@@ -494,7 +494,7 @@ export const visitWideViewLabels: Record<VisitWideView, string> = {
 };
 
 export const visitWideViewHints: Record<VisitWideView, string> = {
-  line: "All sites in one row, each card at the normal size (see Size), edge to edge. If they do not fit, the row slides by itself and has arrows.",
+  line: "All sites in one row, edge to edge, each card the same width. Up to five fit on a wide screen (fewer on smaller screens). With more, the row slides by itself and has arrows.",
   edge: "Like Index, but the rows and the lines run edge to edge.",
   stack: "Every site is a block across the whole screen, its name huge, with the text and Visit under it.",
   slide: "One site at a time across the whole screen, its name huge. It slides by itself and has arrows.",

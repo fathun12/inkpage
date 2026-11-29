@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type {
   DesignFont,
   DesignIntroSize,
@@ -28,11 +28,17 @@ const gridCols: Record<VisitSize, string> = {
 };
 
 // The original card: the name, the text and a Visit button. Used by Grid and by the One row layout.
-function Card({ item }: { item: VisitItem }) {
+function Card({ item, reserve = false }: { item: VisitItem; reserve?: boolean }) {
   return (
     <Reveal variant="still" className="flex h-full flex-col items-start">
       <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
-      {item.body && <p className="mt-3 max-w-md whitespace-pre-line text-sm text-ink-soft">{item.body}</p>}
+      {(item.body || reserve) && (
+        <p
+          className={`mt-3 max-w-md whitespace-pre-line text-sm text-ink-soft${reserve ? " line-clamp-5 h-25 leading-5" : ""}`}
+        >
+          {item.body}
+        </p>
+      )}
       <a
         href={item.url}
         target="_blank"
@@ -60,21 +66,33 @@ function Grid({ items, size }: { items: VisitItem[]; size: VisitSize }) {
   );
 }
 
-// Width of one card in the One row layout: the same as in the Centered grid (Size). One across on a phone.
-const lineWidth: Record<VisitSize, string> = {
-  small: "w-full sm:w-[13.5rem]",
-  medium: "w-full sm:w-[18.5rem]",
-  large: "w-full sm:w-[29rem]",
-};
-
-// Full width, One row: all cards in one row at their normal size, edge to edge. If they do not fit, it slides by itself.
-function Line({ items, seconds, size }: { items: VisitItem[]; seconds: number; size: VisitSize }) {
+// Full width, One row: every card in one row, edge to edge, all of the same width. A screen shows at most five
+// cards (phone 1, tablet 2, laptop 3 and 4, very wide screen 5), never fewer than there are sites. When there are
+// more sites than that, the row slides by itself and has arrows. --per = cards on the screen at this width.
+function Line({ items, seconds }: { items: VisitItem[]; seconds: number }) {
+  const n = items.length;
+  const vars = {
+    "--p0": String(Math.min(n, 1)),
+    "--p1": String(Math.min(n, 2)),
+    "--p2": String(Math.min(n, 3)),
+    "--p3": String(Math.min(n, 4)),
+    "--p4": String(Math.min(n, 5)),
+  } as CSSProperties;
+  // When any card has a text, the text of every card gets the same height (5 lines), so the buttons line up.
+  const reserve = items.some((item) => Boolean(item.body));
   return (
-    <div className="site-pb">
-      <MediaSlider count={items.length} seconds={seconds} inset hideWhenFits gap="gap-6 sm:gap-8">
+    <div
+      className="site-pb [--per:var(--p0)] sm:[--per:var(--p1)] lg:[--per:var(--p2)] xl:[--per:var(--p3)] 2xl:[--per:var(--p4)]"
+      style={vars}
+    >
+      <MediaSlider count={n} seconds={seconds} inset hideWhenFits gap="gap-8">
         {items.map((item, i) => (
-          <li key={`${item.url}-${i}`} className={`shrink-0 border-t border-line pt-6 ${lineWidth[size]}`}>
-            <Card item={item} />
+          <li
+            key={`${item.url}-${i}`}
+            className="shrink-0 border-t border-line pt-6"
+            style={{ width: "calc((100% - 2rem * (var(--per) - 1)) / var(--per))" }}
+          >
+            <Card item={item} reserve={reserve} />
           </li>
         ))}
       </MediaSlider>
@@ -236,7 +254,7 @@ export function HomeVisit({
   if (wide) {
     body =
       wideView === "line" ? (
-        <Line items={items} seconds={seconds} size={size} />
+        <Line items={items} seconds={seconds} />
       ) : wideView === "slide" ? (
         <Slides items={items} seconds={seconds} wide />
       ) : wideView === "stack" ? (

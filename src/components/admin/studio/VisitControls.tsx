@@ -61,7 +61,7 @@ export function VisitControls({
           onPick={(visitView) => onChange({ visitView })}
         />
       )}
-      {((!wide && style.visitView === "grid") || (wide && style.visitWideView === "line")) && (
+      {!wide && style.visitView === "grid" && (
         <Choice
           label="Size on Home"
           list={visitSizes}
