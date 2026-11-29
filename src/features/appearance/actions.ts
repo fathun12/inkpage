@@ -128,6 +128,8 @@ export async function updateAppearanceAction(formData: FormData): Promise<void> 
     site_articles_lead_motion: field(formData, "site_articles_lead_motion"),
     site_articles_lead_top: field(formData, "site_articles_lead_top"),
     site_articles_lead_bottom: field(formData, "site_articles_lead_bottom"),
+    site_articles_lead_roll: field(formData, "site_articles_lead_roll"),
+    site_articles_pair_top: field(formData, "site_articles_pair_top"),
     site_project_mode: field(formData, "site_project_mode"),
     site_project_wide_view: field(formData, "site_project_wide_view"),
     site_project_title_align: field(formData, "site_project_title_align"),
