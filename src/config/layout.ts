@@ -326,6 +326,10 @@ export type ArticleLeadStep = (typeof articleLeadSteps)[number];
 export const articleLeadMotions = ["slide", "fade"] as const;
 export type ArticleLeadMotion = (typeof articleLeadMotions)[number];
 
+// Roll on scroll: the Lead rolls away when most of it has left the screen, and arrives again when it is back.
+export const articleLeadRolls = ["off", "on"] as const;
+export type ArticleLeadRoll = (typeof articleLeadRolls)[number];
+
 // The Projects section of Home. List, Grid and Slider (Centered) are the original forms.
 // Mode (Centered or Full width), the title place, the fonts, the title sizes and the Stack ratio reuse the names above.
 export const projectWideViews = ["stack", "stackslide", "split", "filmstrip", "sheet", "line"] as const;

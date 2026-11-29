@@ -109,6 +109,74 @@
   border-bottom-color: transparent;
 }
 
+/* ----- Roll on scroll: LeadRoll sets data-rolled on the Reveal box when most of the Lead has left the screen -----
+   Rolling away is the arrival backwards: the rows go up first (the last row first), then the small texts, then the
+   title goes back behind the cover, and last the cover slides out to the left. Taking data-rolled away again plays
+   the normal arrival above. */
+
+[data-motion="full"] [data-reveal][data-rolled] .lm-row > a {
+  transform: translateY(-14px);
+  opacity: 0;
+  transition:
+    transform 450ms var(--ease-out) calc((var(--n, 1) - 1 - var(--i, 0)) * 50ms),
+    opacity 450ms ease calc((var(--n, 1) - 1 - var(--i, 0)) * 50ms);
+}
+[data-motion="full"] [data-reveal][data-rolled] .lm-row::before {
+  transform: scaleX(0);
+  transition: transform 450ms var(--ease-out) calc(80ms + (var(--n, 1) - 1 - var(--i, 0)) * 50ms);
+}
+[data-motion="full"] [data-reveal][data-rolled] .lm-list > ul {
+  border-bottom-color: transparent;
+  transition: border-color 300ms ease 0ms;
+}
+[data-motion="full"] [data-reveal][data-rolled] .lm-block {
+  transform: translateY(14px);
+  opacity: 0;
+  transition:
+    transform 500ms var(--ease-out) 0ms,
+    opacity 500ms var(--ease-out) 0ms;
+}
+[data-motion="full"] [data-reveal][data-rolled] .lm-fade {
+  transform: translateY(10px);
+  opacity: 0;
+  transition:
+    transform 450ms var(--ease-out) 150ms,
+    opacity 450ms var(--ease-out) 150ms;
+}
+[data-motion="full"] [data-reveal][data-rolled] .lm-title {
+  transform: translateX(calc(-100% - 2rem));
+  opacity: 0;
+  transition:
+    transform 600ms var(--ease-out) 300ms,
+    opacity 0s linear 900ms;
+}
+@media (max-width: 767.98px) {
+  [data-motion="full"] [data-reveal][data-rolled] .lm-title {
+    transform: translateY(calc(-100% - 2rem));
+  }
+}
+[data-motion="full"] [data-reveal][data-rolled] .lm-cover {
+  transform: translateX(-100%);
+  opacity: 0;
+  transition:
+    transform 700ms var(--ease-out) 850ms,
+    opacity 0s linear 1550ms;
+}
+
+/* Subtle: only fades */
+[data-motion="subtle"] [data-reveal][data-rolled] :is(.lm-cover, .lm-title, .lm-fade, .lm-block, .lm-row > a) {
+  opacity: 0;
+  transition: opacity 500ms ease 0ms;
+}
+[data-motion="subtle"] [data-reveal][data-rolled] .lm-row::before {
+  opacity: 0;
+  transition: opacity 500ms ease 0ms;
+}
+[data-motion="subtle"] [data-reveal][data-rolled] .lm-list > ul {
+  border-bottom-color: transparent;
+  transition: border-color 500ms ease 0ms;
+}
+
 /* ----- A visitor who asked for less motion sees everything at once ----- */
 
 @media (prefers-reduced-motion: reduce) {

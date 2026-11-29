@@ -343,6 +343,7 @@ export function StudioPreview({
           leadMotion={draft.style.articlesLeadMotion}
           leadTop={draft.style.articlesLeadTop}
           leadBottom={draft.style.articlesLeadBottom}
+          leadRoll={draft.style.articlesLeadRoll}
           seconds={draft.style.heroSeconds}
           intro={site.articlesHomeIntro}
           titleAlign={draft.style.articlesTitleAlign}

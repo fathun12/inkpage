@@ -26,6 +26,7 @@ import {
   articleWideViews,
   articleLeadSteps,
   articleLeadMotions,
+  articleLeadRolls,
   countdownWideViews,
   projectWideViews,
   bibliaViews,
@@ -69,6 +70,7 @@ import {
   type ArticleWideView,
   type ArticleLeadStep,
   type ArticleLeadMotion,
+  type ArticleLeadRoll,
   type ProjectWideView,
   type BibliaView,
   type BibliaWideView,
@@ -219,6 +221,7 @@ export type SiteStyle = {
   articlesLeadRows: number;
   articlesLeadStep: ArticleLeadStep;
   articlesLeadMotion: ArticleLeadMotion;
+  articlesLeadRoll: ArticleLeadRoll;
   articlesLeadTop: number;
   articlesLeadBottom: number;
   projectMode: DesignMode;
@@ -373,6 +376,7 @@ export const siteStyleDefaults: SiteStyle = {
   articlesLeadRows: layoutDefaults.articlesLeadRows,
   articlesLeadStep: layoutDefaults.articlesLeadStep,
   articlesLeadMotion: layoutDefaults.articlesLeadMotion,
+  articlesLeadRoll: "off",
   articlesLeadTop: layoutDefaults.articlesLeadTop,
   articlesLeadBottom: layoutDefaults.articlesLeadBottom,
   projectMode: layoutDefaults.projectMode,
@@ -535,6 +539,7 @@ export function readSiteStyle(raw: unknown): SiteStyle {
     articlesLeadRows: num(r.articlesLeadRows, styleRanges.articlesLeadRows, d.articlesLeadRows),
     articlesLeadStep: readChoice(r.articlesLeadStep, articleLeadSteps, d.articlesLeadStep),
     articlesLeadMotion: readChoice(r.articlesLeadMotion, articleLeadMotions, d.articlesLeadMotion),
+    articlesLeadRoll: readChoice(r.articlesLeadRoll, articleLeadRolls, d.articlesLeadRoll),
     articlesLeadTop: num(r.articlesLeadTop, styleRanges.articlesLeadSpace, d.articlesLeadTop),
     articlesLeadBottom: num(r.articlesLeadBottom, styleRanges.articlesLeadSpace, d.articlesLeadBottom),
     projectMode: readChoice(r.projectMode, designModes, d.projectMode),

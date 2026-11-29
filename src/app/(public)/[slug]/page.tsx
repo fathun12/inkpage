@@ -197,6 +197,7 @@ export default async function HomePage({ params }: Props) {
           leadMotion={style.articlesLeadMotion}
           leadTop={style.articlesLeadTop}
           leadBottom={style.articlesLeadBottom}
+          leadRoll={style.articlesLeadRoll}
           seconds={style.heroSeconds}
           intro={site.articlesHomeIntro}
           titleAlign={style.articlesTitleAlign}

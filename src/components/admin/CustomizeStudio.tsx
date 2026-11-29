@@ -1132,6 +1132,29 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           />
         </div>
       )}
+      {articlesWide && draft.style.articlesWideView === "lead" && (
+        <div className="flex flex-col gap-2 border-t border-line pt-4">
+          <span className="text-sm font-medium text-ink-soft">Roll on scroll</span>
+          <div className="flex flex-wrap gap-2">
+            {(["off", "on"] as const).map((m) => (
+              <label key={m} className={pill}>
+                <input
+                  type="radio"
+                  value={m}
+                  checked={draft.style.articlesLeadRoll === m}
+                  onChange={() => setStyle({ articlesLeadRoll: m })}
+                  className="sr-only"
+                />
+                {m === "on" ? "On" : "Off"}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-ink-soft">
+            On: when most of the Lead has left the screen it rolls away (the list goes up, the title goes back behind the
+            cover, the cover slides out to the left). When most of it is back, it arrives again.
+          </p>
+        </div>
+      )}
       {articlesStack && (
         <div className="flex flex-col gap-4 border-t border-line pt-4">
           <Slider
@@ -1871,6 +1894,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_articles_lead_motion" value={draft.style.articlesLeadMotion} />
       <input type="hidden" name="site_articles_lead_top" value={draft.style.articlesLeadTop} />
       <input type="hidden" name="site_articles_lead_bottom" value={draft.style.articlesLeadBottom} />
+      <input type="hidden" name="site_articles_lead_roll" value={draft.style.articlesLeadRoll} />
       <input type="hidden" name="site_project_mode" value={draft.style.projectMode} />
       <input type="hidden" name="site_project_wide_view" value={draft.style.projectWideView} />
       <input type="hidden" name="site_project_title_align" value={draft.style.projectTitleAlign} />
@@ -2102,6 +2126,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 articlesLeadMotion: siteStyleDefaults.articlesLeadMotion,
                 articlesLeadTop: siteStyleDefaults.articlesLeadTop,
                 articlesLeadBottom: siteStyleDefaults.articlesLeadBottom,
+                articlesLeadRoll: siteStyleDefaults.articlesLeadRoll,
                 projectMode: siteStyleDefaults.projectMode,
                 projectWideView: siteStyleDefaults.projectWideView,
                 projectTitleAlign: siteStyleDefaults.projectTitleAlign,

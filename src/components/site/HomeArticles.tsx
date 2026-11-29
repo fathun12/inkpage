@@ -4,6 +4,7 @@ import { Img } from "@/components/ui/Img";
 import {
   stackAspect,
   type ArticleLeadMotion,
+  type ArticleLeadRoll,
   type ArticleLeadStep,
   type ArticleView,
   type ArticleWideView,
@@ -21,6 +22,7 @@ import { storageImage } from "@/lib/image-srcset";
 import type { ArticleSummary } from "@/types/article";
 import { ArticleList } from "./ArticleList";
 import { DesignHeading } from "./DesignHeading";
+import { LeadRoll } from "./LeadRoll";
 import { LeadRows } from "./LeadRows";
 import { MediaSlider } from "./MediaSlider";
 import { Reveal } from "./Reveal";
@@ -60,6 +62,8 @@ type Props = {
   leadMotion?: ArticleLeadMotion;
   leadTop?: number;
   leadBottom?: number;
+  // Roll on scroll: the Lead rolls away when most of it has left the screen and arrives again when it is back.
+  leadRoll?: ArticleLeadRoll;
   // Seconds between slides (Stack slide, Lead list).
   seconds?: number;
   intro?: string | null;
@@ -257,6 +261,7 @@ type LeadSettings = {
   seconds: number;
   top: number;
   bottom: number;
+  roll: ArticleLeadRoll;
 };
 
 function Lead({ entries, username, settings }: { entries: Entry[]; username: string; settings: LeadSettings }) {
@@ -275,6 +280,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
   const lead = first.subtitle ?? first.excerpt;
   return (
     <Reveal variant="still">
+      <LeadRoll enabled={settings.roll === "on"} />
       <Link href={routes.article(username, first.slug)} className="group grid md:grid-cols-2 md:items-stretch">
         <span className="lm-cover relative z-10 block aspect-4/3 w-full bg-surface md:aspect-auto md:min-h-120">
           {cover && (
@@ -347,6 +353,7 @@ export function HomeArticles({
   leadMotion = "slide",
   leadTop = 0,
   leadBottom = 0,
+  leadRoll = "off",
   intro = null,
   titleAlign = "center",
   titleFont = "default",
@@ -424,7 +431,15 @@ export function HomeArticles({
         <Lead
           entries={shown}
           username={username}
-          settings={{ rows: leadRows, step: leadStep, motion: leadMotion, seconds, top: leadTop, bottom: leadBottom }}
+          settings={{
+            rows: leadRows,
+            step: leadStep,
+            motion: leadMotion,
+            seconds,
+            top: leadTop,
+            bottom: leadBottom,
+            roll: leadRoll,
+          }}
         />
       )}
       {wide && wideView === "stackslide" && (
