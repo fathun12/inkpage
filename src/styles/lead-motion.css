@@ -1,7 +1,9 @@
-/* lead-motion.css: how the Lead layout of Articles (Home, Full width) arrives on the screen.
-   One Reveal wraps the whole Lead and sets data-in on itself when the Lead is on the screen. Order: the cover slides
+/* lead-motion.css: how the Lead layout of Articles (Home, Full width) arrives on the screen and rolls away.
+   One Reveal wraps the whole Lead and sets data-in on itself when the Lead is on the screen. Arrival: the cover slides
    in from the left edge, the title comes out from behind it, the small texts fade in, then the line under the big
-   article is drawn and the rows follow one by one, each with its own line.
+   article is drawn and the rows come down one by one from the first row to the last, each with its own line.
+   Rolling away (Roll on scroll) is the same backwards: the last row goes first and the rows go up one by one to the
+   first row, hidden behind the line; then the texts, the title goes back behind the cover, and the cover leaves to the left.
    Full = this motion. Subtle = fades only. Off and "reduce motion" = no motion at all. */
 
 /* ----- the way things look when they have arrived, and how they get there ----- */
@@ -110,9 +112,9 @@
 }
 
 /* ----- Roll on scroll: LeadRoll sets data-rolled on the Reveal box when most of the Lead has left the screen -----
-   Rolling away is the arrival backwards: the rows go up first (the last row first), then the small texts, then the
-   title goes back behind the cover, and last the cover slides out to the left. Taking data-rolled away again plays
-   the normal arrival above. */
+   Rolling away: the LAST row goes first and the rows go up to the first row (the delay counts from the last row), then the
+   small texts, then the title goes back behind the cover, and last the cover slides out to the left. Taking data-rolled
+   away again plays the normal arrival above (first row first, going down). */
 
 [data-motion="full"] [data-reveal][data-rolled] .lm-row > a {
   transform: translateY(-14px);
