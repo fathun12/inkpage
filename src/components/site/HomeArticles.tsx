@@ -29,6 +29,7 @@ import { MediaSlider } from "./MediaSlider";
 import { PairSlides } from "./PairSlides";
 import { Reveal } from "./Reveal";
 import "@/styles/lead-motion.css";
+import "@/styles/pair-motion.css";
 
 type Entry = ArticleSummary & { slug: string };
 
@@ -360,16 +361,16 @@ function PairCard({
           src={cover}
           {...storageImage(cover, big ? PAIR_BIG_SIZES : PAIR_SMALL_SIZES)}
           loading={eager ? "eager" : "lazy"}
-          className={`${shape} w-full bg-highlight object-cover`}
+          className={`pm-photo ${shape} w-full bg-highlight object-cover`}
         />
       ) : (
         <span
-          className={`${shape} flex w-full items-end bg-highlight p-4 font-display text-2xl leading-tight sm:p-6 sm:text-4xl`}
+          className={`pm-photo ${shape} flex w-full items-end bg-highlight p-4 font-display text-2xl leading-tight sm:p-6 sm:text-4xl`}
         >
           {article.title}
         </span>
       )}
-      <span className={`block ${big ? "pl-5 pr-4 sm:pl-8" : "pl-4 pr-5 sm:pr-8"}`}>
+      <span className={`pm-text block ${big ? "pl-5 pr-4 sm:pl-8" : "pl-4 pr-5 sm:pr-8"}`}>
         <span className="mt-4 block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
           {metaOf(article)}
         </span>
@@ -420,7 +421,7 @@ function Pair({
     <div>
       {bigOne && <Stack entries={[bigOne]} username={username} height={height} ratio={ratio} crop={crop} />}
       {pairs.length > 0 && (
-        <Reveal className={bigOne ? "mt-12 sm:mt-20" : undefined}>
+        <Reveal variant="still" className={bigOne ? "mt-12 sm:mt-20" : undefined}>
           <PairSlides left={left} right={right} step={step} motion={motion} seconds={seconds} />
         </Reveal>
       )}

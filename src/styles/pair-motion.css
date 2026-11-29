@@ -1,0 +1,72 @@
+/* pair-motion.css: how the Pair layout of Articles (Home, Full width) arrives on the screen. One Reveal wraps the
+   two covers and sets data-in on itself when they are on the screen. The big cover (left) opens like a curtain from
+   the left while it settles from a slight zoom; the small cover (right) follows a moment later and opens from the top
+   down. Then the date, the title and the text of each rise, one after the other.
+   Full = this motion. Subtle = fades only. Off and "reduce motion" = no motion. */
+
+/* ----- the way things look when they have arrived, and how they get there ----- */
+
+/* The right slot starts a little after the left one. */
+.pair-b {
+  --pm-d: 250ms;
+}
+
+.pm-photo {
+  clip-path: inset(0);
+  transition:
+    clip-path 1100ms var(--ease-out) var(--pm-d, 0ms),
+    transform 1500ms var(--ease-out) var(--pm-d, 0ms);
+}
+
+.pm-text > :nth-child(1) {
+  --k: 0;
+}
+.pm-text > :nth-child(2) {
+  --k: 1;
+}
+.pm-text > :nth-child(3) {
+  --k: 2;
+}
+.pm-text > * {
+  transition:
+    transform 700ms var(--ease-out) calc(var(--pm-d, 0ms) + 750ms + var(--k, 0) * 120ms),
+    opacity 700ms var(--ease-out) calc(var(--pm-d, 0ms) + 750ms + var(--k, 0) * 120ms);
+}
+
+/* ----- Full: the starting places ----- */
+
+[data-motion="full"] [data-reveal]:not([data-in]) .pm-photo {
+  clip-path: inset(0 100% 0 0);
+  transform: scale(1.08);
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .pair-b .pm-photo {
+  clip-path: inset(0 0 100% 0);
+}
+[data-motion="full"] [data-reveal]:not([data-in]) .pm-text > * {
+  transform: translateY(14px);
+  opacity: 0;
+}
+
+/* ----- Subtle: only fades ----- */
+
+[data-motion="subtle"] .pm-photo {
+  transition: opacity 700ms ease var(--pm-d, 0ms);
+}
+[data-motion="subtle"] .pm-text > * {
+  transition: opacity 600ms ease calc(var(--pm-d, 0ms) + 500ms);
+}
+[data-motion="subtle"] [data-reveal]:not([data-in]) :is(.pm-photo, .pm-text > *) {
+  opacity: 0;
+}
+
+/* ----- A visitor who asked for less motion sees everything at once ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-photo,
+  .pm-text > * {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+}
