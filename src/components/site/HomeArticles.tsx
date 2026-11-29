@@ -107,6 +107,7 @@ function indexRow(
   vars: boolean,
   reveal: boolean,
   chain = false,
+  at = i,
 ) {
   const lead = article.subtitle ?? article.excerpt;
   const link = (
@@ -132,7 +133,7 @@ function indexRow(
     <li
       key={article.id}
       className={chain ? "lm-row border-t border-transparent" : "border-t border-line"}
-      style={chain ? ({ "--i": String(i) } as CSSProperties) : undefined}
+      style={chain ? ({ "--i": String(at) } as CSSProperties) : undefined}
     >
       {reveal ? <Reveal delay={Math.min(i, 6) * 60}>{link}</Reveal> : link}
     </li>
@@ -273,14 +274,13 @@ type LeadSettings = {
 function Lead({ entries, username, settings }: { entries: Entry[]; username: string; settings: LeadSettings }) {
   const [first, ...rest] = entries;
   if (!first) return null;
-  // More articles than rows: the list changes by itself, so it arrives as one piece. Otherwise each row arrives
-  // by itself, one after the other (styles/lead-motion.css).
-  const changing = rest.length > settings.rows;
-  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, !changing));
+  // Each row arrives by itself, one after the other (styles/lead-motion.css). When the list changes by itself,
+  // every window counts its rows from the first one, so any window arrives from the top row down.
+  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, true, i % settings.rows));
   const vars = {
     "--row-top": `calc(var(--row-base) + ${settings.top}rem)`,
     "--row-bot": `calc(var(--row-base) + ${settings.bottom}rem)`,
-    "--n": String(rest.length),
+    "--n": String(Math.min(settings.rows, rest.length)),
   } as CSSProperties;
   const cover = first.cover_url;
   const lead = first.subtitle ?? first.excerpt;
@@ -323,7 +323,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
       </Link>
       {rest.length > 0 && (
         <div
-          className={`lm-list mt-10 px-5 [--row-base:1.5rem] sm:px-8 sm:[--row-base:2rem]${changing ? " lm-block" : ""}`}
+          className="lm-list mt-10 px-5 [--row-base:1.5rem] sm:px-8 sm:[--row-base:2rem]"
           style={vars}
         >
           <LeadRows
