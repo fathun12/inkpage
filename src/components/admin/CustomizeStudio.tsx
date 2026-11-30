@@ -115,9 +115,13 @@ import {
   motionLabels,
   motionModes,
   siteStyleDefaults,
+  smoothScrollHints,
+  smoothScrollLabels,
+  smoothScrollModes,
   styleRanges,
   type MotionMode,
   type SiteStyle,
+  type SmoothScrollMode,
 } from "@/config/site-style";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -2387,6 +2391,30 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 ))}
               </div>
               <p className="text-xs text-ink-soft">{motionHints[draft.style.motion]}</p>
+            </div>
+          </Section>
+
+          <Section
+            title="Scrolling"
+            onReset={() => setStyle({ smoothScroll: siteStyleDefaults.smoothScroll })}
+          >
+            <div className="flex flex-col gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Smooth scrolling</span>
+              <div className="flex flex-wrap gap-2">
+                {smoothScrollModes.map((m) => (
+                  <label key={m} className={pill}>
+                    <input
+                      type="radio"
+                      value={m}
+                      checked={draft.style.smoothScroll === m}
+                      onChange={() => setStyle({ smoothScroll: m as SmoothScrollMode })}
+                      className="sr-only"
+                    />
+                    {smoothScrollLabels[m]}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-soft">{smoothScrollHints[draft.style.smoothScroll]}</p>
             </div>
           </Section>
 
