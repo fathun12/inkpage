@@ -118,12 +118,13 @@ export const designWideViewHints: Record<DesignWideView, string> = {
 
 // The title of the Design projects section and the text under it (Customize, Sections, Design projects).
 // The text itself is written in Pages (Home tab). The default look is the small label, as before.
-export const designTitleAligns = ["full", "center", "left", "right"] as const;
+export const designTitleAligns = ["full", "center", "middle", "left", "right"] as const;
 export type DesignTitleAlign = (typeof designTitleAligns)[number];
 
 export const designTitleAlignLabels: Record<DesignTitleAlign, string> = {
   full: "Full",
   center: "Centered",
+  middle: "Middle",
   left: "Left edge",
   right: "Right edge",
 };
@@ -131,6 +132,7 @@ export const designTitleAlignLabels: Record<DesignTitleAlign, string> = {
 export const designTitleAlignHints: Record<DesignTitleAlign, string> = {
   full: "One full row: the title at the left edge of the screen, the text at the right edge.",
   center: "Inside the page margins (the original).",
+  middle: "The title and the text under it in the middle of the page, one above the other.",
   left: "Stuck to the left edge of the screen.",
   right: "Stuck to the right edge of the screen.",
 };
@@ -393,7 +395,7 @@ export const bibliaWideViewLabels: Record<BibliaWideView, string> = {
 };
 
 export const bibliaWideViewHints: Record<BibliaWideView, string> = {
-  line: "All covers in one row at the normal size (see Size), edge to edge. If they do not fit, the row slides by itself and has arrows.",
+  line: "Six covers across the whole screen, edge to edge, sliding by itself every 3 seconds. It holds 12 books, a different 12 on each refresh.",
   row: "All covers in one row, edge to edge. The title shows on hover (always on a phone).",
   feature:
     "One book big at a time across the whole screen, its cover whole and never cropped. It slides by itself and has arrows.",

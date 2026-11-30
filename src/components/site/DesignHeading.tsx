@@ -108,6 +108,16 @@ export function DesignHeading({ title, href, intro, align, font, size, introFont
     );
   }
 
+  if (align === "middle") {
+    return (
+      <div className="mx-auto max-w-5xl px-5 pb-8 text-center sm:px-8">
+        {titleEl}
+        {introEl && <div className="mt-4 flex justify-center">{introEl}</div>}
+        {visitEl && <div className="mt-4">{visitEl}</div>}
+      </div>
+    );
+  }
+
   if (align === "right") {
     return (
       <div className="px-5 pb-8 sm:px-8">

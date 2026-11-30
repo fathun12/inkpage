@@ -85,7 +85,7 @@ export default async function HomePage({ params }: Props) {
   const countdown = homeCountdown(blocks);
   const autoplay = style.motion !== "off";
   const [biblia, designs, github, shop, articles] = await Promise.all([
-    fetchBiblia(site.bibliaUrl, 6),
+    fetchBiblia(site.bibliaUrl, 48),
     fetchDesigns(site.designsUrl, style.designCount),
     fetchGithub(site.githubUser),
     getPublicShop(profile.id),

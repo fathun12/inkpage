@@ -12,6 +12,7 @@ import type {
 } from "@/config/layout";
 import type { BibliaBook, BibliaData } from "@/types/biblia";
 import { BibliaCard, BibliaGrid } from "./BibliaGrid";
+import { BibliaLine } from "./BibliaLine";
 import { DesignHeading } from "./DesignHeading";
 import { MediaSlider } from "./MediaSlider";
 import { Reveal } from "./Reveal";
@@ -32,6 +33,9 @@ const rowColumns: Record<number, string> = {
   5: "grid-cols-3 sm:grid-cols-5",
   6: "grid-cols-3 sm:grid-cols-6",
 };
+
+// Seconds between slides in Feature and One row.
+const AUTO_SECONDS = 3;
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -123,12 +127,9 @@ function Row({ books }: { books: BibliaBook[] }) {
                 </span>
               )}
               {book.cover && (
-                <span
-                  className="absolute inset-x-0 bottom-0 p-3 text-white transition-opacity duration-(--dur-base) sm:p-4 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
-                  style={{ background: "linear-gradient(to top, rgb(0 0 0 / 0.7), transparent)" }}
-                >
+                <span className="absolute inset-x-0 bottom-0 bg-bg p-3 text-ink transition-opacity duration-(--dur-base) sm:p-4 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
                   <span className="block font-display text-lg leading-tight">{book.title}</span>
-                  <span className="mt-1 block line-clamp-1 text-xs opacity-80">{byline(book)}</span>
+                  <span className="mt-1 block line-clamp-1 text-xs text-ink-soft">{byline(book)}</span>
                 </span>
               )}
             </a>
@@ -169,28 +170,6 @@ function Feature({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
               <span className="mt-6 font-mono text-xs uppercase tracking-widest">Open on Biblia &#8599;</span>
             </span>
           </a>
-        </li>
-      ))}
-    </MediaSlider>
-  );
-}
-
-// Width of one cover in the One row layout: the same as in the Centered grid (Size). Two across on a phone.
-const lineWidth: Record<WritingSize, string> = {
-  small: "w-[calc((100%-0.75rem)/2)] sm:w-36",
-  medium: "w-[calc((100%-0.75rem)/2)] sm:w-56",
-  large: "w-[calc((100%-0.75rem)/2)] sm:w-72",
-};
-
-// Full width: all covers in one row at their normal size, edge to edge. If they do not fit, it slides by itself.
-function Line({ books, seconds, size }: { books: BibliaBook[]; seconds: number; size: WritingSize }) {
-  return (
-    <MediaSlider count={books.length} seconds={seconds} inset hideWhenFits gap="gap-3 sm:gap-5">
-      {books.map((book) => (
-        <li key={book.slug} className={`shrink-0 pt-1 ${lineWidth[size]}`}>
-          <Reveal variant="still">
-            <BibliaCard book={book} />
-          </Reveal>
         </li>
       ))}
     </MediaSlider>
@@ -239,16 +218,16 @@ export function HomeBiblia({
   introSize = "auto",
 }: Props) {
   if (data.books.length === 0) return null;
-  const books = data.books;
+  const books = data.books.slice(0, 6);
   const wide = mode === "full";
   const custom = titleAlign !== "center" || titleFont !== "default" || titleSize !== "auto" || Boolean(intro);
 
   const body = wide ? (
     <div className="site-pb">
       {wideView === "feature" ? (
-        <Feature books={books} seconds={seconds} />
+        <Feature books={books} seconds={AUTO_SECONDS} />
       ) : wideView === "line" ? (
-        <Line books={books} seconds={seconds} size={size} />
+        <BibliaLine books={data.books} seconds={AUTO_SECONDS} />
       ) : (
         <Row books={books} />
       )}
