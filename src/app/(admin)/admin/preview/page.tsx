@@ -42,7 +42,7 @@ export default async function PreviewPage() {
   const base = routes.profile(profile.username);
 
   const [biblia, designs, github, steam, steam2, shop, articles] = await Promise.all([
-    fetchBiblia(site.bibliaUrl, 6),
+    fetchBiblia(site.bibliaUrl, 48),
     fetchDesigns(site.designsUrl, 6),
     fetchGithub(site.githubUser),
     fetchSteam(site.steamId),

@@ -1589,8 +1589,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             : bibliaViewHints[draft.style.bibliaView]}
         </p>
       </div>
-      {((!bibliaWide && draft.style.bibliaView === "grid") ||
-        (bibliaWide && draft.style.bibliaWideView === "line")) && (
+      {!bibliaWide && draft.style.bibliaView === "grid" && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-ink-soft">Size on Home</span>
           <div className="flex flex-wrap gap-2">

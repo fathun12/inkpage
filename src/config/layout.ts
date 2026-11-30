@@ -541,7 +541,7 @@ export const shopSizeHints: Record<WritingSize, string> = {
   large: "The original size: three cards per row on a wide screen.",
 };
 
-export const shopWideViews = ["stack", "stackslide", "split", "filmstrip", "sheet"] as const;
+export const shopWideViews = ["stack", "stackslide", "split", "filmstrip", "sheet", "line"] as const;
 export type ShopWideView = (typeof shopWideViews)[number];
 
 export const shopWideViewLabels: Record<ShopWideView, string> = {
@@ -550,6 +550,7 @@ export const shopWideViewLabels: Record<ShopWideView, string> = {
   split: "Split",
   filmstrip: "Filmstrip",
   sheet: "Contact sheet",
+  line: "One row",
 };
 
 export const shopWideViewHints: Record<ShopWideView, string> = {
@@ -558,6 +559,7 @@ export const shopWideViewHints: Record<ShopWideView, string> = {
   split: "Photo on one half of the screen, text on the other half. The sides swap on each product.",
   filmstrip: "One row of tall panels that runs to the edges of the screen. It slides by itself and has arrows.",
   sheet: "Square photos that touch each other. The name and price show on hover (always a label on a phone).",
+  line: "Square photos in one row, edge to edge, with the name, price and button under each. It slides by itself every 3 seconds and has arrows.",
 };
 
 // How the Countdown section looks.

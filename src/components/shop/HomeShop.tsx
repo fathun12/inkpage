@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { DesignHeading } from "@/components/site/DesignHeading";
 import { MediaSlider } from "@/components/site/MediaSlider";
 import { Reveal } from "@/components/site/Reveal";
@@ -183,12 +183,9 @@ function Sheet({ products, open, base }: Common) {
                 {hasCover ? (
                   <>
                     <Cover product={product} aspect={productCrop.css} eager={i === 0} />
-                    <span
-                      className="absolute inset-x-0 bottom-0 block p-3 text-white transition-opacity duration-(--dur-base) sm:p-4 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
-                      style={{ background: "linear-gradient(to top, rgb(0 0 0 / 0.7), transparent)" }}
-                    >
+                    <span className="absolute inset-x-0 bottom-0 block bg-bg p-3 text-ink transition-opacity duration-(--dur-base) sm:p-4 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
                       <span className="block font-display text-lg leading-tight">{product.title}</span>
-                      <span className="mt-1 block font-mono text-[10px] uppercase tracking-widest opacity-80">
+                      <span className="mt-1 block font-mono text-[10px] uppercase tracking-widest text-ink-soft">
                         {state.price}
                         {state.note ? ` · ${state.note}` : ""}
                       </span>
@@ -369,6 +366,42 @@ function Filmstrip({ products, open, base, seconds }: Common & { seconds: number
   );
 }
 
+// Seconds between slides in One row.
+const AUTO_SECONDS = 3;
+
+// Width of one tile in One row: 2 across on a phone, then 3, 4 and 5 on a wide screen, but never more than the
+// number of products (--n), so a few products fill the width instead of leaving a gap at the right. Gap is 0.75rem.
+const lineTile =
+  "shrink-0 w-[calc((100%_-_0.75rem_*_(min(var(--per),var(--n))_-_1))_/_min(var(--per),var(--n)))] [--per:2] sm:[--per:3] md:[--per:4] xl:[--per:5]";
+
+// Full width: square photos in one row, edge to edge, with the name, price and button under each. It slides by itself.
+function Line({ products, open, base, seconds }: Common & { seconds: number }) {
+  const n = products.length;
+  return (
+    <MediaSlider count={n} seconds={seconds} bleed hideWhenFits gap="gap-3">
+      {products.map((product, i) => {
+        const state = productState(product, open);
+        return (
+          <li key={product.id} className={lineTile} style={{ "--n": n } as CSSProperties}>
+            <Reveal variant="still">
+              <Link href={`${base}/${product.slug}`} className="group block">
+                <Cover product={product} aspect="1 / 1" eager={i === 0} />
+                <span className="flex flex-col gap-2 px-3 pb-2 pt-3 sm:px-4">
+                  <span className="line-clamp-2 block font-display text-lg leading-tight decoration-accent decoration-1 underline-offset-4 group-hover:underline">
+                    {product.title}
+                  </span>
+                  <Meta state={state} />
+                  <Action state={state} />
+                </span>
+              </Link>
+            </Reveal>
+          </li>
+        );
+      })}
+    </MediaSlider>
+  );
+}
+
 type Props = {
   products: Product[];
   open: boolean;
@@ -432,6 +465,8 @@ export function HomeShop({
       <div className="site-pb">
         {wideView === "stackslide" ? (
           <StackSlide {...common} box={box} position={position} seconds={seconds} />
+        ) : wideView === "line" ? (
+          <Line {...common} seconds={AUTO_SECONDS} />
         ) : wideView === "split" ? (
           <Split {...common} />
         ) : wideView === "filmstrip" ? (
