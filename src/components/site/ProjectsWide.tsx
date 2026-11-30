@@ -18,8 +18,6 @@ type Entry = {
 type Slide = { seconds: number; autoplay: boolean };
 type Shape = { entries: Entry[]; height: number };
 
-const shade: CSSProperties = { background: "linear-gradient(to top, rgb(0 0 0 / 0.62), transparent)" };
-
 function prepare(blocks: Block[]): Entry[] {
   return blocks
     .filter((block) => block.type !== "header")
@@ -225,10 +223,7 @@ function Tile({
     <>
       {a ? <ItemMedia file={a} eager={eager} inFrame /> : <Empty title={item.title} />}
       {a && (
-        <span
-          className="absolute inset-x-0 bottom-0 p-4 text-white transition-opacity duration-(--dur-base) sm:p-5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
-          style={shade}
-        >
+        <span className="absolute inset-x-0 bottom-0 bg-bg p-4 text-ink transition-opacity duration-(--dur-base) sm:p-5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
           <span className="block font-display text-xl leading-tight sm:text-2xl">{item.title}</span>
         </span>
       )}

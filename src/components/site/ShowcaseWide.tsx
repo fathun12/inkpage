@@ -229,12 +229,12 @@ function Tile({
       {main ? <ItemMedia file={main} eager={eager} inFrame /> : <Empty title={item.title} />}
       {main && (
         <span
-          className={`absolute inset-x-0 bottom-0 p-4 text-white sm:p-5 ${
+          className={`absolute inset-x-0 bottom-0 p-4 sm:p-5 ${
             hover
-              ? "transition-opacity duration-(--dur-base) md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
-              : ""
+              ? "bg-bg text-ink transition-opacity duration-(--dur-base) md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
+              : "text-white"
           }`}
-          style={shade}
+          style={hover ? undefined : shade}
         >
           <span className="block font-display text-xl leading-tight sm:text-2xl">{item.title}</span>
         </span>
