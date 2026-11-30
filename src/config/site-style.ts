@@ -115,6 +115,20 @@ import { readTopBar, topBarDefaults, type TopBarStyle } from "@/config/topbar-st
 export const motionModes = ["full", "subtle", "off"] as const;
 export type MotionMode = (typeof motionModes)[number];
 
+// Smooth scrolling of the mouse wheel on the public website. Off = the browser scrolls as usual.
+export const smoothScrollModes = ["off", "on"] as const;
+export type SmoothScrollMode = (typeof smoothScrollModes)[number];
+
+export const smoothScrollLabels: Record<SmoothScrollMode, string> = {
+  off: "Off",
+  on: "On",
+};
+
+export const smoothScrollHints: Record<SmoothScrollMode, string> = {
+  off: "The browser scrolls as usual.",
+  on: "The mouse wheel glides softly and stops slowly, like a video. A phone and \"reduce motion\" scroll as usual.",
+};
+
 export const motionLabels: Record<MotionMode, string> = {
   full: "Full",
   subtle: "Subtle",
@@ -151,6 +165,7 @@ export const styleRanges = {
 
 export type SiteStyle = {
   motion: MotionMode;
+  smoothScroll: SmoothScrollMode;
   heroSeconds: number;
   gallerySeconds: number;
   heroOverlay: number;
@@ -307,6 +322,7 @@ export type SiteStyle = {
 // Primary white, secondary black, one accent, and a spare tertiary.
 export const siteStyleDefaults: SiteStyle = {
   motion: "full",
+  smoothScroll: "off",
   heroSeconds: 7,
   gallerySeconds: 6,
   heroOverlay: 25,
@@ -473,6 +489,7 @@ export function readSiteStyle(raw: unknown): SiteStyle {
   const d = siteStyleDefaults;
   return {
     motion: (motionModes as readonly string[]).includes(r.motion as string) ? (r.motion as MotionMode) : d.motion,
+smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     heroSeconds: num(r.heroSeconds, styleRanges.seconds, d.heroSeconds),
     gallerySeconds: num(r.gallerySeconds, styleRanges.seconds, d.gallerySeconds),
     heroOverlay: num(r.heroOverlay, styleRanges.heroOverlay, d.heroOverlay),

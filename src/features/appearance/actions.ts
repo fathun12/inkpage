@@ -54,6 +54,7 @@ export async function updateAppearanceAction(formData: FormData): Promise<void> 
     site_color_band: field(formData, "site_color_band"),
     site_color_tertiary: field(formData, "site_color_tertiary"),
     site_motion: field(formData, "site_motion"),
+    site_smooth_scroll: field(formData, "site_smooth_scroll"),
     site_hero_seconds: field(formData, "site_hero_seconds"),
     site_gallery_seconds: field(formData, "site_gallery_seconds"),
     site_hero_overlay: field(formData, "site_hero_overlay"),
@@ -199,6 +200,7 @@ export async function updateAppearanceAction(formData: FormData): Promise<void> 
       font_body: v.font_body,
       site_style: {
         motion: v.site_motion,
+        smoothScroll: v.site_smooth_scroll,
         heroSeconds: v.site_hero_seconds,
         gallerySeconds: v.site_gallery_seconds,
         heroOverlay: v.site_hero_overlay,

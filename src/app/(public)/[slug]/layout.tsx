@@ -5,6 +5,7 @@ import { NewsBar } from "@/components/site/NewsBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { ViewBeacon } from "@/components/ui/ViewBeacon";
 import { readFonts } from "@/config/font-choices";
 import { readSite } from "@/config/site-content";
@@ -70,6 +71,7 @@ export default async function SiteLayout({ children, params }: Props) {
           countdown,
         }}
       />
+      {style.smoothScroll === "on" && <SmoothScroll />}
       {music && <MusicPlayer embed={music} />}
       <ViewBeacon endpoint={routes.track} username={profile.username} />
     </SiteFrame>

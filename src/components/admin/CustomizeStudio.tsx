@@ -1897,6 +1897,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="font_heading" value={draft.fontHeading} />
       <input type="hidden" name="font_body" value={draft.fontBody} />
       <input type="hidden" name="site_motion" value={draft.style.motion} />
+<input type="hidden" name="site_smooth_scroll" value={draft.style.smoothScroll} />
       <input type="hidden" name="site_hero_seconds" value={draft.style.heroSeconds} />
       <input type="hidden" name="site_gallery_seconds" value={draft.style.gallerySeconds} />
       <input type="hidden" name="site_hero_overlay" value={draft.style.heroOverlay} />
