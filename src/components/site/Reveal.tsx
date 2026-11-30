@@ -15,6 +15,10 @@ type Props = {
 const IMAGE_WAIT_MS = 4000;
 // Start downloading photos this far before the box reaches the screen (px).
 const PRELOAD_DISTANCE = 1200;
+// The motion starts when this part of the box is on the screen (0.2 = 20 percent).
+const REVEAL_AT = 0.2;
+// The browser only reports when one of these limits is crossed. Small steps, so a very tall box is still noticed.
+const REVEAL_STEPS = Array.from({ length: 101 }, (_, i) => i / 100);
 
 // A browser does not download a lazy photo while it is hidden by clip-path, so the hidden photos
 // are switched to eager here, before the box is shown. Otherwise they would only start after the motion.
@@ -72,6 +76,8 @@ export function Reveal({ variant = "rise", delay = 0, className, style, children
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
+          // A box taller than 5 screens can never show 20 percent of itself, so 20 percent of the screen counts too.
+          if (entry.intersectionRatio < REVEAL_AT && entry.intersectionRect.height < window.innerHeight * REVEAL_AT) continue;
           const target = entry.target;
           show.unobserve(target);
           startPhotos(target);
@@ -85,7 +91,7 @@ export function Reveal({ variant = "rise", delay = 0, className, style, children
           });
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+      { threshold: REVEAL_STEPS },
     );
 
     near.observe(el);
