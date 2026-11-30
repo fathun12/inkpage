@@ -389,14 +389,14 @@ export type BibliaWideView = (typeof bibliaWideViews)[number];
 export const bibliaWideViewLabels: Record<BibliaWideView, string> = {
   line: "One row",
   row: "Row",
-  feature: "Stack slide",
+  feature: "Feature",
 };
 
 export const bibliaWideViewHints: Record<BibliaWideView, string> = {
   line: "All covers in one row at the normal size (see Size), edge to edge. If they do not fit, the row slides by itself and has arrows.",
   row: "All covers in one row, edge to edge. The title shows on hover (always on a phone).",
   feature:
-    "One book at a time, filling the whole screen, its cover whole and never cropped. It slides by itself and has arrows.",
+    "One book big at a time across the whole screen, its cover whole and never cropped. It slides by itself and has arrows.",
 };
 
 // The GitHub section of Home (the profile, 30 days of commits and the newest repositories). Profile is the original look.
