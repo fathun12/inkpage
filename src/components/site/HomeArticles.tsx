@@ -284,7 +284,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
   const cover = first.cover_url;
   const lead = first.subtitle ?? first.excerpt;
   return (
-    <Reveal variant="still">
+    <Reveal variant="still" by="section">
       <LeadRoll enabled={settings.roll === "on"} />
       <Link href={routes.article(username, first.slug)} className="group grid md:grid-cols-2 md:items-stretch">
         <span className="lm-cover relative z-10 block aspect-4/3 w-full bg-surface md:aspect-auto md:min-h-120">

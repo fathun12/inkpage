@@ -5,18 +5,19 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 type Props = {
   // "rise" fades and lifts the box in. "still" only marks it, so a child (a line, a photo) can animate itself.
   variant?: "rise" | "still";
+  // "self" = the motion starts when this box is on the screen. "section" = when the section around it is.
+  by?: "self" | "section";
   delay?: number;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
 };
 
-// How long to wait for the photos inside before showing anyway (ms). Short, so the motion never sits waiting
-// for a photo that the browser holds back (Edge delays lazy photos until the next scroll).
-const IMAGE_WAIT_MS = 250;
+// How long to wait for the photos inside before showing anyway (ms).
+const IMAGE_WAIT_MS = 4000;
 // Start downloading photos this far before the box reaches the screen (px).
 const PRELOAD_DISTANCE = 1200;
-// The motion starts when this part of the box is on the screen (0.1 = 10 percent).
+// The motion starts when this part of what is watched is on the screen (0.1 = 10 percent).
 const REVEAL_AT = 0.1;
 // The browser only reports when one of these limits is crossed. Small steps, so a very tall box is still noticed.
 const REVEAL_STEPS = Array.from({ length: 101 }, (_, i) => i / 100);
@@ -47,7 +48,7 @@ function photosReady(el: Element): Promise<void> {
   ]);
 }
 
-export function Reveal({ variant = "rise", delay = 0, className, style, children }: Props) {
+export function Reveal({ variant = "rise", by = "self", delay = 0, className, style, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,16 +59,16 @@ export function Reveal({ variant = "rise", delay = 0, className, style, children
       el.setAttribute("data-in", "");
       return;
     }
+    // What the browser watches: this box, or the whole section it sits in.
+    const area = by === "section" ? (el.closest("section") ?? el) : el;
     let alive = true;
 
     // 1. Near the screen: start the photos.
     const near = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          startPhotos(entry.target);
-          near.unobserve(entry.target);
-        }
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        startPhotos(el);
+        near.disconnect();
       },
       { rootMargin: `0px 0px ${PRELOAD_DISTANCE}px 0px` },
     );
@@ -77,16 +78,17 @@ export function Reveal({ variant = "rise", delay = 0, className, style, children
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          // A box taller than 5 screens can never show 20 percent of itself, so 20 percent of the screen counts too.
-          if (entry.intersectionRatio < REVEAL_AT && entry.intersectionRect.height < window.innerHeight * REVEAL_AT) continue;
-          const target = entry.target;
-          show.unobserve(target);
-          startPhotos(target);
-          photosReady(target).then(() => {
+          // Something taller than 10 screens can never show 10 percent of itself, so 10 percent of the screen counts too.
+          if (entry.intersectionRatio < REVEAL_AT && entry.intersectionRect.height < window.innerHeight * REVEAL_AT) {
+            continue;
+          }
+          show.unobserve(entry.target);
+          startPhotos(el);
+          photosReady(el).then(() => {
             if (!alive) return;
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
-                if (alive) target.setAttribute("data-in", "");
+                if (alive) el.setAttribute("data-in", "");
               });
             });
           });
@@ -95,14 +97,14 @@ export function Reveal({ variant = "rise", delay = 0, className, style, children
       { threshold: REVEAL_STEPS },
     );
 
-    near.observe(el);
-    show.observe(el);
+    near.observe(area);
+    show.observe(area);
     return () => {
       alive = false;
       near.disconnect();
       show.disconnect();
     };
-  }, []);
+  }, [by]);
 
   return (
     <div
