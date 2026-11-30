@@ -15,8 +15,8 @@ type Props = {
 const IMAGE_WAIT_MS = 4000;
 // Start downloading photos this far before the box reaches the screen (px).
 const PRELOAD_DISTANCE = 1200;
-// The motion starts when this part of the box is on the screen (0.2 = 20 percent).
-const REVEAL_AT = 0.2;
+// The motion starts when this part of the box is on the screen (0.1 = 10 percent).
+const REVEAL_AT = 0.1;
 // The browser only reports when one of these limits is crossed. Small steps, so a very tall box is still noticed.
 const REVEAL_STEPS = Array.from({ length: 101 }, (_, i) => i / 100);
 
