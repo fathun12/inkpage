@@ -45,12 +45,18 @@ function Cover({ project }: { project: DesignProject }) {
 function Overlay({ project, hover }: { project: DesignProject; hover: boolean }) {
   return (
     <span
-      className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 text-white transition-opacity duration-(--dur-base) sm:p-5 ${
-        hover ? "md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100" : ""
+      className={`absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 transition-opacity duration-(--dur-base) sm:p-5 ${
+        hover
+          ? "bg-bg text-ink md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
+          : "text-white"
       }`}
-      style={shade}
+      style={hover ? undefined : shade}
     >
-      <span className="font-mono text-[10px] uppercase tracking-widest opacity-80">{kindLabel[project.kind]}</span>
+      <span
+        className={`font-mono text-[10px] uppercase tracking-widest ${hover ? "text-ink-soft" : "opacity-80"}`}
+      >
+        {kindLabel[project.kind]}
+      </span>
       <span className="font-display text-xl leading-tight sm:text-2xl">{project.title}</span>
     </span>
   );
