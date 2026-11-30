@@ -11,8 +11,9 @@ type Props = {
   children: ReactNode;
 };
 
-// How long to wait for the photos inside before showing anyway (ms).
-const IMAGE_WAIT_MS = 4000;
+// How long to wait for the photos inside before showing anyway (ms). Short, so the motion never sits waiting
+// for a photo that the browser holds back (Edge delays lazy photos until the next scroll).
+const IMAGE_WAIT_MS = 250;
 // Start downloading photos this far before the box reaches the screen (px).
 const PRELOAD_DISTANCE = 1200;
 // The motion starts when this part of the box is on the screen (0.1 = 10 percent).
