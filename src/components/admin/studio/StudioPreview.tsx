@@ -599,13 +599,14 @@ export function StudioPreview({
           ) : page === "shop" ? (
             <>
               {shopHasSite && site.shopPage.siteMedia && (
-                <ShopSitePage url={site.shopPage.siteMedia} height={shopStyle.siteHeight} />
+                <ShopSitePage url={site.shopPage.siteMedia} height={shopStyle.siteHeight} crop={shopStyle.siteCrop} />
               )}
               {page === "shop" && site.shopPage.banners.length > 0 && !shopStyle.sections.banner.hidden && (
                 <ShopBanner
                   slides={site.shopPage.banners}
                   width={shopStyle.widths.banner}
                   height={shopStyle.bannerHeight}
+                  crop={shopStyle.bannerCrop}
                   seconds={draft.style.heroSeconds}
                   autoplay={autoplay}
                 />

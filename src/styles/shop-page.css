@@ -20,6 +20,22 @@
   }
 }
 
+/* The black tail above the first site-page: it falls with it and fills the space the news bar has not reached yet,
+   so there is a black strip instead of a white gap. It is gone when the entrance is over. */
+.shop-site::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--drop);
+  background: #000;
+  pointer-events: none;
+}
+.site-root[data-entered] .shop-site::before {
+  display: none;
+}
+
 /* The banner is NOT dropped: it slides in softly from the left of the screen, once, when it comes into view
    (ShopBanner sets data-in). Without scripting it is simply visible. */
 @media (scripting: enabled) {

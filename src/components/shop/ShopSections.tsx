@@ -6,6 +6,10 @@ import { shopWidthClass, type ShopPageStyle } from "@/config/shop-page-style";
 import type { ShopPageText } from "@/config/site-content";
 import { productState } from "@/lib/shop-status";
 import type { Product } from "@/types/shop";
+import type { CSSProperties } from "react";
+import { Img } from "@/components/ui/Img";
+import { LazyVideo } from "@/components/ui/LazyVideo";
+import { mediaKind } from "@/lib/site-view";
 import { ProductMedia } from "./ProductMedia";
 
 const underline =
@@ -146,7 +150,24 @@ export function ShopMediaLink({ base, style, text, catalogLabel }: Omit<Common, 
       <section aria-label={text.mediaLinkTitle ?? catalogLabel} className={`${box} site-pt site-pb`}>
         <Reveal variant="still">
           <Link href={href} className="block">
-            <ProductMedia url={media} alt={text.mediaLinkTitle ?? ""} aspect="5 / 2" />
+            <div
+              data-lazy-zone
+              className="relative w-full overflow-hidden border border-line bg-surface"
+              style={{ aspectRatio: "5 / 2", "--crop": `${style.mediaLinkCrop}%` } as CSSProperties}
+            >
+              {mediaKind(media) === "video" ? (
+                <LazyVideo
+                  src={media}
+                  className="absolute inset-0 size-full object-cover [object-position:50%_var(--crop)]"
+                />
+              ) : (
+                <Img
+                  src={media}
+                  alt={text.mediaLinkTitle ?? ""}
+                  className="absolute inset-0 size-full object-cover [object-position:50%_var(--crop)]"
+                />
+              )}
+            </div>
           </Link>
         </Reveal>
         <Reveal>

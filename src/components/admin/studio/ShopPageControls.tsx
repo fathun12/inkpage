@@ -96,6 +96,26 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
     </div>
   );
 
+  const cropLabel = (v: number) => (v === 0 ? "Top" : v === 100 ? "Bottom" : v === 50 ? "Middle" : `${v}%`);
+  const cropField = (key: "siteCrop" | "site2Crop" | "bannerCrop" | "mediaLinkCrop", inputId: string) => (
+    <Field
+      label={`Photo crop: ${cropLabel(value[key])}`}
+      htmlFor={inputId}
+      hint="Which part of the photo stays visible when the height cuts it: Top, Middle or Bottom. Works for pictures, GIFs and videos."
+    >
+      <input
+        id={inputId}
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={value[key]}
+        onChange={(e) => onChange({ [key]: Number(e.target.value) } as Partial<ShopPageStyle>)}
+        className="w-full accent-accent"
+      />
+    </Field>
+  );
+
   if (id === "bar") {
     return (
       <div className="flex flex-col gap-4">
@@ -134,6 +154,7 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
             className="w-full accent-accent"
           />
         </Field>
+        {cropField("bannerCrop", "ui_shop_banner_crop")}
       </div>
     );
   }
@@ -164,6 +185,7 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
             className="w-full accent-accent"
           />
         </Field>
+        {current !== 0 && cropField(id === "site" ? "siteCrop" : "site2Crop", `ui_shop_${id}_crop`)}
       </div>
     );
   }
@@ -264,6 +286,8 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
       {show}
 
       {shopWidthLive.includes(id) && widthPicker}
+
+      {id === "medialink" && cropField("mediaLinkCrop", "ui_shop_medialink_crop")}
 
       {id === "gallery" && (
         <>

@@ -138,13 +138,18 @@ export type ShopPageStyle = {
   // The news bar of the Shop page (same shape as the top bar of Home; its Countdown part is the event).
   bar: TopBarStyle;
   siteHeight: number;
+  // Which part of the media stays visible when the height cuts it: 0 top, 50 middle, 100 bottom.
+  siteCrop: number;
   bannerHeight: number;
+  bannerCrop: number;
+  mediaLinkCrop: number;
   newInCount: number;
   galleryRatio: ShopGalleryRatio;
   galleryCrop: number;
   productsView: ShopProductView;
   productsRows: 1 | 2;
   site2Height: number;
+  site2Crop: number;
   // Visit website: the same settings as the one of Home, kept apart.
   visitMode: DesignMode;
   visitView: VisitView;
@@ -187,13 +192,17 @@ export const shopPageDefaults: ShopPageStyle = {
   // Edge to edge, as the owner asked for the news bar of this page.
   bar: { ...topBarDefaults, order: [...topBarDefaults.order], show: { ...topBarDefaults.show }, mode: "full" },
   siteHeight: 0,
+  siteCrop: 50,
   bannerHeight: shopBannerHeight.fallback,
+  bannerCrop: 50,
+  mediaLinkCrop: 50,
   newInCount: shopNewInCount.fallback,
   galleryRatio: "wide",
   galleryCrop: 50,
   productsView: "grid",
   productsRows: 2,
   site2Height: 0,
+  site2Crop: 50,
   visitMode: layoutDefaults.visitMode,
   visitView: layoutDefaults.visitView,
   visitWideView: layoutDefaults.visitWideView,
@@ -261,13 +270,17 @@ export function readShopPage(raw: unknown): ShopPageStyle {
     widths,
     bar,
     siteHeight: height(r.siteHeight),
+    siteCrop: crop(r.siteCrop),
     bannerHeight: bannerHeightOf(r.bannerHeight),
+    bannerCrop: crop(r.bannerCrop),
+    mediaLinkCrop: crop(r.mediaLinkCrop),
     newInCount: Math.min(shopNewInCount.max, Math.max(shopNewInCount.min, rawCount)),
     galleryRatio: readChoice(r.galleryRatio, shopGalleryRatios, d.galleryRatio),
     galleryCrop: crop(r.galleryCrop),
     productsView: readChoice(r.productsView, shopProductViews, d.productsView),
     productsRows: r.productsRows === 1 ? 1 : 2,
     site2Height: height(r.site2Height),
+    site2Crop: crop(r.site2Crop),
     visitMode: readChoice(r.visitMode, designModes, d.visitMode),
     visitView: readChoice(r.visitView, visitViews, d.visitView),
     visitWideView: readChoice(r.visitWideView, visitWideViews, d.visitWideView),

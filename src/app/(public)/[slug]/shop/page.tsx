@@ -35,13 +35,14 @@ export default async function ShopPage({ params }: Props) {
   return (
     <>
       {site.shopPage.siteMedia && !style.shopPage.sections.site.hidden && (
-        <ShopSitePage url={site.shopPage.siteMedia} height={style.shopPage.siteHeight} />
+        <ShopSitePage url={site.shopPage.siteMedia} height={style.shopPage.siteHeight} crop={style.shopPage.siteCrop} />
       )}
       {site.shopPage.banners.length > 0 && !style.shopPage.sections.banner.hidden && (
         <ShopBanner
           slides={site.shopPage.banners}
           width={style.shopPage.widths.banner}
           height={style.shopPage.bannerHeight}
+          crop={style.shopPage.bannerCrop}
           seconds={style.heroSeconds}
           autoplay={style.motion !== "off"}
         />

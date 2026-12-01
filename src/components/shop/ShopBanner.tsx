@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import "@/styles/shop-page.css";
 import { Img } from "@/components/ui/Img";
 import { LazyVideo } from "@/components/ui/LazyVideo";
@@ -16,14 +16,14 @@ export type BannerSlide = {
   url: string | null;
 };
 
-type Props = { slides: BannerSlide[]; width: ShopWidth; height: number; seconds: number; autoplay: boolean };
+type Props = { slides: BannerSlide[]; width: ShopWidth; height: number; crop?: number; seconds: number; autoplay: boolean };
 
 const arrow =
   "absolute top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center bg-white text-lg text-black transition-opacity duration-(--dur-base) hover:opacity-80";
 
 // The banner of the Shop page: full media slides that move by themselves (same model as the other sliders).
 // Centered and Wide keep a space at both sides; Full goes edge to edge. It slides in from the left once.
-export function ShopBanner({ slides, width, height, seconds, autoplay }: Props) {
+export function ShopBanner({ slides, width, height, crop = 50, seconds, autoplay }: Props) {
   const { track, go, onPointerDown, onClickCapture, pause, resume } = useSlider<HTMLUListElement>(
     autoplay ? slides.length : 1,
     seconds,
@@ -68,11 +68,11 @@ export function ShopBanner({ slides, width, height, seconds, autoplay }: Props) 
           onPointerDown={onPointerDown}
           onClickCapture={onClickCapture}
           className="flex touch-pan-y select-none list-none overflow-hidden"
-          style={{ height: `${height}rem`, maxHeight: "85svh" }}
+          style={{ height: `${height}rem`, maxHeight: "85svh", "--crop": `${crop}%` } as CSSProperties}
         >
           {slides.map((s, i) => {
             const words = Boolean(s.title || s.text || (s.label && s.url));
-            const fit = "absolute inset-0 size-full object-cover";
+            const fit = "absolute inset-0 size-full object-cover [object-position:50%_var(--crop)]";
             return (
               <li key={s.media} className="relative h-full flex-[0_0_100%] overflow-hidden">
                 {mediaKind(s.media) === "video" ? (

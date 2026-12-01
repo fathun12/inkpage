@@ -56,5 +56,5 @@ export function ShopVisitSection({ site, style, seconds }: Common & { seconds: n
 export function ShopSecondSite({ site, style }: Common) {
   const url = site.shopPage.siteMedia2;
   if (style.sections.site2.hidden || !url) return null;
-  return <ShopSitePage url={url} height={style.site2Height} fall={false} />;
+  return <ShopSitePage url={url} height={style.site2Height} crop={style.site2Crop} fall={false} />;
 }
