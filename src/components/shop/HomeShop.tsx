@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DesignHeading } from "@/components/site/DesignHeading";
 import { MediaSlider } from "@/components/site/MediaSlider";
 import { Reveal } from "@/components/site/Reveal";
@@ -369,10 +369,10 @@ function Filmstrip({ products, open, base, seconds }: Common & { seconds: number
 // Seconds between slides in One row.
 const AUTO_SECONDS = 3;
 
-// Width of one tile in One row: 2 across on a phone, then 3, 4 and 5 on a wide screen, but never more than the
-// number of products (--n), so a few products fill the width instead of leaving a gap at the right. Gap is 0.75rem.
-const lineTile =
-  "shrink-0 w-[calc((100%_-_0.75rem_*_(min(var(--per),var(--n))_-_1))_/_min(var(--per),var(--n)))] [--per:2] sm:[--per:3] md:[--per:4] xl:[--per:5]";
+// Width of one tile in One row: small, and the same for any number of products (2 across on a phone, 13rem from a
+// tablet up). A few products stay small and sit in the middle (the auto margins of the first and the last tile take
+// the free space); when they do not fit, the margins are zero, the row runs edge to edge and slides by itself.
+const lineTile = "w-[calc((100%-0.75rem)/2)] shrink-0 first:ml-auto last:mr-auto sm:w-52";
 
 // Full width: square photos in one row, edge to edge, with the name, price and button under each. It slides by itself.
 function Line({ products, open, base, seconds }: Common & { seconds: number }) {
@@ -382,7 +382,7 @@ function Line({ products, open, base, seconds }: Common & { seconds: number }) {
       {products.map((product, i) => {
         const state = productState(product, open);
         return (
-          <li key={product.id} className={lineTile} style={{ "--n": n } as CSSProperties}>
+          <li key={product.id} className={lineTile}>
             <Reveal variant="still">
               <Link href={`${base}/${product.slug}`} className="group block">
                 <Cover product={product} aspect="1 / 1" eager={i === 0} />
