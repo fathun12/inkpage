@@ -337,7 +337,7 @@ function Split({ products, open, base }: Common) {
                     {product.title}
                   </span>
                   {product.description && (
-                    <span className="line-clamp-3 block max-w-md text-ink-soft">{product.description}</span>
+                    <span className="line-clamp-3 max-w-md text-ink-soft">{product.description}</span>
                   )}
                   <Meta state={state} />
                   <Action state={state} />
@@ -393,7 +393,7 @@ function Line({ products, open, base, seconds }: Common & { seconds: number }) {
               <Link href={`${base}/${product.slug}`} className="group block">
                 <Cover product={product} aspect="1 / 1" eager={i === 0} />
                 <span className="flex flex-col gap-2 px-3 pb-2 pt-3 sm:px-4">
-                  <span className="line-clamp-2 block font-display text-lg leading-tight decoration-accent decoration-1 underline-offset-4 group-hover:underline">
+                  <span className="line-clamp-2 h-[2.8125rem] font-display text-lg leading-tight decoration-accent decoration-1 underline-offset-4 group-hover:underline">
                     {product.title}
                   </span>
                   <Meta state={state} />
