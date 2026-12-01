@@ -35,6 +35,8 @@ export function SiteFrame({
   return (
     <div
       data-motion={style.motion}
+      data-blur={style.blurReveal}
+      data-blur-back={style.blurAgain}
       data-density={style.density}
       data-project-size={style.projectSize}
       data-mode={mode}

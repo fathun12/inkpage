@@ -133,6 +133,25 @@ export const smoothScrollHints: Record<SmoothScrollMode, string> = {
   on: "The mouse wheel glides softly and stops slowly, like a video. A phone and \"reduce motion\" scroll as usual.",
 };
 
+// Blur reveal: an item that is not lit by the screen yet is blurred and sharpens when it is lit.
+export const blurModes = ["off", "on"] as const;
+export type BlurMode = (typeof blurModes)[number];
+
+export const blurLabels: Record<BlurMode, string> = {
+  off: "Off",
+  on: "On",
+};
+
+export const blurHints: Record<BlurMode, string> = {
+  off: "Items come in as they do now.",
+  on: "Items that have not reached the screen yet are blurred and sharpen when they are lit, on top of their normal motion. Works with Motion Full and Subtle. Motion Off and \"reduce motion\" stay sharp.",
+};
+
+export const blurAgainHints: Record<BlurMode, string> = {
+  off: "Once sharp, an item stays sharp when it goes up and out of the screen.",
+  on: "An item blurs again while it leaves the top of the screen, and sharpens when it comes back. Needs Blur reveal On.",
+};
+
 export const motionLabels: Record<MotionMode, string> = {
   full: "Full",
   subtle: "Subtle",
@@ -170,6 +189,8 @@ export const styleRanges = {
 export type SiteStyle = {
   motion: MotionMode;
   smoothScroll: SmoothScrollMode;
+  blurReveal: BlurMode;
+  blurAgain: BlurMode;
   heroSeconds: number;
   gallerySeconds: number;
   heroOverlay: number;
@@ -334,6 +355,8 @@ export type SiteStyle = {
 export const siteStyleDefaults: SiteStyle = {
   motion: "full",
   smoothScroll: "off",
+  blurReveal: "off",
+  blurAgain: "off",
   heroSeconds: 7,
   gallerySeconds: 6,
   heroOverlay: 25,
@@ -508,6 +531,8 @@ export function readSiteStyle(raw: unknown): SiteStyle {
   return {
     motion: (motionModes as readonly string[]).includes(r.motion as string) ? (r.motion as MotionMode) : d.motion,
 smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
+    blurReveal: readChoice(r.blurReveal, blurModes, d.blurReveal),
+    blurAgain: readChoice(r.blurAgain, blurModes, d.blurAgain),
     heroSeconds: num(r.heroSeconds, styleRanges.seconds, d.heroSeconds),
     gallerySeconds: num(r.gallerySeconds, styleRanges.seconds, d.gallerySeconds),
     heroOverlay: num(r.heroOverlay, styleRanges.heroOverlay, d.heroOverlay),

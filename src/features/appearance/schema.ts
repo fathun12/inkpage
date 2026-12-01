@@ -42,7 +42,7 @@ import {
   sectionSpace,
   sectionSurfaces,
 } from "@/config/layout";
-import { motionModes, smoothScrollModes, styleRanges } from "@/config/site-style";
+import { blurModes, motionModes, smoothScrollModes, styleRanges } from "@/config/site-style";
 
 const color = z
   .string({ error: "Pick a color." })
@@ -133,6 +133,8 @@ export const appearanceSchema = z.object({
   site_color_tertiary: color,
   site_motion: z.enum(motionModes, { error: "Pick a motion style." }),
 site_smooth_scroll: z.enum(smoothScrollModes, { error: "Pick On or Off for Smooth scrolling." }),
+  site_blur_reveal: z.enum(blurModes, { error: "Pick On or Off for Blur reveal." }),
+  site_blur_again: z.enum(blurModes, { error: "Pick On or Off for Blur again." }),
   site_hero_seconds: whole("Hero slide time", styleRanges.seconds),
   site_gallery_seconds: whole("Gallery fade time", styleRanges.seconds),
   site_hero_overlay: whole("Hero overlay", styleRanges.heroOverlay),

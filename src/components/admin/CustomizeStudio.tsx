@@ -127,6 +127,10 @@ import {
   motionModes,
   siteStyleDefaults,
   smoothScrollHints,
+  blurAgainHints,
+  blurHints,
+  blurLabels,
+  blurModes,
   smoothScrollLabels,
   smoothScrollModes,
   styleRanges,
@@ -2075,6 +2079,8 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="font_body" value={draft.fontBody} />
       <input type="hidden" name="site_motion" value={draft.style.motion} />
 <input type="hidden" name="site_smooth_scroll" value={draft.style.smoothScroll} />
+      <input type="hidden" name="site_blur_reveal" value={draft.style.blurReveal} />
+      <input type="hidden" name="site_blur_again" value={draft.style.blurAgain} />
       <input type="hidden" name="site_hero_seconds" value={draft.style.heroSeconds} />
       <input type="hidden" name="site_gallery_seconds" value={draft.style.gallerySeconds} />
       <input type="hidden" name="site_hero_overlay" value={draft.style.heroOverlay} />
@@ -2558,7 +2564,13 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
 
           <Section
             title="Motion"
-            onReset={() => setStyle({ motion: siteStyleDefaults.motion })}
+            onReset={() =>
+              setStyle({
+                motion: siteStyleDefaults.motion,
+                blurReveal: siteStyleDefaults.blurReveal,
+                blurAgain: siteStyleDefaults.blurAgain,
+              })
+            }
           >
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap gap-2">
@@ -2576,6 +2588,44 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 ))}
               </div>
               <p className="text-xs text-ink-soft">{motionHints[draft.style.motion]}</p>
+              <div className="mt-3 flex flex-col gap-2 border-t border-line pt-4">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Blur reveal</span>
+                <div className="flex flex-wrap gap-2">
+                  {blurModes.map((m) => (
+                    <label key={m} className={pill}>
+                      <input
+                        type="radio"
+                        value={m}
+                        checked={draft.style.blurReveal === m}
+                        onChange={() => setStyle({ blurReveal: m })}
+                        className="sr-only"
+                      />
+                      {blurLabels[m]}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-ink-soft">{blurHints[draft.style.blurReveal]}</p>
+              </div>
+              <div className="mt-3 flex flex-col gap-2 border-t border-line pt-4">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">
+                  Blur again above the screen
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {blurModes.map((m) => (
+                    <label key={m} className={pill}>
+                      <input
+                        type="radio"
+                        value={m}
+                        checked={draft.style.blurAgain === m}
+                        onChange={() => setStyle({ blurAgain: m })}
+                        className="sr-only"
+                      />
+                      {blurLabels[m]}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-ink-soft">{blurAgainHints[draft.style.blurAgain]}</p>
+              </div>
             </div>
           </Section>
 

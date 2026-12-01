@@ -897,3 +897,54 @@ a:focus-visible .site-sweep-thin {
     padding-bottom: 2.5rem;
   }
 }
+
+/* Blur reveal (Customize, Motion): an item that is not lit by the screen yet is blurred and sharpens when it
+   is lit. It only ADDS to the motions above, nothing of them changes. Only with Motion Full or Subtle and
+   without reduced motion. With Blur reveal Off, data-blur is "off" and none of these rules match.
+   "Blur again" (data-blur-back): an item that went above the screen (data-out, set by Reveal.tsx) blurs again. */
+.site-root[data-blur="on"]:is([data-motion="full"], [data-motion="subtle"]) {
+  --blur-px: 8px;
+  --blur-dur: calc(var(--dur-slow) * 1.6);
+}
+.site-root[data-blur="on"][data-motion="subtle"] {
+  --blur-px: 4px;
+}
+@keyframes site-unblur {
+  from {
+    filter: blur(var(--blur-px));
+  }
+}
+@keyframes site-unblur-b {
+  from {
+    filter: blur(var(--blur-px));
+  }
+}
+@keyframes site-reblur {
+  to {
+    filter: blur(var(--blur-px));
+  }
+}
+/* Before it is lit: blurred. Boxes that fade in stay visible (opacity 1) so the blur can be seen. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .site-root[data-blur="on"]:is([data-motion="full"], [data-motion="subtle"]) [data-reveal]:not([data-in]) {
+    filter: blur(var(--blur-px));
+  }
+  .site-root[data-blur="on"]:is([data-motion="full"], [data-motion="subtle"]) [data-reveal="rise"]:not([data-in]) {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* When it is lit: sharpens (same time and delay as the rise). */
+  .site-root[data-blur="on"]:is([data-motion="full"], [data-motion="subtle"]) [data-reveal][data-in] {
+    animation: site-unblur var(--blur-dur) var(--ease-out) var(--reveal-delay, 0ms) backwards;
+  }
+  /* Blur again: leaving above the screen, and coming back. */
+  .site-root[data-blur="on"][data-blur-back="on"]:is([data-motion="full"], [data-motion="subtle"])
+    [data-reveal][data-in][data-out] {
+    animation: site-reblur var(--blur-dur) var(--ease-out) forwards;
+  }
+  .site-root[data-blur="on"][data-blur-back="on"]:is([data-motion="full"], [data-motion="subtle"])
+    [data-reveal][data-in][data-was-out]:not([data-out]) {
+    animation: site-unblur-b var(--blur-dur) var(--ease-out) backwards;
+  }
+}

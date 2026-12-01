@@ -97,12 +97,34 @@ export function Reveal({ variant = "rise", by = "self", delay = 0, className, st
       { threshold: REVEAL_STEPS },
     );
 
+    // 3. Gone above the screen: while less than 10 percent is left on screen and the box is above it, mark it
+    // (data-out). Customize turns the mark into a blur only when "Blur again" is on; otherwise CSS ignores it.
+    const leave = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const gone =
+            entry.intersectionRatio < REVEAL_AT &&
+            entry.intersectionRect.height < window.innerHeight * REVEAL_AT &&
+            entry.boundingClientRect.top < 0;
+          if (gone) {
+            if (el.hasAttribute("data-in")) el.setAttribute("data-out", "");
+          } else if (el.hasAttribute("data-out")) {
+            el.removeAttribute("data-out");
+            el.setAttribute("data-was-out", "");
+          }
+        }
+      },
+      { threshold: REVEAL_STEPS },
+    );
+
     near.observe(area);
     show.observe(area);
+    leave.observe(area);
     return () => {
       alive = false;
       near.disconnect();
       show.disconnect();
+      leave.disconnect();
     };
   }, [by]);
 
