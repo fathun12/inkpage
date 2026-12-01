@@ -2,15 +2,40 @@
 
 import { Field } from "@/components/ui/Field";
 import {
+  designIntroSizeLabels,
+  designIntroSizes,
+  designModeHints,
+  designModeLabels,
+  designModes,
+  designTitleAlignHints,
+  designTitleAlignLabels,
+  designTitleAligns,
+  designTitleSizeLabels,
+  designTitleSizes,
   sectionSpace,
   sectionSurfaceHints,
   sectionSurfaceLabels,
   sectionSurfaces,
+  visitSizeHints,
+  visitSizeLabels,
+  visitSizes,
+  visitViewHints,
+  visitViewLabels,
+  visitViews,
+  visitWideViewHints,
+  visitWideViewLabels,
+  visitWideViews,
   type SectionSetting,
 } from "@/config/layout";
 import {
   shopBannerHeight,
+  shopGalleryRatioHints,
+  shopGalleryRatioLabels,
+  shopGalleryRatios,
   shopNewInCount,
+  shopProductViewHints,
+  shopProductViewLabels,
+  shopProductViews,
   shopSiteHeight,
   shopWidthHints,
   shopWidthLabels,
@@ -19,6 +44,7 @@ import {
   type ShopPageStyle,
   type ShopSectionId,
 } from "@/config/shop-page-style";
+import { Choice, FontSelect } from "./GithubControls";
 import { TopBarControls } from "./TopBarControls";
 
 const pill =
@@ -49,6 +75,27 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
     </label>
   );
 
+  const widthPicker = (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium text-ink-soft">Width</span>
+      <div className="flex flex-wrap gap-2">
+        {shopWidths.map((w) => (
+          <label key={w} className={pill}>
+            <input
+              type="radio"
+              value={w}
+              checked={width === w}
+              onChange={() => onChange({ widths: { ...value.widths, [id]: w } })}
+              className="sr-only"
+            />
+            {shopWidthLabels[w]}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-ink-soft">{shopWidthHints[width]}</p>
+    </div>
+  );
+
   if (id === "bar") {
     return (
       <div className="flex flex-col gap-4">
@@ -70,24 +117,7 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
     return (
       <div className="flex flex-col gap-4">
         {show}
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-ink-soft">Width</span>
-          <div className="flex flex-wrap gap-2">
-            {shopWidths.map((w) => (
-              <label key={w} className={pill}>
-                <input
-                  type="radio"
-                  value={w}
-                  checked={width === w}
-                  onChange={() => onChange({ widths: { ...value.widths, [id]: w } })}
-                  className="sr-only"
-                />
-                {shopWidthLabels[w]}
-              </label>
-            ))}
-          </div>
-          <p className="text-xs text-ink-soft">{shopWidthHints[width]}</p>
-        </div>
+        {widthPicker}
         <Field
           label={`Photo height: ${value.bannerHeight} rem`}
           htmlFor="ui_shop_banner_height"
@@ -108,27 +138,123 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
     );
   }
 
-  if (id === "site") {
-    const label = value.siteHeight === 0 ? "Auto" : `${value.siteHeight} rem`;
+  if (id === "site" || id === "site2") {
+    const current = id === "site" ? value.siteHeight : value.site2Height;
+    const label = current === 0 ? "Auto" : `${current} rem`;
     return (
       <div className="flex flex-col gap-4">
         {show}
         <Field
           label={`Photo height: ${label}`}
-          htmlFor="ui_shop_site_height"
-          hint="Auto = the strip has the shape of the media itself. The media is uploaded in Pages, Shop tab, Site-page."
+          htmlFor={`ui_shop_${id}_height`}
+          hint={
+            id === "site"
+              ? "Auto = the strip has the shape of the media itself. The media is uploaded in Pages, Shop tab, Site-page."
+              : "Auto = the shape of the media itself. It sits right above the footer. The media is uploaded in Pages, Shop tab, Second site-page. Show off = hidden."
+          }
         >
           <input
-            id="ui_shop_site_height"
+            id={`ui_shop_${id}_height`}
             type="range"
             min={shopSiteHeight.min}
             max={shopSiteHeight.max}
             step={shopSiteHeight.step}
-            value={value.siteHeight}
-            onChange={(e) => onChange({ siteHeight: Number(e.target.value) })}
+            value={current}
+            onChange={(e) => onChange(id === "site" ? { siteHeight: Number(e.target.value) } : { site2Height: Number(e.target.value) })}
             className="w-full accent-accent"
           />
         </Field>
+      </div>
+    );
+  }
+
+  if (id === "visit") {
+    const wide = value.visitMode === "full";
+    return (
+      <div className="flex flex-col gap-4">
+        {show}
+        <p className="text-xs text-ink-soft">
+          The sites are the ones of Home (Pages, tab Home, Visit website). Only the look is apart from Home.
+        </p>
+        <Choice
+          label="Mode"
+          list={designModes}
+          labels={designModeLabels}
+          value={value.visitMode}
+          hint={designModeHints[value.visitMode]}
+          onPick={(visitMode) => onChange({ visitMode })}
+        />
+        {wide ? (
+          <Choice
+            label="Layout"
+            list={visitWideViews}
+            labels={visitWideViewLabels}
+            value={value.visitWideView}
+            hint={visitWideViewHints[value.visitWideView]}
+            onPick={(visitWideView) => onChange({ visitWideView })}
+          />
+        ) : (
+          <Choice
+            label="Layout"
+            list={visitViews}
+            labels={visitViewLabels}
+            value={value.visitView}
+            hint={visitViewHints[value.visitView]}
+            onPick={(visitView) => onChange({ visitView })}
+          />
+        )}
+        {!wide && value.visitView === "grid" && (
+          <Choice
+            label="Size"
+            list={visitSizes}
+            labels={visitSizeLabels}
+            value={value.visitSize}
+            hint={visitSizeHints[value.visitSize]}
+            onPick={(visitSize) => onChange({ visitSize })}
+          />
+        )}
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <Choice
+            label="Title place"
+            list={designTitleAligns}
+            labels={designTitleAlignLabels}
+            value={value.visitTitleAlign}
+            hint={designTitleAlignHints[value.visitTitleAlign]}
+            onPick={(visitTitleAlign) => onChange({ visitTitleAlign })}
+          />
+          <FontSelect
+            id="ui_shop_visit_title_font"
+            label="Title font"
+            value={value.visitTitleFont}
+            hint="Default is the small label. Pick a font or a size to turn the title into a big heading."
+            onPick={(visitTitleFont) => onChange({ visitTitleFont })}
+          />
+          <Choice
+            label="Title size"
+            list={designTitleSizes}
+            labels={designTitleSizeLabels}
+            value={value.visitTitleSize}
+            onPick={(visitTitleSize) => onChange({ visitTitleSize })}
+          />
+        </div>
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Text under the title</span>
+          <FontSelect
+            id="ui_shop_visit_intro_font"
+            label="Font"
+            value={value.visitIntroFont}
+            hint="The text is written in Pages, Shop tab, Section titles."
+            onPick={(visitIntroFont) => onChange({ visitIntroFont })}
+          />
+          <Choice
+            label="Size"
+            list={designIntroSizes}
+            labels={designIntroSizeLabels}
+            value={value.visitIntroSize}
+            hint="Auto follows the size of the title."
+            onPick={(visitIntroSize) => onChange({ visitIntroSize })}
+          />
+        </div>
       </div>
     );
   }
@@ -137,25 +263,70 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
     <div className="flex flex-col gap-4">
       {show}
 
-      {shopWidthLive.includes(id) && (
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-ink-soft">Width</span>
-          <div className="flex flex-wrap gap-2">
-            {shopWidths.map((w) => (
-              <label key={w} className={pill}>
-                <input
-                  type="radio"
-                  value={w}
-                  checked={width === w}
-                  onChange={() => onChange({ widths: { ...value.widths, [id]: w } })}
-                  className="sr-only"
-                />
-                {shopWidthLabels[w]}
-              </label>
-            ))}
-          </div>
-          <p className="text-xs text-ink-soft">{shopWidthHints[width]}</p>
-        </div>
+      {shopWidthLive.includes(id) && widthPicker}
+
+      {id === "gallery" && (
+        <>
+          <Choice
+            label="Ratio"
+            list={shopGalleryRatios}
+            labels={shopGalleryRatioLabels}
+            value={value.galleryRatio}
+            hint={shopGalleryRatioHints[value.galleryRatio]}
+            onPick={(galleryRatio) => onChange({ galleryRatio })}
+          />
+          <Field
+            label={`Crop position: ${value.galleryCrop}`}
+            htmlFor="ui_shop_gallery_crop"
+            hint="Which part of a photo shows in the frame: 0 the top, 50 the middle, 100 the bottom. The photos are written in Pages, Shop tab, Gallery."
+          >
+            <input
+              id="ui_shop_gallery_crop"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={value.galleryCrop}
+              onChange={(e) => onChange({ galleryCrop: Number(e.target.value) })}
+              className="w-full accent-accent"
+            />
+          </Field>
+        </>
+      )}
+
+      {id === "products" && (
+        <>
+          <Choice
+            label="Layout"
+            list={shopProductViews}
+            labels={shopProductViewLabels}
+            value={value.productsView}
+            hint={shopProductViewHints[value.productsView]}
+            onPick={(productsView) => onChange({ productsView })}
+          />
+          {value.productsView !== "line" && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-ink-soft">Rows</span>
+              <div className="flex flex-wrap gap-2">
+                {([1, 2] as const).map((n) => (
+                  <label key={n} className={pill}>
+                    <input
+                      type="radio"
+                      value={n}
+                      checked={value.productsRows === n}
+                      onChange={() => onChange({ productsRows: n })}
+                      className="sr-only"
+                    />
+                    {n === 1 ? "One row" : "Two rows"}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-soft">
+                At most this many rows show. The rest are in the Catalog (the link above the products).
+              </p>
+            </div>
+          )}
+        </>
       )}
 
       {id === "newin" && (

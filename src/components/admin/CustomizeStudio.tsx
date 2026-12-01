@@ -508,6 +508,26 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           ...(id === "site" ? { siteHeight: siteStyleDefaults.shopPage.siteHeight } : {}),
           ...(id === "banner" ? { bannerHeight: siteStyleDefaults.shopPage.bannerHeight } : {}),
           ...(id === "newin" ? { newInCount: siteStyleDefaults.shopPage.newInCount } : {}),
+          ...(id === "gallery"
+            ? { galleryRatio: siteStyleDefaults.shopPage.galleryRatio, galleryCrop: siteStyleDefaults.shopPage.galleryCrop }
+            : {}),
+          ...(id === "products"
+            ? { productsView: siteStyleDefaults.shopPage.productsView, productsRows: siteStyleDefaults.shopPage.productsRows }
+            : {}),
+          ...(id === "site2" ? { site2Height: siteStyleDefaults.shopPage.site2Height } : {}),
+          ...(id === "visit"
+            ? {
+                visitMode: siteStyleDefaults.shopPage.visitMode,
+                visitView: siteStyleDefaults.shopPage.visitView,
+                visitWideView: siteStyleDefaults.shopPage.visitWideView,
+                visitSize: siteStyleDefaults.shopPage.visitSize,
+                visitTitleAlign: siteStyleDefaults.shopPage.visitTitleAlign,
+                visitTitleFont: siteStyleDefaults.shopPage.visitTitleFont,
+                visitTitleSize: siteStyleDefaults.shopPage.visitTitleSize,
+                visitIntroFont: siteStyleDefaults.shopPage.visitIntroFont,
+                visitIntroSize: siteStyleDefaults.shopPage.visitIntroSize,
+              }
+            : {}),
         },
       },
     }));

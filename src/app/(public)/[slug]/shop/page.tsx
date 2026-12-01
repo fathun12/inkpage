@@ -6,7 +6,7 @@ import { ShopBanner } from "@/components/shop/ShopBanner";
 import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
-import { VisitCards } from "@/components/site/VisitCards";
+import { ShopGallerySection, ShopSecondSite, ShopVisitSection } from "@/components/shop/ShopExtra";
 import { readSite } from "@/config/site-content";
 import { readSiteStyle } from "@/config/site-style";
 import { routes } from "@/config/site";
@@ -63,6 +63,12 @@ export default async function ShopPage({ params }: Props) {
         text={site.shopPage}
         catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
       />
+      <ShopGallerySection
+        site={site}
+        style={style.shopPage}
+        seconds={style.gallerySeconds}
+        autoplay={style.motion !== "off"}
+      />
       <PageIntro
         title={settings.home_title ?? "Shop"}
         intro={settings.is_open ? site.shopPage.productsIntro : "The shop is closed right now."}
@@ -80,10 +86,11 @@ export default async function ShopPage({ params }: Props) {
         text={site.shopPage}
         catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
       />
-      <VisitCards items={site.visits} title={site.visitTitle ?? "Visit website"} />
+      <ShopVisitSection site={site} style={style.shopPage} seconds={style.heroSeconds} />
       <div className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">
         <ShopLinks links={legalLinks(settings, routes.profile(profile.username))} email={settings.contact_email} />
       </div>
+      <ShopSecondSite site={site} style={style.shopPage} />
     </>
   );
 }

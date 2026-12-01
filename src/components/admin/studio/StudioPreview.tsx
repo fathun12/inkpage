@@ -5,6 +5,7 @@ import { HomeShop } from "@/components/shop/HomeShop";
 import { ShopProducts } from "@/components/shop/ShopPageContent";
 import { ShopBanner } from "@/components/shop/ShopBanner";
 import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
+import { ShopGallerySection, ShopSecondSite, ShopVisitSection } from "@/components/shop/ShopExtra";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { AboutContent } from "@/components/site/AboutContent";
@@ -626,6 +627,12 @@ export function StudioPreview({
                 text={site.shopPage}
                 catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
               />
+              <ShopGallerySection
+                site={site}
+                style={draft.style.shopPage}
+                seconds={draft.style.gallerySeconds}
+                autoplay={autoplay}
+              />
               <PageIntro
                 title={shopTitle}
                 intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}
@@ -643,6 +650,8 @@ export function StudioPreview({
                 text={site.shopPage}
                 catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
               />
+              <ShopVisitSection site={site} style={draft.style.shopPage} seconds={draft.style.heroSeconds} />
+              <ShopSecondSite site={site} style={draft.style.shopPage} />
             </>
           ) : page === "about" ? (
             <AboutContent

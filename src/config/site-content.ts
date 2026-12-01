@@ -98,6 +98,10 @@ export type ShopPageText = {
   mediaLinkTitle: string | null;
   mediaLinkText: string | null;
   mediaLinkLabel: string | null;
+  // Gallery photos, the second site-page and the text under the title of Visit website.
+  gallery: string[];
+  siteMedia2: string | null;
+  visitIntro: string | null;
 };
 export type Highlight = {
   title: string | null;
@@ -415,6 +419,9 @@ export function readSite(raw: unknown): SiteSettings {
       mediaLinkTitle: text(shopPage.mediaLinkTitle, siteLimits.title),
       mediaLinkText: text(shopPage.mediaLinkText, siteLimits.intro),
       mediaLinkLabel: text(shopPage.mediaLinkLabel, siteLimits.bannerLabel),
+      gallery: links(shopPage.gallery, siteLimits.gallery),
+      siteMedia2: link(shopPage.siteMedia2),
+      visitIntro: text(shopPage.visitIntro, siteLimits.intro),
     },
     alternateNames: nameList(r.alternateNames),
     footerNote: text(r.footerNote, siteLimits.footerNote),
@@ -436,6 +443,8 @@ export function siteMediaUrls(site: SiteSettings): string[] {
     ...(site.shopPage.siteMedia ? [site.shopPage.siteMedia] : []),
     ...site.shopPage.banners.map((b) => b.media),
     ...(site.shopPage.mediaLinkMedia ? [site.shopPage.mediaLinkMedia] : []),
+    ...site.shopPage.gallery,
+    ...(site.shopPage.siteMedia2 ? [site.shopPage.siteMedia2] : []),
     ...site.highlights.flatMap((h) => h.media),
   ];
 }

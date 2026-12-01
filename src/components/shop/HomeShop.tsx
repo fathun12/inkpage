@@ -381,7 +381,7 @@ const AUTO_SECONDS = 3;
 const lineTile = "w-[calc((100%-0.75rem)/2)] shrink-0 first:ml-auto last:mr-auto sm:w-52";
 
 // Full width: square photos in one row, edge to edge, with the name, price and button under each. It slides by itself.
-function Line({ products, open, base, seconds }: Common & { seconds: number }) {
+export function Line({ products, open, base, seconds }: Common & { seconds: number }) {
   const n = products.length;
   return (
     <MediaSlider count={n} seconds={seconds} bleed hideWhenFits gap="gap-3">

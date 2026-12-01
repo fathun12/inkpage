@@ -41,6 +41,8 @@ const slotMax = {
   banner4: 1,
   banner5: 1,
   medialink: 1,
+  sitepage2: 1,
+  shopgallery: siteLimits.gallery,
 } as const;
 type Slot = keyof typeof slotMax;
 
@@ -51,7 +53,7 @@ const tabSlots: Record<PagesTab, Slot[]> = {
   writing: [],
   articles: [],
   about: ["about", "steam"],
-  shop: ["sitepage", "medialink", ...bannerSlots],
+  shop: ["sitepage", "sitepage2", "shopgallery", "medialink", ...bannerSlots],
   footer: [],
 };
 
@@ -62,6 +64,8 @@ function slotLabel(slot: Slot): string {
   if (slot === "steam") return "The Steam media";
   if (slot === "sitepage") return "The site-page media";
   if (slot === "medialink") return "The Media link photo";
+  if (slot === "sitepage2") return "The second site-page media";
+  if (slot === "shopgallery") return "The Shop gallery";
   if (slot.startsWith("banner")) return `The media of banner slide ${Number(slot.slice(6)) + 1}`;
   return "The About photo";
 }
@@ -250,6 +254,8 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     banner4: one(old.shopPage.banners[4]?.media),
     banner5: one(old.shopPage.banners[5]?.media),
     medialink: one(old.shopPage.mediaLinkMedia),
+    sitepage2: one(old.shopPage.siteMedia2),
+    shopgallery: old.shopPage.gallery,
   };
   const lists: Partial<Record<Slot, string[]>> = {};
   for (const slot of tabSlots[tab]) {
@@ -410,6 +416,9 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
       event,
       siteMedia: got("sitepage")[0] ?? null,
       mediaLinkMedia: got("medialink")[0] ?? null,
+      siteMedia2: got("sitepage2")[0] ?? null,
+      gallery: got("shopgallery"),
+      visitIntro: field(formData, "shop_visit_intro")?.slice(0, siteLimits.intro) ?? null,
       newInTitle: field(formData, "shop_newin_title")?.slice(0, siteLimits.title) ?? null,
       newInText: field(formData, "shop_newin_text")?.slice(0, siteLimits.intro) ?? null,
       newInLabel: field(formData, "shop_newin_label")?.slice(0, siteLimits.bannerLabel) ?? null,

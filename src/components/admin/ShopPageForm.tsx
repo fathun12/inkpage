@@ -129,6 +129,32 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
         })}
       </Section>
 
+      <Section title="Gallery" hint="A wide frame of photos that fade into each other. Up to 12.">
+        <Field label={`Photos (up to ${siteLimits.gallery})`} htmlFor="site-shopgallery" hint={mediaHint}>
+          <SiteMediaInput
+            slot="shopgallery"
+            current={shop.gallery}
+            max={siteLimits.gallery}
+            sign={sign}
+            credits={site.credits}
+            noCredit
+          />
+        </Field>
+      </Section>
+
+      <Section title="Second site-page" hint="One more media strip right above the footer. Turn it off in Customize.">
+        <Field label="Media" htmlFor="site-sitepage2" hint={`One item. ${mediaHint}`}>
+          <SiteMediaInput
+            slot="sitepage2"
+            current={shop.siteMedia2 ? [shop.siteMedia2] : []}
+            max={1}
+            sign={sign}
+            credits={site.credits}
+            noCredit
+          />
+        </Field>
+      </Section>
+
       <Section title="Featured products" hint="One or two big products. Pick them from the active products.">
         {[0, 1].map((i) => (
           <Field key={i} label={`Product ${i + 1}`} htmlFor={`shop_featured_${i}`} hint={i === 1 ? "Optional." : undefined}>
@@ -174,6 +200,13 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
         </Field>
         <Field label="Featured products text" htmlFor="shop_featured_text" hint="Optional.">
           <Textarea id="shop_featured_text" name="shop_featured_text" defaultValue={shop.featuredText ?? ""} rows={2} maxLength={siteLimits.intro} />
+        </Field>
+        <Field
+          label="Visit website text under the title"
+          htmlFor="shop_visit_intro"
+          hint="Optional. Under the Visit website title of the Shop page. Its font and size are set in Customize, page Shop, Visit website. Up to 400 characters."
+        >
+          <Textarea id="shop_visit_intro" name="shop_visit_intro" defaultValue={shop.visitIntro ?? ""} rows={3} maxLength={siteLimits.intro} />
         </Field>
         <Field label="Media link title" htmlFor="shop_medialink_title" hint="Optional. The big title under the photo.">
           <Input id="shop_medialink_title" name="shop_medialink_title" defaultValue={shop.mediaLinkTitle ?? ""} maxLength={siteLimits.title} />
