@@ -139,7 +139,14 @@ export function ShopSitePage({
           className={fit}
         />
       )}
-      {layers}
+      {layers && (
+        <div
+          className="sp-flow"
+          data-v={spPositionParts[hasText && look ? look.pos : (look?.btnPos ?? "bottom-left")].v}
+        >
+          {layers}
+        </div>
+      )}
       {guides && fall && <Guides />}
     </section>
   );
