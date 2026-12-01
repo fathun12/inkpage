@@ -12,6 +12,7 @@ import {
   type SiteTextStyle,
   type SpPosition,
 } from "@/config/site-page-text";
+import { storageImage } from "@/lib/image-srcset";
 import { mediaKind } from "@/lib/site-view";
 import { SitePageText } from "./SitePageText";
 
@@ -130,7 +131,13 @@ export function ShopSitePage({
       {mediaKind(url) === "video" ? (
         <LazyVideo src={url} eager={fall} className={fit} />
       ) : (
-        <Img src={url} loading={fall ? "eager" : "lazy"} className={fit} />
+        <Img
+          src={url}
+          {...storageImage(url, "100vw")}
+          loading={fall ? "eager" : "lazy"}
+          fetchPriority={fall ? "high" : undefined}
+          className={fit}
+        />
       )}
       {layers}
       {guides && fall && <Guides />}

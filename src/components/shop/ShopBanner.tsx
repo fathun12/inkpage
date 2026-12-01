@@ -6,6 +6,7 @@ import { Img } from "@/components/ui/Img";
 import { LazyVideo } from "@/components/ui/LazyVideo";
 import { useSlider } from "@/components/site/useSlider";
 import { shopWidthClass, type ShopWidth } from "@/config/shop-page-style";
+import { storageImage } from "@/lib/image-srcset";
 import { mediaKind } from "@/lib/site-view";
 
 export type BannerSlide = {
@@ -33,10 +34,26 @@ export function ShopBanner({ slides, width, height, crop = 50, seconds, autoplay
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    // Slides waiting behind the edge are lazy photos that the browser does not start (they are clipped), so they
+    // would show black while sliding in. Near the screen they are switched to eager, so they are ready.
+    const startSlides = () => {
+      for (const img of el.querySelectorAll("img")) {
+        if (img.loading === "lazy") img.loading = "eager";
+      }
+    };
     if (typeof IntersectionObserver === "undefined") {
+      startSlides();
       el.dataset.in = "";
       return;
     }
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        startSlides();
+        near.disconnect();
+      },
+      { rootMargin: "1200px 0px" },
+    );
     const watch = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -46,8 +63,12 @@ export function ShopBanner({ slides, width, height, crop = 50, seconds, autoplay
       },
       { threshold: 0.1 },
     );
+    near.observe(el);
     watch.observe(el);
-    return () => watch.disconnect();
+    return () => {
+      near.disconnect();
+      watch.disconnect();
+    };
   }, []);
 
   if (slides.length === 0) return null;
@@ -78,7 +99,13 @@ export function ShopBanner({ slides, width, height, crop = 50, seconds, autoplay
                 {mediaKind(s.media) === "video" ? (
                   <LazyVideo src={s.media} eager={i === 0} className={fit} />
                 ) : (
-                  <Img src={s.media} loading={i === 0 ? "eager" : "lazy"} draggable={false} className={fit} />
+                  <Img
+                    src={s.media}
+                    {...storageImage(s.media, width === "full" ? "100vw" : "(min-width: 80rem) 72rem, 100vw")}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    draggable={false}
+                    className={fit}
+                  />
                 )}
                 {words && <span aria-hidden className="absolute inset-0 bg-black/25" />}
                 {words && (
