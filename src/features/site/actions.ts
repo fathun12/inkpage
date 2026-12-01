@@ -511,6 +511,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     );
   }
 
-  await sweepKeeping(user.id, siteMediaUrls(next));
+  const leftover = await sweepKeeping(user.id, siteMediaUrls(next));
+  if (leftover) return redirectWithError(back, `Saved, but old files could not be deleted from storage: ${leftover}`);
   redirectWithSaved(back, "Saved.");
 }

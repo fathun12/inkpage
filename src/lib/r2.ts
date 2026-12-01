@@ -98,6 +98,10 @@ export async function r2Remove(paths: string[]): Promise<number> {
       }),
     );
     removed += out.Deleted?.length ?? 0;
+    const refused = out.Errors?.[0];
+    if (refused) {
+      throw new Error(`${refused.Key ?? "a file"}: ${refused.Message ?? refused.Code ?? "R2 refused the delete"}`);
+    }
   }
   return removed;
 }

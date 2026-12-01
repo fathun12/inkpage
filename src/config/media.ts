@@ -33,10 +33,11 @@ export const mediaConfig = {
     ],
   },
   // Website media (hero, list background, gallery, About photo): the ORIGINAL file, straight from the browser.
-  // The bucket limit is 10 MB (migration 20261119070000), so raising maxMb needs a new migration.
+  // New uploads go to Cloudflare R2, which has no 10 MB limit. The old 10 MB limit belongs to the Supabase bucket
+  // (migration 20261119070000) and only matters when R2 is not set up (then Supabase is used again).
   siteMedia: {
     folder: "site",
-    maxMb: 10,
+    maxMb: 50,
     // Still pictures are made smaller in the browser before they upload (see lib/site-image.ts).
     // maxPx = longest side. quality 0 to 1. Raise either one if a picture ever looks soft.
     maxPx: 3200,

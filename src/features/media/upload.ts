@@ -95,15 +95,22 @@ export async function listPublicFolder(folder: string): Promise<StoredFile[] | n
   return out;
 }
 
-async function removeStored(label: string, files: Pick<StoredFile, "path" | "origin">[]): Promise<void> {
+// Returns null when everything was deleted, or the reason when something was not (so the caller can tell the owner).
+async function removeStored(label: string, files: Pick<StoredFile, "path" | "origin">[]): Promise<string | null> {
+  const problems: string[] = [];
   const r2 = files.filter((f) => f.origin === "r2").map((f) => f.path);
   const sb = files.filter((f) => f.origin === "supabase").map((f) => f.path);
   if (r2.length > 0) {
     try {
       const removed = await r2Remove(r2);
-      if (removed < r2.length) console.error(`${label}: some R2 files were not deleted`, { wanted: r2.length, removed });
+      if (removed < r2.length) {
+        console.error(`${label}: some R2 files were not deleted`, { wanted: r2.length, removed });
+        problems.push(`R2 deleted ${removed} of ${r2.length} files`);
+      }
     } catch (e) {
-      console.error(`${label}: R2 delete failed`, e instanceof Error ? e.message : e);
+      const why = e instanceof Error ? e.message : "unknown error";
+      console.error(`${label}: R2 delete failed`, why);
+      problems.push(`R2: ${why}`);
     }
   }
   if (sb.length > 0) {
@@ -115,8 +122,10 @@ async function removeStored(label: string, files: Pick<StoredFile, "path" | "ori
         removed: data?.length ?? 0,
         error: error?.message,
       });
+      problems.push(`Supabase: ${error?.message ?? `deleted ${data?.length ?? 0} of ${sb.length} files`}`);
     }
   }
+  return problems.length > 0 ? problems.join("; ") : null;
 }
 
 // Deletes every file of a folder except the ones in keepUrls. minAgeMs keeps very new files (0 = no limit).
@@ -125,11 +134,11 @@ export async function sweepPublicFolder(
   folder: string,
   keepUrls: string[],
   minAgeMs = 0,
-): Promise<void> {
+): Promise<string | null> {
   const files = await listPublicFolder(folder);
   if (!files) {
     console.error(`${label}: could not list the folder`);
-    return;
+    return "the storage folder could not be read, so old files were not deleted";
   }
   const keep = new Set(keepUrls.map(publicPathOf).filter((p): p is string => p !== null));
   const now = Date.now();
@@ -137,7 +146,7 @@ export async function sweepPublicFolder(
     .filter((f) => !f.name.startsWith("."))
     .filter((f) => minAgeMs === 0 || (f.created !== null && now - f.created > minAgeMs))
     .filter((f) => !keep.has(f.path));
-  if (stale.length > 0) await removeStored(label, stale);
+  return stale.length > 0 ? removeStored(label, stale) : null;
 }
 
 // Finds one file by folder and name, in R2 first and then in Supabase.
@@ -394,6 +403,6 @@ export async function findSitePaths(
 
 // Deletes every file in the user's site folder except the ones the settings use. Also cleans up
 // files that were uploaded but never saved, and files that were replaced or removed.
-export async function sweepSiteMedia(userId: string, keepUrls: string[]): Promise<void> {
-  await sweepPublicFolder("sweepSiteMedia", `${userId}/${siteRules.folder}`, keepUrls);
+export async function sweepSiteMedia(userId: string, keepUrls: string[]): Promise<string | null> {
+  return sweepPublicFolder("sweepSiteMedia", `${userId}/${siteRules.folder}`, keepUrls);
 }

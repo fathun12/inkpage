@@ -46,9 +46,11 @@ export function MediaSlider({
       setOverflow(el.scrollWidth - el.clientWidth > 1);
       const tiles = Array.from(el.children) as HTMLElement[];
       let tallest = 0;
-      for (const tile of tiles) tallest = Math.max(tallest, tile.offsetHeight);
+      // The real height can have a fraction and offsetHeight rounds it down, which cuts the bottom line of a
+      // button at the foot of a tile. So it is rounded UP, with 2px spare.
+      for (const tile of tiles) tallest = Math.max(tallest, Math.ceil(tile.getBoundingClientRect().height));
       if (tallest < 1) return;
-      const next = `${tallest}px`;
+      const next = `${tallest + 2}px`;
       if (el.style.height !== next) el.style.height = next;
     };
     const schedule = () => {
