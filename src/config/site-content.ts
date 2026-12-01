@@ -52,6 +52,7 @@ export const siteLimits = {
   eventCode: 24,
   bannerSlides: 6,
   bannerLabel: 30,
+  galleryPhotos: 60,
 } as const;
 
 export type IntroSettings = {
@@ -66,6 +67,8 @@ export type NewsItem = { text: string; url: string | null };
 export type VisitItem = { name: string; body: string | null; url: string };
 export type PageText = { title: string | null; intro: string | null };
 export type AboutText = { title: string | null; body: string | null; photo: string | null };
+// The Gallery page (/gallery): its title, the text under it and the photos, written in Pages, Gallery tab.
+export type GalleryPageText = { title: string | null; intro: string | null; photos: string[] };
 // An event shown in the news bar of the Shop page. Display only: it changes no price.
 export type ShopEvent = { name: string; percent: number | null; start: string | null; end: string; code: string | null };
 // One slide of the banner of the Shop page: a media, and optionally a title, a text and a button.
@@ -174,6 +177,7 @@ export type SiteSettings = {
   articles: PageText;
   about: AboutText;
   shopPage: ShopPageText;
+  galleryPage: GalleryPageText;
   // Other ways the owner's name is written. Only search engines see them (structured data), not visitors.
   alternateNames: string[];
   footerNote: string | null;
@@ -349,6 +353,7 @@ export function readSite(raw: unknown): SiteSettings {
   const articles = obj(r.articles);
   const about = obj(r.about);
   const shopPage = obj(r.shopPage);
+  const galleryPage = obj(r.galleryPage);
   const news = Array.isArray(r.news)
     ? r.news.slice(0, siteLimits.news).flatMap((item): NewsItem[] => {
         const n = obj(item);
@@ -423,6 +428,11 @@ export function readSite(raw: unknown): SiteSettings {
       siteMedia2: link(shopPage.siteMedia2),
       visitIntro: text(shopPage.visitIntro, siteLimits.intro),
     },
+    galleryPage: {
+      title: text(galleryPage.title, siteLimits.title),
+      intro: text(galleryPage.intro, siteLimits.intro),
+      photos: links(galleryPage.photos, siteLimits.galleryPhotos),
+    },
     alternateNames: nameList(r.alternateNames),
     footerNote: text(r.footerNote, siteLimits.footerNote),
     contactEmail: emailAddress(r.contactEmail),
@@ -445,6 +455,7 @@ export function siteMediaUrls(site: SiteSettings): string[] {
     ...(site.shopPage.mediaLinkMedia ? [site.shopPage.mediaLinkMedia] : []),
     ...site.shopPage.gallery,
     ...(site.shopPage.siteMedia2 ? [site.shopPage.siteMedia2] : []),
+    ...site.galleryPage.photos,
     ...site.highlights.flatMap((h) => h.media),
   ];
 }

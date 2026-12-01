@@ -110,13 +110,16 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
           continue;
         }
         // Still pictures open the crop window. A GIF or a video comes back at once. Cancel skips this file.
-        const chosen = await ask(file, {
-          maxPx: rules.maxPx,
-          quality: rules.quality,
-          type: "webp",
-          aspect: slot === "product" ? 1 : undefined,
-          note: picked.length > 1 ? `Image ${picked.indexOf(file) + 1} of ${picked.length}` : undefined,
-        });
+        const chosen =
+          slot === "gallerypage"
+            ? file
+            : await ask(file, {
+                maxPx: rules.maxPx,
+                quality: rules.quality,
+                type: "webp",
+                aspect: slot === "product" ? 1 : undefined,
+                note: picked.length > 1 ? `Image ${picked.indexOf(file) + 1} of ${picked.length}` : undefined,
+              });
         if (!chosen) continue;
         setNote({ tone: "info", text: `Preparing ${file.name}...` });
         const ready = chosen === file ? await prepareSiteImage(file) : chosen;
