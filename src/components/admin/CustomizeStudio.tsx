@@ -11,6 +11,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AboutControls } from "@/components/admin/studio/AboutControls";
 import { BandControls, FooterControls } from "@/components/admin/studio/FooterControls";
 import { TopBarControls } from "@/components/admin/studio/TopBarControls";
+import { ShopSectionControls } from "@/components/admin/studio/ShopPageControls";
+import {
+  shopSectionLabels,
+  shopSectionsBuilt,
+  type ShopPageStyle,
+  type ShopSectionId,
+} from "@/config/shop-page-style";
 import { SectionControls } from "@/components/admin/studio/SectionControls";
 import type { AboutSectionId } from "@/config/about-style";
 import { Field } from "@/components/ui/Field";
@@ -151,6 +158,7 @@ const phoneWidth = 480;
 const studioPages = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
+  { id: "shop", label: "Shop" },
   { id: "footer", label: "Bars & footer" },
 ] as const;
 type StudioPage = (typeof studioPages)[number]["id"];
@@ -478,6 +486,24 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       style: {
         ...d.style,
         sections: { ...d.style.sections, [id]: { ...d.style.sections[id], ...patch } },
+      },
+    }));
+  }
+
+  function setShopPage(patch: Partial<ShopPageStyle>) {
+    setDraft((d) => ({ ...d, style: { ...d.style, shopPage: { ...d.style.shopPage, ...patch } } }));
+  }
+
+  // Resets ONE section of the Shop page; the other sections keep their settings.
+  function resetShopSection(id: ShopSectionId) {
+    setDraft((d) => ({
+      ...d,
+      style: {
+        ...d.style,
+        shopPage: {
+          sections: { ...d.style.shopPage.sections, [id]: siteStyleDefaults.shopPage.sections[id] },
+          widths: { ...d.style.shopPage.widths, [id]: siteStyleDefaults.shopPage.widths[id] },
+        },
       },
     }));
   }
@@ -2132,6 +2158,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_about_order" value={JSON.stringify(draft.style.aboutOrder)} />
       <input type="hidden" name="site_footer" value={JSON.stringify(draft.style.footer)} />
       <input type="hidden" name="site_top_bar" value={JSON.stringify(draft.style.topBar)} />
+      <input type="hidden" name="site_shop_page" value={JSON.stringify(draft.style.shopPage)} />
       {draft.style.heroGray && <input type="hidden" name="site_hero_gray" value="on" />}
 
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3">
@@ -2645,6 +2672,16 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 })
               }
             />
+          </div>
+          <div className={cn(page !== "shop" && "hidden")}>
+            {shopSectionsBuilt.map((id, i) => (
+              <Section key={id} title={shopSectionLabels[id]} open={i === 0} onReset={() => resetShopSection(id)}>
+                <ShopSectionControls id={id} value={draft.style.shopPage} onChange={setShopPage} />
+              </Section>
+            ))}
+            <p className="px-5 py-4 text-xs text-ink-soft">
+              The texts of the Shop page are written in Pages, Shop tab, Section titles.
+            </p>
           </div>
           <div className={cn(page !== "footer" && "hidden")}>
             <Section title="Top bar" open onReset={() => setStyle({ topBar: siteStyleDefaults.topBar })}>

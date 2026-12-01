@@ -62,6 +62,8 @@ export type NewsItem = { text: string; url: string | null };
 export type VisitItem = { name: string; body: string | null; url: string };
 export type PageText = { title: string | null; intro: string | null };
 export type AboutText = { title: string | null; body: string | null; photo: string | null };
+// The texts of the Shop page (/shop), written in Pages, Shop tab.
+export type ShopPageText = { productsIntro: string | null; catalogLabel: string | null };
 export type Highlight = {
   title: string | null;
   body: string | null;
@@ -132,6 +134,7 @@ export type SiteSettings = {
   writing: PageText;
   articles: PageText;
   about: AboutText;
+  shopPage: ShopPageText;
   // Other ways the owner's name is written. Only search engines see them (structured data), not visitors.
   alternateNames: string[];
   footerNote: string | null;
@@ -260,6 +263,7 @@ export function readSite(raw: unknown): SiteSettings {
   const writing = obj(r.writing);
   const articles = obj(r.articles);
   const about = obj(r.about);
+  const shopPage = obj(r.shopPage);
   const news = Array.isArray(r.news)
     ? r.news.slice(0, siteLimits.news).flatMap((item): NewsItem[] => {
         const n = obj(item);
@@ -309,6 +313,10 @@ export function readSite(raw: unknown): SiteSettings {
       title: text(about.title, siteLimits.title),
       body: text(about.body, siteLimits.aboutBody),
       photo: link(about.photo),
+    },
+    shopPage: {
+      productsIntro: text(shopPage.productsIntro, siteLimits.intro),
+      catalogLabel: text(shopPage.catalogLabel, siteLimits.title),
     },
     alternateNames: nameList(r.alternateNames),
     footerNote: text(r.footerNote, siteLimits.footerNote),

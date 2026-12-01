@@ -42,6 +42,7 @@ const tabSlots: Record<PagesTab, Slot[]> = {
   writing: [],
   articles: [],
   about: ["about", "steam"],
+  shop: [],
   footer: [],
 };
 
@@ -86,6 +87,8 @@ const textSchema = z.object({
   articles_title: text("The Articles title", siteLimits.title),
   articles_intro: text("The Articles text", siteLimits.intro),
   about_title: text("The About title", siteLimits.title),
+  shop_products_intro: text("The Products text", siteLimits.intro),
+  shop_catalog_label: text("The Catalog link", siteLimits.title),
   about_body: text("The About text", siteLimits.aboutBody),
   alt_names: text("The other names", siteLimits.altNames * (siteLimits.altName + 1)),
   footer_note: text("The footer note", siteLimits.footerNote),
@@ -209,6 +212,8 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     articles_title: field(formData, "articles_title"),
     articles_intro: field(formData, "articles_intro"),
     about_title: field(formData, "about_title"),
+    shop_products_intro: field(formData, "shop_products_intro"),
+    shop_catalog_label: field(formData, "shop_catalog_label"),
     about_body: field(formData, "about_body"),
     alt_names: field(formData, "alt_names"),
     footer_note: field(formData, "footer_note"),
@@ -307,6 +312,13 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
   if (tab === "projects") next.projects = { title: v.projects_title ?? null, intro: v.projects_intro ?? null };
   if (tab === "writing") next.writing = { title: v.writing_title ?? null, intro: v.writing_intro ?? null };
   if (tab === "articles") next.articles = { title: v.articles_title ?? null, intro: v.articles_intro ?? null };
+  if (tab === "shop") {
+    next.shopPage = {
+      ...old.shopPage,
+      productsIntro: v.shop_products_intro ?? null,
+      catalogLabel: v.shop_catalog_label ?? null,
+    };
+  }
   if (tab === "about") {
     next.about = { title: v.about_title ?? null, body: v.about_body ?? null, photo: got("about")[0] ?? null };
     next.steamMedia = got("steam")[0] ?? null;

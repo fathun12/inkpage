@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AboutForm, FooterForm, HomeForm, PageTextForm } from "@/components/admin/PagesForm";
 import { PagesTabs } from "@/components/admin/PagesTabs";
+import { ShopPageForm } from "@/components/admin/ShopPageForm";
 import { ProjectItems } from "@/components/admin/ProjectItems";
 import { WritingItems } from "@/components/admin/WritingItems";
 import { ButtonLink } from "@/components/ui/Button";
@@ -84,6 +85,7 @@ export default async function PagesPage({ searchParams }: Props) {
         </>
       )}
 
+      {tab === "shop" && <ShopPageForm key={formKey} action={saveSiteAction} site={site} />}
       {tab === "about" && <AboutForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
       {tab === "footer" && <FooterForm key={formKey} action={saveSiteAction} site={site} />}
     </div>

@@ -13,6 +13,7 @@ import {
 } from "@/config/about-style";
 import { readFooter } from "@/config/footer-style";
 import { readTopBar } from "@/config/topbar-style";
+import { readShopPage } from "@/config/shop-page-style";
 import { readChoice, readOrder, readSections } from "@/config/layout";
 import { styleRanges } from "@/config/site-style";
 import { routes } from "@/config/site";
@@ -363,6 +364,7 @@ export async function updateAppearanceAction(formData: FormData): Promise<void> 
         aboutOrder: readAboutOrder(parseJson(field(formData, "site_about_order"))),
         footer: readFooter(parseJson(field(formData, "site_footer"))),
         topBar: readTopBar(parseJson(field(formData, "site_top_bar"))),
+        shopPage: readShopPage(parseJson(field(formData, "site_shop_page"))),
         colorBg: v.site_color_bg,
         colorInk: v.site_color_ink,
         colorAccent: v.site_color_accent,

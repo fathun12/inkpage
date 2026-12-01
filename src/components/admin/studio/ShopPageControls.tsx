@@ -1,0 +1,124 @@
+"use client";
+
+import { Field } from "@/components/ui/Field";
+import {
+  sectionSpace,
+  sectionSurfaceHints,
+  sectionSurfaceLabels,
+  sectionSurfaces,
+  type SectionSetting,
+} from "@/config/layout";
+import {
+  shopWidthHints,
+  shopWidthLabels,
+  shopWidthLive,
+  shopWidths,
+  type ShopPageStyle,
+  type ShopSectionId,
+} from "@/config/shop-page-style";
+
+const pill =
+  "ink-border cursor-pointer rounded-full px-3 py-1.5 text-sm has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
+
+type Props = {
+  id: ShopSectionId;
+  value: ShopPageStyle;
+  onChange: (patch: Partial<ShopPageStyle>) => void;
+};
+
+// The settings of ONE section of the Shop page. No control has a name: the studio sends the whole draft as one hidden input.
+export function ShopSectionControls({ id, value, onChange }: Props) {
+  const setting = value.sections[id];
+  const width = value.widths[id];
+  const set = (patch: Partial<SectionSetting>) =>
+    onChange({ sections: { ...value.sections, [id]: { ...setting, ...patch } } });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={!setting.hidden}
+          onChange={(e) => set({ hidden: !e.target.checked })}
+          className="accent-accent"
+        />
+        Show
+      </label>
+
+      {shopWidthLive.includes(id) && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-ink-soft">Width</span>
+          <div className="flex flex-wrap gap-2">
+            {shopWidths.map((w) => (
+              <label key={w} className={pill}>
+                <input
+                  type="radio"
+                  value={w}
+                  checked={width === w}
+                  onChange={() => onChange({ widths: { ...value.widths, [id]: w } })}
+                  className="sr-only"
+                />
+                {shopWidthLabels[w]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-ink-soft">{shopWidthHints[width]}</p>
+        </div>
+      )}
+
+      <Field label={`Space above: ${setting.top} rem`} htmlFor={`ui_shop_${id}_top`} hint="0 keeps the Spacing choice as it is.">
+        <input
+          id={`ui_shop_${id}_top`}
+          type="range"
+          min={sectionSpace.min}
+          max={sectionSpace.max}
+          step={sectionSpace.step}
+          value={setting.top}
+          onChange={(e) => set({ top: Number(e.target.value) })}
+          className="w-full accent-accent"
+        />
+      </Field>
+      <Field label={`Space below: ${setting.bottom} rem`} htmlFor={`ui_shop_${id}_bottom`}>
+        <input
+          id={`ui_shop_${id}_bottom`}
+          type="range"
+          min={sectionSpace.min}
+          max={sectionSpace.max}
+          step={sectionSpace.step}
+          value={setting.bottom}
+          onChange={(e) => set({ bottom: Number(e.target.value) })}
+          className="w-full accent-accent"
+        />
+      </Field>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-ink-soft">Background</span>
+        <div className="flex flex-wrap gap-2">
+          {sectionSurfaces.map((s) => (
+            <label key={s} className={pill}>
+              <input
+                type="radio"
+                value={s}
+                checked={setting.surface === s}
+                onChange={() => set({ surface: s })}
+                className="sr-only"
+              />
+              {sectionSurfaceLabels[s]}
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-ink-soft">{sectionSurfaceHints[setting.surface]}</p>
+      </div>
+
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={setting.line}
+          onChange={(e) => set({ line: e.target.checked })}
+          className="accent-accent"
+        />
+        Divider line above
+      </label>
+    </div>
+  );
+}
