@@ -27,7 +27,7 @@ export function BibliaCard({ book }: { book: BibliaBook }) {
       <span className="mt-3 block font-display text-lg leading-tight underline-offset-4 group-hover:underline">
         {book.title}
       </span>
-      <span className="mt-1 block line-clamp-1 text-sm text-ink-soft">{by}</span>
+      <span className="mt-1 line-clamp-1 text-sm text-ink-soft">{by}</span>
     </a>
   );
 }

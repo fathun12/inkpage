@@ -96,7 +96,7 @@ export function DesignCard({
       {project.tagline && (
         <span
           className={
-            row ? "mt-4 block max-w-xl text-ink-soft" : "mt-1 block line-clamp-2 text-sm text-ink-soft"
+            row ? "mt-4 block max-w-xl text-ink-soft" : "mt-1 line-clamp-2 text-sm text-ink-soft"
           }
         >
           {project.tagline}

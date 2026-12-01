@@ -81,7 +81,7 @@ function ListRows({ books }: { books: BibliaBook[] }) {
                 <span className="block font-display text-2xl leading-tight decoration-accent decoration-1 underline-offset-4 group-hover:underline sm:text-3xl">
                   {book.title}
                 </span>
-                <span className="mt-1 block line-clamp-1 text-sm text-ink-soft">{byline(book)}</span>
+                <span className="mt-1 line-clamp-1 text-sm text-ink-soft">{byline(book)}</span>
               </span>
               <span className="col-start-2 sm:col-auto sm:text-right">
                 <Status book={book} className="text-ink-soft" />
@@ -132,7 +132,7 @@ function Row({ books, arrive }: { books: BibliaBook[]; arrive: RowArrive }) {
               {book.cover && (
                 <span className="absolute inset-x-0 bottom-0 bg-bg p-3 text-ink transition-opacity duration-(--dur-base) sm:p-4 md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
                   <span className="block font-display text-lg leading-tight">{book.title}</span>
-                  <span className="mt-1 block line-clamp-1 text-xs text-ink-soft">{byline(book)}</span>
+                  <span className="mt-1 line-clamp-1 text-xs text-ink-soft">{byline(book)}</span>
                 </span>
               )}
             </a>

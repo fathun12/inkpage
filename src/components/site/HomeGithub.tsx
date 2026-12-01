@@ -126,7 +126,7 @@ function RepoList({ repos, className = "mt-8" }: { repos: GithubRepo[]; classNam
                   {repo.name}
                 </span>
                 {repo.description && (
-                  <span className="mt-1 block line-clamp-1 text-sm opacity-70">{repo.description}</span>
+                  <span className="mt-1 line-clamp-1 text-sm opacity-70">{repo.description}</span>
                 )}
               </span>
               <span className="shrink-0 text-right font-mono text-[10px] uppercase tracking-widest opacity-60">
@@ -161,7 +161,7 @@ function Rows({ repos, edge }: { repos: GithubRepo[]; edge: boolean }) {
                   {repo.name}
                 </span>
                 {repo.description && (
-                  <span className="mt-1 block line-clamp-1 text-sm opacity-70">{repo.description}</span>
+                  <span className="mt-1 line-clamp-1 text-sm opacity-70">{repo.description}</span>
                 )}
               </span>
               <span className="col-start-2 font-mono text-[10px] uppercase tracking-widest opacity-60 sm:col-auto sm:text-right">

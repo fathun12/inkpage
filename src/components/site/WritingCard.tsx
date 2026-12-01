@@ -11,7 +11,7 @@ export function WritingCard({ block }: { block: Block }) {
       {item.image && <Img src={item.image} className="mb-4 aspect-[16/10] w-full object-cover" />}
       {item.source && <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">{item.source}</span>}
       <span className="mt-1 block font-display text-2xl leading-tight">{item.title}</span>
-      {item.body && <span className="mt-2 line-clamp-3 block text-sm text-ink-soft">{item.body}</span>}
+      {item.body && <span className="mt-2 line-clamp-3 text-sm text-ink-soft">{item.body}</span>}
     </>
   );
   return item.url ? (

@@ -93,7 +93,7 @@ function List({ entries }: { entries: Entry[] }) {
                     <span className="site-sweep">{e.item.title}</span>
                   </span>
                   {e.item.body && (
-                    <span className="mt-3 line-clamp-2 block max-w-xl text-ink-soft">{e.item.body}</span>
+                    <span className="mt-3 line-clamp-2 max-w-xl text-ink-soft">{e.item.body}</span>
                   )}
                 </span>
                 {e.item.source && (

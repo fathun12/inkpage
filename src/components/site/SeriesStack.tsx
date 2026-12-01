@@ -76,7 +76,7 @@ export function SeriesStack({ cards, username }: Props) {
                     </span>
                     <span className="mt-1 block font-display text-2xl leading-tight">{series.title}</span>
                     {series.description && (
-                      <span className="mt-2 line-clamp-2 block text-sm text-ink-soft">{series.description}</span>
+                      <span className="mt-2 line-clamp-2 text-sm text-ink-soft">{series.description}</span>
                     )}
                   </span>
                 </span>

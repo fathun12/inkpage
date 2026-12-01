@@ -122,7 +122,7 @@ function indexRow(
         <span className="block font-display text-2xl leading-tight sm:text-4xl">
           <span className="site-sweep-thin">{article.title}</span>
         </span>
-        {lead && <span className="mt-2 line-clamp-2 block max-w-xl text-sm text-ink-soft">{lead}</span>}
+        {lead && <span className="mt-2 line-clamp-2 max-w-xl text-sm text-ink-soft">{lead}</span>}
       </span>
       <span className="col-start-2 pt-1 font-mono text-[11px] uppercase tracking-widest text-ink-soft sm:col-auto sm:pt-2 sm:text-right">
         {metaOf(article)}
@@ -177,7 +177,7 @@ function GridCards({ entries, username, size }: { entries: Entry[]; username: st
                 <span className={`${cover ? "mt-1" : "mt-4"} block font-display text-2xl leading-tight`}>
                   {article.title}
                 </span>
-                {lead && <span className="mt-2 line-clamp-3 block text-sm text-ink-soft">{lead}</span>}
+                {lead && <span className="mt-2 line-clamp-3 text-sm text-ink-soft">{lead}</span>}
               </Link>
             </Reveal>
           </li>
@@ -379,7 +379,7 @@ function PairCard({
             <span className="site-sweep-thin">{article.title}</span>
           </span>
         )}
-        {lead && <span className="mt-2 line-clamp-2 block max-w-md text-sm text-ink-soft">{lead}</span>}
+        {lead && <span className="mt-2 line-clamp-2 max-w-md text-sm text-ink-soft">{lead}</span>}
       </span>
     </Link>
   );
