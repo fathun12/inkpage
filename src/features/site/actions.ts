@@ -43,6 +43,7 @@ const slotMax = {
   medialink: 1,
   sitepage2: 1,
   shopgallery: siteLimits.gallery,
+  gallerypage: siteLimits.galleryPhotos,
 } as const;
 type Slot = keyof typeof slotMax;
 
@@ -54,6 +55,7 @@ const tabSlots: Record<PagesTab, Slot[]> = {
   articles: [],
   about: ["about", "steam"],
   shop: ["sitepage", "sitepage2", "shopgallery", "medialink", ...bannerSlots],
+  gallery: ["gallerypage"],
   footer: [],
 };
 
@@ -66,6 +68,7 @@ function slotLabel(slot: Slot): string {
   if (slot === "medialink") return "The Media link photo";
   if (slot === "sitepage2") return "The second site-page media";
   if (slot === "shopgallery") return "The Shop gallery";
+  if (slot === "gallerypage") return "The Gallery page";
   if (slot.startsWith("banner")) return `The media of banner slide ${Number(slot.slice(6)) + 1}`;
   return "The About photo";
 }
@@ -105,6 +108,8 @@ const textSchema = z.object({
   about_title: text("The About title", siteLimits.title),
   shop_products_intro: text("The Products text", siteLimits.intro),
   shop_catalog_label: text("The Catalog link", siteLimits.title),
+  gallery_title: text("The Gallery title", siteLimits.title),
+  gallery_intro: text("The Gallery text", siteLimits.intro),
   about_body: text("The About text", siteLimits.aboutBody),
   alt_names: text("The other names", siteLimits.altNames * (siteLimits.altName + 1)),
   footer_note: text("The footer note", siteLimits.footerNote),
@@ -230,6 +235,8 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     about_title: field(formData, "about_title"),
     shop_products_intro: field(formData, "shop_products_intro"),
     shop_catalog_label: field(formData, "shop_catalog_label"),
+    gallery_title: field(formData, "gallery_title"),
+    gallery_intro: field(formData, "gallery_intro"),
     about_body: field(formData, "about_body"),
     alt_names: field(formData, "alt_names"),
     footer_note: field(formData, "footer_note"),
@@ -256,6 +263,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     medialink: one(old.shopPage.mediaLinkMedia),
     sitepage2: one(old.shopPage.siteMedia2),
     shopgallery: old.shopPage.gallery,
+    gallerypage: old.galleryPage.photos,
   };
   const lists: Partial<Record<Slot, string[]>> = {};
   for (const slot of tabSlots[tab]) {
@@ -432,6 +440,9 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
       mediaLinkText: field(formData, "shop_medialink_text")?.slice(0, siteLimits.intro) ?? null,
       mediaLinkLabel: field(formData, "shop_medialink_label")?.slice(0, siteLimits.bannerLabel) ?? null,
     };
+  }
+  if (tab === "gallery") {
+    next.galleryPage = { title: v.gallery_title ?? null, intro: v.gallery_intro ?? null, photos: got("gallerypage") };
   }
   if (tab === "about") {
     next.about = { title: v.about_title ?? null, body: v.about_body ?? null, photo: got("about")[0] ?? null };

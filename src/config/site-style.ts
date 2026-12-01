@@ -114,6 +114,7 @@ import {
 import { footerDefaults, readFooter, type FooterStyle } from "@/config/footer-style";
 import { readTopBar, topBarDefaults, type TopBarStyle } from "@/config/topbar-style";
 import { readShopPage, shopPageDefaults, type ShopPageStyle } from "@/config/shop-page-style";
+import { galleryPageDefaults, readGalleryPage, type GalleryPageStyle } from "@/config/gallery-page-style";
 
 export const motionModes = ["full", "subtle", "off"] as const;
 export type MotionMode = (typeof motionModes)[number];
@@ -319,6 +320,7 @@ export type SiteStyle = {
   footer: FooterStyle;
   topBar: TopBarStyle;
   shopPage: ShopPageStyle;
+  galleryPage: GalleryPageStyle;
   colorBg: string;
   colorInk: string;
   colorAccent: string;
@@ -482,6 +484,7 @@ export const siteStyleDefaults: SiteStyle = {
   footer: footerDefaults,
   topBar: topBarDefaults,
   shopPage: shopPageDefaults,
+  galleryPage: galleryPageDefaults,
   colorBg: "#ffffff",
   colorInk: "#000000",
   colorAccent: "#b5532f",
@@ -655,6 +658,7 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     footer: readFooter(r.footer),
     topBar: readTopBar(r.topBar),
     shopPage: readShopPage(r.shopPage),
+    galleryPage: readGalleryPage(r.galleryPage),
     colorBg: color(r.colorBg, d.colorBg),
     colorInk: color(r.colorInk, d.colorInk),
     colorAccent: color(r.colorAccent, d.colorAccent),

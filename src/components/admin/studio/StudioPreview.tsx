@@ -7,6 +7,7 @@ import { ShopBanner } from "@/components/shop/ShopBanner";
 import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
 import { ShopGallerySection, ShopSecondSite, ShopVisitSection } from "@/components/shop/ShopExtra";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
+import { GalleryPage } from "@/components/site/GalleryPage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { AboutContent } from "@/components/site/AboutContent";
 import { HomeWriting } from "@/components/site/HomeWriting";
@@ -170,7 +171,7 @@ export function StudioPreview({
   // Counts up to play the entrance of the top of Home again.
   const [replay, setReplay] = useState(0);
   // The page the studio is editing: Home or the About page.
-  const [page, setPage] = useState<"home" | "about" | "shop" | "footer">("home");
+  const [page, setPage] = useState<"home" | "about" | "shop" | "gallery" | "footer">("home");
   useEffect(() => {
     window.scrollTo(0, page === "footer" ? document.body.scrollHeight : 0);
   }, [page]);
@@ -213,7 +214,7 @@ export function StudioPreview({
       if (typeof data !== "object" || data === null) return;
       const msg = data as { type?: unknown; draft?: unknown; page?: unknown };
       if (msg.type === previewMessages.draft && typeof msg.draft === "object" && msg.draft !== null) {
-        if (msg.page === "home" || msg.page === "about" || msg.page === "shop" || msg.page === "footer") setPage(msg.page);
+        if (msg.page === "home" || msg.page === "about" || msg.page === "shop" || msg.page === "gallery" || msg.page === "footer") setPage(msg.page);
         const raw = msg.draft as { fontHeading?: unknown; fontBody?: unknown; style?: unknown };
         if (typeof raw.style !== "object" || raw.style === null) return;
         setDraft((d) => ({
@@ -654,6 +655,14 @@ export function StudioPreview({
               <ShopVisitSection site={site} style={draft.style.shopPage} seconds={draft.style.heroSeconds} />
               <ShopSecondSite site={site} style={draft.style.shopPage} />
             </>
+          ) : page === "gallery" ? (
+            <GalleryPage
+              title={site.galleryPage.title ?? "Gallery"}
+              intro={site.galleryPage.intro}
+              photos={site.galleryPage.photos}
+              width={draft.style.galleryPage.width}
+              layout={draft.style.galleryPage.layout}
+            />
           ) : page === "about" ? (
             <AboutContent
               title={site.about.title ?? "About"}

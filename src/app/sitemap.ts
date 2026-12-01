@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = ["/", "/projects", "/writing"];
   if (articles.length > 0) pages.push("/articles");
   if (site.bibliaUrl) pages.push("/biblia");
+  if (site.galleryPage.photos.length > 0) pages.push("/gallery");
   if (hasAbout(site)) pages.push("/about");
 
   return [

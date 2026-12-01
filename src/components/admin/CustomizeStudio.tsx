@@ -12,6 +12,7 @@ import { AboutControls } from "@/components/admin/studio/AboutControls";
 import { BandControls, FooterControls } from "@/components/admin/studio/FooterControls";
 import { TopBarControls } from "@/components/admin/studio/TopBarControls";
 import { ShopSectionControls } from "@/components/admin/studio/ShopPageControls";
+import { GalleryPageControls } from "@/components/admin/studio/GalleryPageControls";
 import {
   shopSectionLabels,
   shopSectionsBuilt,
@@ -159,6 +160,7 @@ const studioPages = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
   { id: "shop", label: "Shop" },
+  { id: "gallery", label: "Gallery" },
   { id: "footer", label: "Bars & footer" },
 ] as const;
 type StudioPage = (typeof studioPages)[number]["id"];
@@ -2191,6 +2193,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_footer" value={JSON.stringify(draft.style.footer)} />
       <input type="hidden" name="site_top_bar" value={JSON.stringify(draft.style.topBar)} />
       <input type="hidden" name="site_shop_page" value={JSON.stringify(draft.style.shopPage)} />
+      <input type="hidden" name="site_gallery_page" value={JSON.stringify(draft.style.galleryPage)} />
       {draft.style.heroGray && <input type="hidden" name="site_hero_gray" value="on" />}
 
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3">
@@ -2714,6 +2717,14 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             <p className="px-5 py-4 text-xs text-ink-soft">
               The texts of the Shop page are written in Pages, Shop tab, Section titles.
             </p>
+          </div>
+          <div className={cn(page !== "gallery" && "hidden")}>
+            <Section title="Gallery" open onReset={() => setStyle({ galleryPage: siteStyleDefaults.galleryPage })}>
+              <GalleryPageControls
+                value={draft.style.galleryPage}
+                onChange={(patch) => setStyle({ galleryPage: { ...draft.style.galleryPage, ...patch } })}
+              />
+            </Section>
           </div>
           <div className={cn(page !== "footer" && "hidden")}>
             <Section title="Top bar" open onReset={() => setStyle({ topBar: siteStyleDefaults.topBar })}>

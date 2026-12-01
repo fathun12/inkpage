@@ -17,6 +17,7 @@ import { fetchBiblia } from "@/features/site/biblia";
 import { fetchDesigns } from "@/features/site/designs";
 import { fetchGithub } from "@/features/site/github";
 import { fetchSteam } from "@/features/site/steam";
+import { withGalleryNav } from "@/lib/gallery-nav";
 import {
   buildNav,
   homeCountdown,
@@ -89,7 +90,7 @@ export default async function PreviewPage() {
       articles={articles}
       cards={writing.slice(0, 6)}
       socials={socialsOf(blocks)}
-      nav={buildNav(base, site, { label: shopTitle }, articles.length > 0)}
+      nav={withGalleryNav(buildNav(base, site, { label: shopTitle }, articles.length > 0), base, site)}
       biblia={biblia}
       designs={designs}
       github={github}
