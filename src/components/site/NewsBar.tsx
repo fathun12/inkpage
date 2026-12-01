@@ -62,7 +62,7 @@ function Clock() {
   }, []);
   return (
     <span aria-label="Time in Jakarta" className="min-w-[7ch] font-mono tabular-nums opacity-60">
-      {text ? `${text} WIB` : ""}
+      {`${text || "--:--"} WIB`}
     </span>
   );
 }
