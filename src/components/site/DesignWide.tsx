@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Img } from "@/components/ui/Img";
-import { stackAspect, type DesignWideView, type StackRatio } from "@/config/layout";
+import { rowArriveClass, stackAspect, type DesignWideView, type RowArrive, type StackRatio } from "@/config/layout";
+import "@/styles/row-motion.css";
 import type { DesignProject } from "@/types/designs";
 import { MediaSlider } from "./MediaSlider";
 import { Reveal } from "./Reveal";
@@ -164,16 +165,16 @@ const sheetColumns: Record<number, string> = {
 };
 
 // Square photos that touch each other, like a contact sheet. The title shows on hover (always on a phone).
-function Sheet({ projects, height }: Shape) {
+function Sheet({ projects, height, arrive }: Shape & { arrive: RowArrive }) {
   return (
     <ul className={`grid gap-px ${sheetColumns[Math.min(Math.max(projects.length, 1), 6)]}`}>
-      {projects.map((p) => (
+      {projects.map((p, i) => (
         <li key={p.slug} className="min-w-0">
-          <Reveal variant="still">
+          <Reveal variant="still" delay={Math.min(i, 5) * 80}>
             <a
               href={p.href}
               {...link}
-              className="group site-media-pop relative block overflow-hidden bg-surface"
+              className={`group relative block overflow-hidden bg-surface ${rowArriveClass[arrive]}`}
               style={frame(height, "1 / 1")}
             >
               <Cover project={p} />
@@ -255,6 +256,7 @@ export function DesignWide({
   slide,
   ratio = "default",
   crop = 50,
+  arrive = "rise",
 }: {
   view: DesignWideView;
   projects: DesignProject[];
@@ -262,10 +264,11 @@ export function DesignWide({
   slide: { seconds: number; autoplay: boolean };
   ratio?: StackRatio;
   crop?: number;
+  arrive?: RowArrive;
 }) {
   if (projects.length === 0) return null;
   if (view === "split") return <Split projects={projects} height={height} />;
-  if (view === "sheet") return <Sheet projects={projects} height={height} />;
+  if (view === "sheet") return <Sheet projects={projects} height={height} arrive={arrive} />;
   if (view === "mosaic") return <Mosaic projects={projects} height={height} />;
   if (view === "filmstrip") return <Filmstrip projects={projects} height={height} slide={slide} />;
   if (view === "stackslide") {

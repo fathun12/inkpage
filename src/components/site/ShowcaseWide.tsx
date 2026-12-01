@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { stackAspect, type ShowcaseWideView, type StackRatio } from "@/config/layout";
+import { rowArriveClass, stackAspect, type RowArrive, type ShowcaseWideView, type StackRatio } from "@/config/layout";
+import "@/styles/row-motion.css";
 import { routes } from "@/config/site";
 import { pickShowcase, pickStack, readProjectItem, type ProjectFile, type ProjectItem } from "@/lib/item-data";
 import type { Block } from "@/types/block";
@@ -262,15 +263,15 @@ const sheetColumns: Record<number, string> = {
 };
 
 // Square photos that touch each other. The title shows on hover (always on a phone).
-function Sheet({ entries, height }: Shape) {
+function Sheet({ entries, height, arrive }: Shape & { arrive: RowArrive }) {
   const style = height > 0 ? { height: `${height}rem` } : undefined;
   const ratio = height > 0 ? "" : "aspect-square";
   return (
     <ul className={`grid gap-px ${sheetColumns[Math.min(Math.max(entries.length, 1), 5)]}`}>
       {entries.map((e, i) => (
         <li key={e.block.id} className="min-w-0">
-          <Reveal variant="still">
-            <Tile entry={e} className={ratio} style={style} hover eager={i === 0} />
+          <Reveal variant="still" delay={Math.min(i, 5) * 80}>
+            <Tile entry={e} className={`${ratio} ${rowArriveClass[arrive]}`} style={style} hover eager={i === 0} />
           </Reveal>
         </li>
       ))}
@@ -317,6 +318,7 @@ export function ShowcaseWide({
   slide,
   ratio = "default",
   crop = 50,
+  arrive = "rise",
 }: {
   view: ShowcaseWideView;
   blocks: Block[];
@@ -324,12 +326,13 @@ export function ShowcaseWide({
   slide: { seconds: number; autoplay: boolean };
   ratio?: StackRatio;
   crop?: number;
+  arrive?: RowArrive;
 }) {
   const entries = prepare(blocks);
   if (entries.length === 0) return null;
   if (view === "split") return <Split entries={entries} height={height} />;
   if (view === "filmstrip") return <Filmstrip entries={entries} height={height} slide={slide} />;
-  if (view === "sheet") return <Sheet entries={entries} height={height} />;
+  if (view === "sheet") return <Sheet entries={entries} height={height} arrive={arrive} />;
   if (view === "mosaic") return <Mosaic entries={entries} height={height} />;
   if (view === "stackslide") {
     return <Stack entries={entries} height={height} slide={slide} ratio={ratio} crop={crop} />;

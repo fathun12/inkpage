@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { Img } from "@/components/ui/Img";
-import type {
-  BibliaView,
-  BibliaWideView,
-  DesignFont,
-  DesignIntroSize,
-  DesignMode,
-  DesignTitleAlign,
-  DesignTitleSize,
-  WritingSize,
+import {
+  rowArriveClass,
+  type BibliaView,
+  type BibliaWideView,
+  type DesignFont,
+  type DesignIntroSize,
+  type DesignMode,
+  type DesignTitleAlign,
+  type DesignTitleSize,
+  type RowArrive,
+  type WritingSize,
 } from "@/config/layout";
+import "@/styles/row-motion.css";
 import type { BibliaBook, BibliaData } from "@/types/biblia";
 import { BibliaCard, BibliaGrid } from "./BibliaGrid";
 import { BibliaLine } from "./BibliaLine";
@@ -107,17 +110,17 @@ function Shelf({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
 }
 
 // Full width: all covers in one row, edge to edge. The title shows on hover (always on a phone).
-function Row({ books }: { books: BibliaBook[] }) {
+function Row({ books, arrive }: { books: BibliaBook[]; arrive: RowArrive }) {
   return (
     <ul className={`grid gap-px ${rowColumns[Math.min(Math.max(books.length, 1), 6)]}`}>
-      {books.map((book) => (
+      {books.map((book, i) => (
         <li key={book.slug} className="min-w-0">
-          <Reveal variant="still">
+          <Reveal variant="still" delay={Math.min(i, 5) * 80}>
             <a
               href={book.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative block overflow-hidden bg-surface"
+              className={`group relative block overflow-hidden bg-surface ${rowArriveClass[arrive]}`}
             >
               {book.cover ? (
                 <Img src={book.cover} alt={`Cover of ${book.title}`} className="aspect-2/3 w-full object-cover" />
@@ -187,6 +190,8 @@ type Props = {
   view?: BibliaView;
   wideView?: BibliaWideView;
   size?: WritingSize;
+  // How the tiles of Row arrive: rise (from below, the default) or fade.
+  arrive?: RowArrive;
   // The text under the title (written in Pages) and the look of the title and of that text (Customize).
   intro?: string | null;
   titleAlign?: DesignTitleAlign;
@@ -210,6 +215,7 @@ export function HomeBiblia({
   view = "grid",
   wideView = "row",
   size = "small",
+  arrive = "rise",
   intro = null,
   titleAlign = "center",
   titleFont = "default",
@@ -229,7 +235,7 @@ export function HomeBiblia({
       ) : wideView === "line" ? (
         <BibliaLine books={data.books} seconds={AUTO_SECONDS} />
       ) : (
-        <Row books={books} />
+        <Row books={books} arrive={arrive} />
       )}
     </div>
   ) : view === "shelf" ? (

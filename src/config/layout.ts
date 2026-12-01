@@ -385,6 +385,20 @@ export const bibliaSizeHints: Record<WritingSize, string> = {
   large: "Three covers per row on a wide screen.",
 };
 
+// How the tiles of a Row layout arrive on the screen (Biblia Row, and the Contact sheet of Shop, Design projects,
+// Projects and Showcase): rise = come up from below while fading in, fade = only fade in (styles/row-motion.css).
+export const rowArrives = ["rise", "fade"] as const;
+export type RowArrive = (typeof rowArrives)[number];
+
+export const rowArriveLabels: Record<RowArrive, string> = { rise: "Rise", fade: "Fade" };
+
+export const rowArriveHints: Record<RowArrive, string> = {
+  rise: "The tiles come up from below, one after the other, while they fade in.",
+  fade: "The tiles only fade in, one after the other.",
+};
+
+export const rowArriveClass: Record<RowArrive, string> = { rise: "rw-rise", fade: "rw-fade" };
+
 export const bibliaWideViews = ["row", "feature", "line"] as const;
 export type BibliaWideView = (typeof bibliaWideViews)[number];
 

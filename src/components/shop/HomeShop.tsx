@@ -1,16 +1,19 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import "@/styles/row-motion.css";
 import { DesignHeading } from "@/components/site/DesignHeading";
 import { MediaSlider } from "@/components/site/MediaSlider";
 import { Reveal } from "@/components/site/Reveal";
 import { productCrop } from "@/config/crops";
 import {
+  rowArriveClass,
   stackAspect,
   type DesignFont,
   type DesignIntroSize,
   type DesignMode,
   type DesignTitleAlign,
   type DesignTitleSize,
+  type RowArrive,
   type ShopView,
   type ShopWideView,
   type StackRatio,
@@ -169,7 +172,7 @@ function Shelf({ products, open, base, seconds }: Common & { seconds: number }) 
 
 // Full width: square photos that touch each other. The name shows on hover; a product that cannot be bought
 // always carries a label in the corner.
-function Sheet({ products, open, base }: Common) {
+function Sheet({ products, open, base, arrive }: Common & { arrive: RowArrive }) {
   const cols = sheetColumns[products.length] ?? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
   return (
     <ul className={`grid gap-px ${cols}`}>
@@ -178,8 +181,11 @@ function Sheet({ products, open, base }: Common) {
         const hasCover = Boolean(product.media[0]);
         return (
           <li key={product.id} className="min-w-0">
-            <Reveal variant="still">
-              <Link href={`${base}/${product.slug}`} className="group relative block overflow-hidden bg-surface">
+            <Reveal variant="still" delay={Math.min(i, 5) * 80}>
+              <Link
+                href={`${base}/${product.slug}`}
+                className={`group relative block overflow-hidden bg-surface ${rowArriveClass[arrive]}`}
+              >
                 {hasCover ? (
                   <>
                     <Cover product={product} aspect={productCrop.css} eager={i === 0} />
@@ -414,6 +420,8 @@ type Props = {
   view?: ShopView;
   wideView?: ShopWideView;
   size?: WritingSize;
+  // How the tiles of the Contact sheet arrive: rise (from below, the default) or fade.
+  arrive?: RowArrive;
   // Stack and Stack slide only: the Photo height (0 = Auto), the ratio, and which part of a cropped photo shows.
   mediaHeight?: number;
   stackRatio?: StackRatio;
@@ -442,6 +450,7 @@ export function HomeShop({
   view = "grid",
   wideView = "stack",
   size = "large",
+  arrive = "rise",
   mediaHeight = 0,
   stackRatio = "default",
   stackCrop = 50,
@@ -472,7 +481,7 @@ export function HomeShop({
         ) : wideView === "filmstrip" ? (
           <Filmstrip {...common} seconds={seconds} />
         ) : wideView === "sheet" ? (
-          <Sheet {...common} />
+          <Sheet {...common} arrive={arrive} />
         ) : (
           <Stack {...common} box={box} position={position} />
         )}

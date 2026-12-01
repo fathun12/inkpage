@@ -1,0 +1,28 @@
+/* row-motion.css: how the tiles of the Row layouts arrive (Biblia Row, and the Contact sheet of Shop, Design
+   projects, Projects and Showcase). Each tile has its own Reveal (variant "still") and puts one of these classes on
+   its box. .rw-rise comes up from below while it fades in, .rw-fade only fades in. The turn of each tile comes from
+   --reveal-delay (set by Reveal). Full moves, Subtle only fades, Off and reduced motion show the tile at once. */
+.rw-rise,
+.rw-fade {
+  transition:
+    opacity calc(var(--dur-slow) * 1.6) var(--ease-out) var(--reveal-delay, 0ms),
+    transform calc(var(--dur-slow) * 1.6) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+[data-motion="full"] [data-reveal]:not([data-in]) .rw-rise {
+  opacity: 0;
+  transform: translateY(48px);
+}
+
+[data-motion="full"] [data-reveal]:not([data-in]) .rw-fade,
+[data-motion="subtle"] [data-reveal]:not([data-in]) :is(.rw-rise, .rw-fade) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion] [data-reveal]:not([data-in]) :is(.rw-rise, .rw-fade) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
