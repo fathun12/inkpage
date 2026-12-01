@@ -34,6 +34,7 @@ import { HomeVisit } from "@/components/site/HomeVisit";
 import { fontIds, type FontId, type FontPair } from "@/config/font-choices";
 import { resolveGreetings } from "@/config/intro";
 import { sectionLabels, type SectionId } from "@/config/layout";
+import { shopSectionLabels, shopSectionsBuilt, type ShopSectionId } from "@/config/shop-page-style";
 import { previewMessages } from "@/config/preview";
 import { hasShopBar, type SiteSettings } from "@/config/site-content";
 import { sitePageContent } from "@/config/site-page-text";
@@ -96,9 +97,25 @@ function sectionArea(marker: Element) {
   return Number.isFinite(area.top) ? area : null;
 }
 
+// The name shown on the highlight. "shop:site" is a section of the Shop page, anything else a section of Home.
+function markerLabel(marker: string): string {
+  const shop = shopSectionsBuilt.find((s) => `shop:${s}` === marker);
+  if (shop) return shopSectionLabels[shop];
+  return sectionLabels[marker as SectionId] ?? marker;
+}
+
+// Marks one section of the Shop page for the inspector (hover shows it, click selects it). It has no box of its own.
+function Mark({ id, children }: { id: ShopSectionId; children: ReactNode }) {
+  return (
+    <div data-studio-section={`shop:${id}`} className="contents">
+      {children}
+    </div>
+  );
+}
+
 // Puts a highlight box over one section, or hides it. The boxes live in the page itself (position absolute),
 // so they scroll together with the page.
-function place(box: HTMLDivElement | null, tag: HTMLSpanElement | null, id: SectionId | null) {
+function place(box: HTMLDivElement | null, tag: HTMLSpanElement | null, id: string | null) {
   if (!box) return;
   const marker = id ? document.querySelector(`[data-studio-section="${id}"]`) : null;
   const area = marker ? sectionArea(marker) : null;
@@ -111,7 +128,7 @@ function place(box: HTMLDivElement | null, tag: HTMLSpanElement | null, id: Sect
   box.style.left = "0px";
   box.style.width = `${document.documentElement.clientWidth}px`;
   box.style.height = `${area.bottom - area.top}px`;
-  if (tag) tag.textContent = sectionLabels[id];
+  if (tag) tag.textContent = markerLabel(id);
 }
 
 // Shown when no link is on Home yet.
@@ -182,8 +199,8 @@ export function StudioPreview({
   const hoverBox = useRef<HTMLDivElement>(null);
   const hoverTag = useRef<HTMLSpanElement>(null);
   const pickBox = useRef<HTMLDivElement>(null);
-  const hoverId = useRef<SectionId | null>(null);
-  const pickedId = useRef<SectionId | null>(null);
+  const hoverId = useRef<string | null>(null);
+  const pickedId = useRef<string | null>(null);
   const orderRef = useRef<SectionId[]>(draft.style.order);
 
   const paint = useCallback(() => {
@@ -238,9 +255,11 @@ export function StudioPreview({
 
   // Inspect mode, like the inspector of a browser: hover shows a section, click selects it (and tells the studio).
   useEffect(() => {
-    const sectionAt = (target: EventTarget | null): SectionId | null => {
+    const sectionAt = (target: EventTarget | null): string | null => {
       if (!(target instanceof Element)) return null;
       const id = target.closest("[data-studio-section]")?.getAttribute("data-studio-section");
+      if (!id) return null;
+      if (shopSectionsBuilt.some((s) => `shop:${s}` === id)) return id;
       return orderRef.current.find((s) => s === id) ?? null;
     };
     const move = (event: MouseEvent) => {
@@ -603,68 +622,88 @@ export function StudioPreview({
             <div aria-hidden className="h-[30svh]" />
           ) : page === "shop" ? (
             <>
-              {shopHasSite && site.shopPage.siteMedia && (
-                <ShopSitePage
-                  url={site.shopPage.siteMedia}
-                  height={shopStyle.siteHeight}
-                  crop={shopStyle.siteCrop}
-                  content={sitePageContent(site.shopPage)}
-                  look={shopStyle.siteText}
-                  guides={guides}
-                />
-              )}
-              {page === "shop" && site.shopPage.banners.length > 0 && !shopStyle.sections.banner.hidden && (
-                <ShopBanner
-                  slides={site.shopPage.banners}
-                  width={shopStyle.widths.banner}
-                  height={shopStyle.bannerHeight}
-                  crop={shopStyle.bannerCrop}
+              <Mark id="site">
+                {shopHasSite && site.shopPage.siteMedia && (
+                  <ShopSitePage
+                    url={site.shopPage.siteMedia}
+                    height={shopStyle.siteHeight}
+                    crop={shopStyle.siteCrop}
+                    content={sitePageContent(site.shopPage)}
+                    look={shopStyle.siteText}
+                    guides={guides}
+                    seconds={draft.style.heroSeconds}
+                    autoplay={autoplay}
+                  />
+                )}
+              </Mark>
+              <Mark id="banner">
+                {page === "shop" && site.shopPage.banners.length > 0 && !shopStyle.sections.banner.hidden && (
+                  <ShopBanner
+                    slides={site.shopPage.banners}
+                    width={shopStyle.widths.banner}
+                    height={shopStyle.bannerHeight}
+                    crop={shopStyle.bannerCrop}
+                    seconds={draft.style.heroSeconds}
+                    autoplay={autoplay}
+                  />
+                )}
+              </Mark>
+              <Mark id="newin">
+                <ShopNewIn
+                  products={shopAll}
+                  open={shopOpen}
+                  base={shopBase}
+                  style={draft.style.shopPage}
+                  text={site.shopPage}
+                  catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
                   seconds={draft.style.heroSeconds}
+                />
+              </Mark>
+              <Mark id="featured">
+                <ShopFeatured
+                  products={shopAll}
+                  open={shopOpen}
+                  base={shopBase}
+                  style={draft.style.shopPage}
+                  text={site.shopPage}
+                  catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+                />
+              </Mark>
+              <Mark id="gallery">
+                <ShopGallerySection
+                  site={site}
+                  style={draft.style.shopPage}
+                  seconds={draft.style.gallerySeconds}
                   autoplay={autoplay}
                 />
-              )}
-              <ShopNewIn
-                products={shopAll}
-                open={shopOpen}
-                base={shopBase}
-                style={draft.style.shopPage}
-                text={site.shopPage}
-                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
-                seconds={draft.style.heroSeconds}
-              />
-              <ShopFeatured
-                products={shopAll}
-                open={shopOpen}
-                base={shopBase}
-                style={draft.style.shopPage}
-                text={site.shopPage}
-                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
-              />
-              <ShopGallerySection
-                site={site}
-                style={draft.style.shopPage}
-                seconds={draft.style.gallerySeconds}
-                autoplay={autoplay}
-              />
-              <PageIntro
-                title={shopTitle}
-                intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}
-              />
-              <ShopProducts
-                products={shopAll}
-                open={shopOpen}
-                base={shopBase}
-                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
-                style={draft.style.shopPage}
-              />
-              <ShopMediaLink
-                base={shopBase}
-                style={draft.style.shopPage}
-                text={site.shopPage}
-                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
-              />
-              <ShopVisitSection site={site} style={draft.style.shopPage} seconds={draft.style.heroSeconds} />
-              <ShopSecondSite site={site} style={draft.style.shopPage} />
+              </Mark>
+              <Mark id="products">
+                <PageIntro
+                  title={shopTitle}
+                  intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}
+                />
+                <ShopProducts
+                  products={shopAll}
+                  open={shopOpen}
+                  base={shopBase}
+                  catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+                  style={draft.style.shopPage}
+                />
+              </Mark>
+              <Mark id="medialink">
+                <ShopMediaLink
+                  base={shopBase}
+                  style={draft.style.shopPage}
+                  text={site.shopPage}
+                  catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+                />
+              </Mark>
+              <Mark id="visit">
+                <ShopVisitSection site={site} style={draft.style.shopPage} seconds={draft.style.heroSeconds} />
+              </Mark>
+              <Mark id="site2">
+                <ShopSecondSite site={site} style={draft.style.shopPage} />
+              </Mark>
             </>
           ) : page === "gallery" ? (
             <GalleryPage

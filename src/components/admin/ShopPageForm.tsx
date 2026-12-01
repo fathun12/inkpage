@@ -98,15 +98,37 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
         title="Site-page text and buttons"
         hint="Words and buttons on top of the site-page media. Color, font, size and place are set in Customize, page Shop, Site-page."
       >
-        <Field label="Main text" htmlFor="shop_site_main" hint={`Optional. The biggest line. Up to ${siteLimits.siteMain} characters.`}>
-          <Textarea id="shop_site_main" name="shop_site_main" defaultValue={shop.siteMain ?? ""} rows={2} maxLength={siteLimits.siteMain} />
-        </Field>
-        <Field label="H2" htmlFor="shop_site_h2" hint={`Optional. The middle line. Up to ${siteLimits.siteH2} characters.`}>
-          <Textarea id="shop_site_h2" name="shop_site_h2" defaultValue={shop.siteH2 ?? ""} rows={2} maxLength={siteLimits.siteH2} />
-        </Field>
-        <Field label="H3" htmlFor="shop_site_h3" hint={`Optional. The smallest text, for a sentence or two. Up to ${siteLimits.siteH3} characters.`}>
-          <Textarea id="shop_site_h3" name="shop_site_h3" defaultValue={shop.siteH3 ?? ""} rows={3} maxLength={siteLimits.siteH3} />
-        </Field>
+        {Array.from({ length: siteLimits.siteTexts }, (_, i) => shop.siteTexts[i]).map((set, i) => (
+          <details key={i} open={i === 0 || Boolean(set)} className="ink-border rounded-md">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
+              <span>Text {i + 1}</span>
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">{set ? "Filled" : "Empty"}</span>
+            </summary>
+            <div className="flex flex-col gap-4 px-3 pb-3">
+              <Field
+                label="Main text"
+                htmlFor={`shop_site_main_${i}`}
+                hint={i === 0 ? `Optional. The biggest line. Up to ${siteLimits.siteMain} characters.` : undefined}
+              >
+                <Textarea id={`shop_site_main_${i}`} name={`shop_site_main_${i}`} defaultValue={set?.main ?? ""} rows={2} maxLength={siteLimits.siteMain} />
+              </Field>
+              <Field
+                label="H2"
+                htmlFor={`shop_site_h2_${i}`}
+                hint={i === 0 ? `Optional. The middle line. Up to ${siteLimits.siteH2} characters.` : undefined}
+              >
+                <Textarea id={`shop_site_h2_${i}`} name={`shop_site_h2_${i}`} defaultValue={set?.h2 ?? ""} rows={2} maxLength={siteLimits.siteH2} />
+              </Field>
+              <Field
+                label="H3"
+                htmlFor={`shop_site_h3_${i}`}
+                hint={i === 0 ? `Optional. The smallest text, for a sentence or two. Up to ${siteLimits.siteH3} characters.` : undefined}
+              >
+                <Textarea id={`shop_site_h3_${i}`} name={`shop_site_h3_${i}`} defaultValue={set?.h3 ?? ""} rows={3} maxLength={siteLimits.siteH3} />
+              </Field>
+            </div>
+          </details>
+        ))}
         {Array.from({ length: siteLimits.siteButtons }, (_, i) => shop.siteButtons[i]).map((b, i) => (
           <div key={i} className="grid gap-3 sm:grid-cols-2">
             <Field
@@ -122,7 +144,9 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
           </div>
         ))}
         <p className="text-xs text-ink-soft">
-          They show on the first site-page only, and only when it has a media. Leave all of them empty for no text.
+          Up to five texts. With more than one, they take turns by themselves (how they change is set in Customize, page
+          Shop, Site-page, Several texts). The buttons are the same for all the texts. Everything shows on the first
+          site-page only, and only when it has a media. Leave all empty for no text.
         </p>
       </Section>
 

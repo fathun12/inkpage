@@ -6,7 +6,13 @@ import {
   spAlignHints,
   spAlignLabels,
   spAligns,
+  spChangeHints,
+  spChangeLabels,
+  spChanges,
   spDesignGuide,
+  spFontStyleHints,
+  spFontStyleLabels,
+  spFontStyles,
   spLevelLabels,
   spLevels,
   spPositionLabels,
@@ -153,6 +159,14 @@ function LevelControls({
         value={value.size}
         onPick={(size) => onChange({ ...value, size })}
       />
+      <Choice
+        label="Style"
+        list={spFontStyles}
+        labels={spFontStyleLabels}
+        value={value.face}
+        hint={spFontStyleHints[value.face]}
+        onPick={(face) => onChange({ ...value, face })}
+      />
     </div>
   );
 }
@@ -216,6 +230,18 @@ export function SitePageTextControls({ value, onChange, guides, onGuides }: Prop
           value={value.width}
           hint={`${spWidthHints[value.width]} The frame is the Wide column of the Shop page.`}
           onPick={(width) => set({ width })}
+        />
+      </div>
+
+      <div className="flex flex-col gap-4 border-t border-line pt-4">
+        <span className={label}>Several texts</span>
+        <Choice
+          label="Change with"
+          list={spChanges}
+          labels={spChangeLabels}
+          value={value.change}
+          hint={`${spChangeHints[value.change]} It only matters when you write two or more texts in Pages. The time per text is the Time per slide of the Hero.`}
+          onPick={(change) => set({ change })}
         />
       </div>
 

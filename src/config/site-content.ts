@@ -57,6 +57,7 @@ export const siteLimits = {
   siteH2: 240,
   siteH3: 400,
   siteButtons: 3,
+  siteTexts: 5,
 } as const;
 
 export type IntroSettings = {
@@ -71,6 +72,8 @@ export type NewsItem = { text: string; url: string | null };
 export type VisitItem = { name: string; body: string | null; url: string };
 // A button on the site-page of the Shop page.
 export type SiteButton = { label: string; url: string };
+// One text of the site-page of the Shop page: three levels, each optional (at least one is filled).
+export type SiteTextSet = { main: string | null; h2: string | null; h3: string | null };
 export type PageText = { title: string | null; intro: string | null };
 export type AboutText = { title: string | null; body: string | null; photo: string | null };
 // The Gallery page (/gallery): its title, the text under it and the photos, written in Pages, Gallery tab.
@@ -111,10 +114,8 @@ export type ShopPageText = {
   gallery: string[];
   siteMedia2: string | null;
   visitIntro: string | null;
-  // The text (three levels) and the buttons on the first site-page.
-  siteMain: string | null;
-  siteH2: string | null;
-  siteH3: string | null;
+  // The texts (up to 5, each with three levels) and the buttons on the first site-page.
+  siteTexts: SiteTextSet[];
   siteButtons: SiteButton[];
 };
 export type Highlight = {
@@ -367,6 +368,25 @@ function readSiteButtons(v: unknown): SiteButton[] {
   });
 }
 
+// The texts of the first site-page. An older save kept ONE text (siteMain, siteH2, siteH3): it becomes the first one.
+function readSiteTexts(shopPage: Record<string, unknown>): SiteTextSet[] {
+  const make = (main: unknown, h2: unknown, h3: unknown): SiteTextSet[] => {
+    const set = {
+      main: text(main, siteLimits.siteMain),
+      h2: text(h2, siteLimits.siteH2),
+      h3: text(h3, siteLimits.siteH3),
+    };
+    return set.main || set.h2 || set.h3 ? [set] : [];
+  };
+  if (Array.isArray(shopPage.siteTexts)) {
+    return shopPage.siteTexts.slice(0, siteLimits.siteTexts).flatMap((item) => {
+      const t = obj(item);
+      return make(t.main, t.h2, t.h3);
+    });
+  }
+  return make(shopPage.siteMain, shopPage.siteH2, shopPage.siteH3);
+}
+
 export function readSite(raw: unknown): SiteSettings {
   const r = obj(raw);
   const projects = obj(r.projects);
@@ -447,9 +467,7 @@ export function readSite(raw: unknown): SiteSettings {
       mediaLinkLabel: text(shopPage.mediaLinkLabel, siteLimits.bannerLabel),
       gallery: links(shopPage.gallery, siteLimits.gallery),
       siteMedia2: link(shopPage.siteMedia2),
-      siteMain: text(shopPage.siteMain, siteLimits.siteMain),
-      siteH2: text(shopPage.siteH2, siteLimits.siteH2),
-      siteH3: text(shopPage.siteH3, siteLimits.siteH3),
+      siteTexts: readSiteTexts(shopPage),
       siteButtons: readSiteButtons(shopPage.siteButtons),
       visitIntro: text(shopPage.visitIntro, siteLimits.intro),
     },

@@ -4,7 +4,7 @@
 
 import { hexColor } from "@/config/background";
 import { designTextFonts, readChoice, type DesignFont } from "@/config/layout";
-import type { ShopPageText, SiteButton } from "@/config/site-content";
+import type { ShopPageText, SiteButton, SiteTextSet } from "@/config/site-content";
 
 // The three levels of text, from the biggest to the smallest.
 export const spLevels = ["main", "h2", "h3"] as const;
@@ -32,6 +32,30 @@ export const spSizeCss: Record<SpSize, string> = {
   large: "clamp(2rem, 7vw, 4rem)",
   huge: "clamp(2.75rem, 10vw, 6.5rem)",
   giant: "clamp(3.25rem, 14vw, 10rem)",
+};
+
+// The style of the letters of one level: normal, slanted or heavy.
+export const spFontStyles = ["regular", "italic", "bold"] as const;
+export type SpFontStyle = (typeof spFontStyles)[number];
+
+export const spFontStyleLabels: Record<SpFontStyle, string> = { regular: "Regular", italic: "Italic", bold: "Bold" };
+
+export const spFontStyleHints: Record<SpFontStyle, string> = {
+  regular: "The normal weight.",
+  italic: "Slanted letters. A font without an italic file is slanted by the browser.",
+  bold: "Heavy letters. The font needs a bold file: Instrument Serif and DM Serif Display have none (nothing changes), DM Mono only reaches a medium weight.",
+};
+
+// How the texts change when there are two or more of them.
+export const spChanges = ["fade", "slide", "roll"] as const;
+export type SpChange = (typeof spChanges)[number];
+
+export const spChangeLabels: Record<SpChange, string> = { fade: "Fade", slide: "Slide right", roll: "Roll down" };
+
+export const spChangeHints: Record<SpChange, string> = {
+  fade: "The texts fade into each other.",
+  slide: "The text moves to the right: the old one leaves to the right and the next one comes in from the left.",
+  roll: "The text rolls down: the old one is wiped away from the top downward and the next one opens from the top downward.",
 };
 
 export const spAligns = ["left", "center", "right", "justify"] as const;
@@ -120,7 +144,7 @@ export function spShiftLabel(n: number): string {
   return `${rows} row${rows === 1 ? "" : "s"} ${n > 0 ? "down" : "up"}`;
 }
 
-export type SpLevelStyle = { color: string; font: DesignFont; size: SpSize };
+export type SpLevelStyle = { color: string; font: DesignFont; size: SpSize; face: SpFontStyle };
 
 export type SiteTextStyle = {
   main: SpLevelStyle;
@@ -133,12 +157,14 @@ export type SiteTextStyle = {
   btnPos: SpPosition;
   btnDy: number;
   btnColor: string;
+  // How the texts take turns when there are two or more.
+  change: SpChange;
 };
 
 export const siteTextDefaults: SiteTextStyle = {
-  main: { color: "#ffffff", font: "default", size: "large" },
-  h2: { color: "#ffffff", font: "default", size: "medium" },
-  h3: { color: "#ffffff", font: "default", size: "small" },
+  main: { color: "#ffffff", font: "default", size: "large", face: "regular" },
+  h2: { color: "#ffffff", font: "default", size: "medium", face: "regular" },
+  h3: { color: "#ffffff", font: "default", size: "small", face: "regular" },
   align: "left",
   pos: "bottom-left",
   dy: 0,
@@ -146,6 +172,7 @@ export const siteTextDefaults: SiteTextStyle = {
   btnPos: "bottom-left",
   btnDy: 0,
   btnColor: "#ffffff",
+  change: "fade",
 };
 
 function obj(v: unknown): Record<string, unknown> {
@@ -162,6 +189,7 @@ function level(v: unknown, d: SpLevelStyle): SpLevelStyle {
     color: color(o.color, d.color),
     font: readChoice(o.font, designTextFonts, d.font),
     size: readChoice(o.size, spSizes, d.size),
+    face: readChoice(o.face, spFontStyles, d.face),
   };
 }
 
@@ -182,19 +210,18 @@ export function readSiteText(raw: unknown): SiteTextStyle {
     btnPos,
     btnDy: clampShift(btnPos, r.btnDy),
     btnColor: color(r.btnColor, d.btnColor),
+    change: readChoice(r.change, spChanges, d.change),
   };
 }
 
 // What is written in Pages for the site-page.
 export type SitePageContent = {
-  main: string | null;
-  h2: string | null;
-  h3: string | null;
+  texts: SiteTextSet[];
   buttons: SiteButton[];
 };
 
 export function sitePageContent(shop: ShopPageText): SitePageContent {
-  return { main: shop.siteMain, h2: shop.siteH2, h3: shop.siteH3, buttons: shop.siteButtons };
+  return { texts: shop.siteTexts, buttons: shop.siteButtons };
 }
 
 // The design guide shown in Customize (numbers worked out from styles/site.css and styles/site-page-text.css).

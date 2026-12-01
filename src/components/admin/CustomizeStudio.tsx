@@ -175,17 +175,24 @@ function Section({
   id,
   title,
   open,
+  selected,
   onReset,
   children,
 }: {
   id?: string;
   title: string;
   open?: boolean;
+  // Picked by a click in the preview: the panel gets an outline.
+  selected?: boolean;
   onReset?: () => void;
   children: ReactNode;
 }) {
   return (
-    <details id={id} open={open} className="group border-b border-line">
+    <details
+      id={id}
+      open={open}
+      className={cn("group border-b border-line", selected && "outline-2 -outline-offset-2 outline-accent")}
+    >
       <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
         {title}
         <span aria-hidden className="font-mono text-xs text-ink-soft transition-transform group-open:rotate-90">
@@ -418,6 +425,8 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
   const [device, setDevice] = useState<"phone" | "desktop">("desktop");
   // The section selected by a click in the preview (the Sections panel opens its row).
   const [picked, setPicked] = useState<SectionId | null>(null);
+  // The section of the Shop page selected by a click in the preview (its panel opens).
+  const [pickedShop, setPickedShop] = useState<ShopSectionId | null>(null);
   // True once the preview page is loaded and has said it is ready.
   const [loaded, setLoaded] = useState(false);
   // The page whose settings the sidebar shows.
@@ -457,6 +466,15 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
     row?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   }, []);
 
+  // A section of the Shop page was clicked in the preview: opens its panel in the sidebar and scrolls to it.
+  const pickShop = useCallback((id: ShopSectionId) => {
+    setPickedShop(id);
+    const panel = document.getElementById(`studio-shop-${id}`);
+    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  }, []);
+
   // Messages from the preview: it is ready (send the draft), or a section was clicked.
   useEffect(() => {
     function onMessage(event: MessageEvent) {
@@ -468,13 +486,18 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
         setLoaded(true);
         send();
       } else if (msg.type === previewMessages.pick) {
+        const shop = shopSectionsBuilt.find((s) => `shop:${s}` === msg.id);
+        if (shop) {
+          pickShop(shop);
+          return;
+        }
         const id = draftRef.current.style.order.find((s) => s === msg.id);
         if (id) pick(id);
       }
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [pick, send]);
+  }, [pick, pickShop, send]);
 
   function replayEntrance() {
     frameRef.current?.contentWindow?.postMessage({ type: previewMessages.replay }, window.location.origin);
@@ -2718,7 +2741,14 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           </div>
           <div className={cn(page !== "shop" && "hidden")}>
             {shopSectionsBuilt.map((id, i) => (
-              <Section key={id} title={shopSectionLabels[id]} open={i === 0} onReset={() => resetShopSection(id)}>
+              <Section
+                key={id}
+                id={`studio-shop-${id}`}
+                title={shopSectionLabels[id]}
+                open={i === 0}
+                selected={pickedShop === id}
+                onReset={() => resetShopSection(id)}
+              >
                 <ShopSectionControls
                   id={id}
                   value={draft.style.shopPage}

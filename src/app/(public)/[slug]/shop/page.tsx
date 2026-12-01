@@ -42,6 +42,8 @@ export default async function ShopPage({ params }: Props) {
           crop={style.shopPage.siteCrop}
           content={sitePageContent(site.shopPage)}
           look={style.shopPage.siteText}
+          seconds={style.heroSeconds}
+          autoplay={style.motion !== "off"}
         />
       )}
       {site.shopPage.banners.length > 0 && !style.shopPage.sections.banner.hidden && (

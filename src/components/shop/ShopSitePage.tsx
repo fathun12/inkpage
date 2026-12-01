@@ -1,7 +1,6 @@
 import "@/styles/shop-page.css";
 import "@/styles/site-page-text.css";
 import type { CSSProperties } from "react";
-import { family } from "@/components/site/DesignHeading";
 import { Img } from "@/components/ui/Img";
 import { LazyVideo } from "@/components/ui/LazyVideo";
 import { luminance } from "@/config/background";
@@ -9,41 +8,17 @@ import {
   clampShift,
   spPositionParts,
   spRows,
-  spSizeCss,
-  spWidthCss,
   type SitePageContent,
   type SiteTextStyle,
   type SpPosition,
 } from "@/config/site-page-text";
 import { mediaKind } from "@/lib/site-view";
+import { SitePageText } from "./SitePageText";
 
 const layerClass = (pos: SpPosition) => {
   const p = spPositionParts[pos];
   return `sp-layer sp-v-${p.v} sp-h-${p.h}`;
 };
-
-function TextBlock({ content, look }: { content: SitePageContent; look: SiteTextStyle }) {
-  const lines = [
-    { Tag: "h2", text: content.main, s: look.main, cls: "font-display leading-[1.02] tracking-tight" },
-    { Tag: "h3", text: content.h2, s: look.h2, cls: "font-display leading-[1.1] tracking-tight" },
-    { Tag: "h4", text: content.h3, s: look.h3, cls: "font-body leading-snug" },
-  ] as const;
-  return (
-    <div className="sp-text" style={{ "--sp-w": spWidthCss[look.width], textAlign: look.align } as CSSProperties}>
-      {lines.map(({ Tag, text, s, cls }) =>
-        text ? (
-          <Tag
-            key={Tag}
-            className={`${cls} whitespace-pre-line`}
-            style={{ color: s.color, fontFamily: family(s.font), fontSize: spSizeCss[s.size] }}
-          >
-            {text}
-          </Tag>
-        ) : null,
-      )}
-    </div>
-  );
-}
 
 function Buttons({ buttons, color }: { buttons: SitePageContent["buttons"]; color: string }) {
   const ink = luminance(color) < 0.179 ? "#ffffff" : "#000000";
@@ -82,8 +57,8 @@ function Guides() {
 // Height 0 = Auto: the strip has the shape of the media itself. Otherwise the height is in rem (at least that tall:
 // it grows when the text needs more room) and the media is cropped; crop (0 top, 50 middle, 100 bottom) chooses
 // which part of the media stays visible.
-// fall = the first site-page, at the top, which falls in and carries the text and the buttons
-// (the second one, above the footer, has neither).
+// fall = the first site-page, at the top, which falls in and carries the texts and the buttons
+// (the second one, above the footer, has neither). With two or more texts they take turns every `seconds`.
 export function ShopSitePage({
   url,
   height,
@@ -92,6 +67,8 @@ export function ShopSitePage({
   content,
   look,
   guides = false,
+  seconds = 6,
+  autoplay = true,
 }: {
   url: string;
   height: number;
@@ -100,28 +77,35 @@ export function ShopSitePage({
   content?: SitePageContent;
   look?: SiteTextStyle;
   guides?: boolean;
+  seconds?: number;
+  autoplay?: boolean;
 }) {
   const auto = height === 0;
   const fit = auto
     ? "block h-auto w-full [grid-area:1/1]"
     : "absolute inset-0 block size-full object-cover [object-position:50%_var(--crop)]";
 
-  const hasText = Boolean(content && (content.main || content.h2 || content.h3));
+  const hasText = Boolean(content && content.texts.length > 0);
   const hasButtons = Boolean(content && content.buttons.length > 0);
   const together = Boolean(look && hasText && hasButtons && look.pos === look.btnPos);
+
+  const text =
+    content && look && hasText ? (
+      <SitePageText sets={content.texts} look={look} seconds={seconds} autoplay={autoplay} />
+    ) : null;
 
   const layers =
     fall && content && look && (hasText || hasButtons) ? (
       together ? (
         <div className={layerClass(look.pos)} style={{ "--dy": clampShift(look.pos, look.dy) } as CSSProperties}>
-          <TextBlock content={content} look={look} />
+          {text}
           <Buttons buttons={content.buttons} color={look.btnColor} />
         </div>
       ) : (
         <>
           {hasText && (
             <div className={layerClass(look.pos)} style={{ "--dy": clampShift(look.pos, look.dy) } as CSSProperties}>
-              <TextBlock content={content} look={look} />
+              {text}
             </div>
           )}
           {hasButtons && (

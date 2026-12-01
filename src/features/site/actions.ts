@@ -426,12 +426,28 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
       if (!isHttpUrl(bUrl)) return abort(`Site-page button ${i + 1}: the link must start with http:// or https://`);
       siteButtons.push({ label: bLabel, url: bUrl });
     }
+    // Up to five texts, each with a main text, an H2 and an H3. Empty ones are skipped; the others keep their order.
+    const siteTexts: { main: string | null; h2: string | null; h3: string | null }[] = [];
+    for (let i = 0; i < siteLimits.siteTexts; i++) {
+      const main = field(formData, `shop_site_main_${i}`);
+      const h2 = field(formData, `shop_site_h2_${i}`);
+      const h3 = field(formData, `shop_site_h3_${i}`);
+      if (!main && !h2 && !h3) continue;
+      if (main && main.length > siteLimits.siteMain) {
+        return abort(`Site-page text ${i + 1}: the main text can be at most ${siteLimits.siteMain} characters.`);
+      }
+      if (h2 && h2.length > siteLimits.siteH2) {
+        return abort(`Site-page text ${i + 1}: the H2 can be at most ${siteLimits.siteH2} characters.`);
+      }
+      if (h3 && h3.length > siteLimits.siteH3) {
+        return abort(`Site-page text ${i + 1}: the H3 can be at most ${siteLimits.siteH3} characters.`);
+      }
+      siteTexts.push({ main: main ?? null, h2: h2 ?? null, h3: h3 ?? null });
+    }
     next.shopPage = {
       ...old.shopPage,
       banners,
-      siteMain: field(formData, "shop_site_main")?.slice(0, siteLimits.siteMain) ?? null,
-      siteH2: field(formData, "shop_site_h2")?.slice(0, siteLimits.siteH2) ?? null,
-      siteH3: field(formData, "shop_site_h3")?.slice(0, siteLimits.siteH3) ?? null,
+      siteTexts,
       siteButtons,
       productsIntro: v.shop_products_intro ?? null,
       catalogLabel: v.shop_catalog_label ?? null,
