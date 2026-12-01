@@ -18,6 +18,9 @@ import {
   shopWideViewHints,
   shopWideViewLabels,
   shopWideViews,
+  rowArriveHints,
+  rowArriveLabels,
+  rowArrives,
   stackRatioHints,
   stackRatioLabels,
   stackRatios,
@@ -108,6 +111,16 @@ export function ShopControls({
           value={style.shopSize}
           hint={shopSizeHints[style.shopSize]}
           onPick={(shopSize) => onChange({ shopSize })}
+        />
+      )}
+      {wide && style.shopWideView === "sheet" && (
+        <Choice
+          label="Arrive"
+          list={rowArrives}
+          labels={rowArriveLabels}
+          value={style.shopArrive}
+          hint={rowArriveHints[style.shopArrive]}
+          onPick={(shopArrive) => onChange({ shopArrive })}
         />
       )}
       {stacked && (

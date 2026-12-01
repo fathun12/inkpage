@@ -41,6 +41,7 @@ import {
   visitSizes,
   shopViews,
   shopWideViews,
+  rowArrives,
   layoutDefaults,
   projectSizes,
   projectViews,
@@ -85,6 +86,7 @@ import {
   type VisitSize,
   type ShopView,
   type ShopWideView,
+  type RowArrive,
   type ProjectSize,
   type ProjectView,
   type SectionId,
@@ -297,6 +299,11 @@ export type SiteStyle = {
   shopIntroSize: DesignIntroSize;
   shopStackRatio: StackRatio;
   shopStackCrop: number;
+  bibliaArrive: RowArrive;
+  shopArrive: RowArrive;
+  designArrive: RowArrive;
+  projectArrive: RowArrive;
+  showcaseArrive: RowArrive;
   sections: SectionSettings;
   order: SectionId[];
   aboutLayout: AboutLayout;
@@ -454,6 +461,11 @@ export const siteStyleDefaults: SiteStyle = {
   shopIntroSize: layoutDefaults.shopIntroSize,
   shopStackRatio: layoutDefaults.shopStackRatio,
   shopStackCrop: layoutDefaults.shopStackCrop,
+  bibliaArrive: layoutDefaults.bibliaArrive,
+  shopArrive: layoutDefaults.shopArrive,
+  designArrive: layoutDefaults.designArrive,
+  projectArrive: layoutDefaults.projectArrive,
+  showcaseArrive: layoutDefaults.showcaseArrive,
   sections: sectionDefaults,
   order: [...sectionIds],
   aboutLayout: aboutDefaults.aboutLayout,
@@ -619,6 +631,11 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     shopIntroSize: readChoice(r.shopIntroSize, designIntroSizes, d.shopIntroSize),
     shopStackRatio: readChoice(r.shopStackRatio, stackRatios, d.shopStackRatio),
     shopStackCrop: num(r.shopStackCrop, styleRanges.stackCrop, d.shopStackCrop),
+    bibliaArrive: readChoice(r.bibliaArrive, rowArrives, d.bibliaArrive),
+    shopArrive: readChoice(r.shopArrive, rowArrives, d.shopArrive),
+    designArrive: readChoice(r.designArrive, rowArrives, d.designArrive),
+    projectArrive: readChoice(r.projectArrive, rowArrives, d.projectArrive),
+    showcaseArrive: readChoice(r.showcaseArrive, rowArrives, d.showcaseArrive),
     designMedia: num(r.designMedia, styleRanges.designMedia, d.designMedia),
     designCount: num(r.designCount, styleRanges.designCount, d.designCount),
     sections: readSections(r.sections),

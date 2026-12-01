@@ -105,6 +105,9 @@ import {
   stackRatioHints,
   stackRatioLabels,
   stackRatios,
+  rowArriveHints,
+  rowArriveLabels,
+  rowArrives,
   type DesignFont,
   type SectionId,
   type SectionSetting,
@@ -665,6 +668,26 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
         hint="Picked at random from House Showcase on each visit."
         onChange={(designCount) => setStyle({ designCount })}
       />
+      {designWide && draft.style.designWideView === "sheet" && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-ink-soft">Arrive</span>
+          <div className="flex flex-wrap gap-2">
+            {rowArrives.map((m) => (
+              <label key={m} className={pill}>
+                <input
+                  type="radio"
+                  value={m}
+                  checked={draft.style.designArrive === m}
+                  onChange={() => setStyle({ designArrive: m })}
+                  className="sr-only"
+                />
+                {rowArriveLabels[m]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-ink-soft">{rowArriveHints[draft.style.designArrive]}</p>
+        </div>
+      )}
       {designWide && (draft.style.designWideView === "stack" || draft.style.designWideView === "stackslide") && (
         <div className="flex flex-col gap-4 border-t border-line pt-4">
           <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Stack photo</span>
@@ -1403,6 +1426,26 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             hint="Height of the big photos. Auto uses the shape that suits the layout."
             onChange={(projectMedia) => setStyle({ projectMedia })}
           />
+          {draft.style.projectWideView === "sheet" && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-ink-soft">Arrive</span>
+              <div className="flex flex-wrap gap-2">
+                {rowArrives.map((m) => (
+                  <label key={m} className={pill}>
+                    <input
+                      type="radio"
+                      value={m}
+                      checked={draft.style.projectArrive === m}
+                      onChange={() => setStyle({ projectArrive: m })}
+                      className="sr-only"
+                    />
+                    {rowArriveLabels[m]}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-soft">{rowArriveHints[draft.style.projectArrive]}</p>
+            </div>
+          )}
           {draft.style.projectWideView === "line" && (
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium text-ink-soft">Size on Home</span>
@@ -1589,6 +1632,26 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             : bibliaViewHints[draft.style.bibliaView]}
         </p>
       </div>
+      {bibliaWide && draft.style.bibliaWideView === "row" && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-ink-soft">Arrive</span>
+          <div className="flex flex-wrap gap-2">
+            {rowArrives.map((m) => (
+              <label key={m} className={pill}>
+                <input
+                  type="radio"
+                  value={m}
+                  checked={draft.style.bibliaArrive === m}
+                  onChange={() => setStyle({ bibliaArrive: m })}
+                  className="sr-only"
+                />
+                {rowArriveLabels[m]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-ink-soft">{rowArriveHints[draft.style.bibliaArrive]}</p>
+        </div>
+      )}
       {!bibliaWide && draft.style.bibliaView === "grid" && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-ink-soft">Size on Home</span>
@@ -1772,6 +1835,26 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
         }
         onChange={(showcaseMedia) => setStyle({ showcaseMedia })}
       />
+      {showcaseWide && draft.style.showcaseWideView === "sheet" && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-ink-soft">Arrive</span>
+          <div className="flex flex-wrap gap-2">
+            {rowArrives.map((m) => (
+              <label key={m} className={pill}>
+                <input
+                  type="radio"
+                  value={m}
+                  checked={draft.style.showcaseArrive === m}
+                  onChange={() => setStyle({ showcaseArrive: m })}
+                  className="sr-only"
+                />
+                {rowArriveLabels[m]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-ink-soft">{rowArriveHints[draft.style.showcaseArrive]}</p>
+        </div>
+      )}
       {showcaseWide && (draft.style.showcaseWideView === "stack" || draft.style.showcaseWideView === "stackslide") && (
         <div className="flex flex-col gap-4 border-t border-line pt-4">
           <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Stack photo</span>
@@ -2031,6 +2114,11 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_shop_intro_size" value={draft.style.shopIntroSize} />
       <input type="hidden" name="site_shop_stack_ratio" value={draft.style.shopStackRatio} />
       <input type="hidden" name="site_shop_stack_crop" value={draft.style.shopStackCrop} />
+      <input type="hidden" name="site_biblia_arrive" value={draft.style.bibliaArrive} />
+      <input type="hidden" name="site_shop_arrive" value={draft.style.shopArrive} />
+      <input type="hidden" name="site_design_arrive" value={draft.style.designArrive} />
+      <input type="hidden" name="site_project_arrive" value={draft.style.projectArrive} />
+      <input type="hidden" name="site_showcase_arrive" value={draft.style.showcaseArrive} />
       <input type="hidden" name="site_design_stack_ratio" value={draft.style.designStackRatio} />
       <input type="hidden" name="site_design_stack_crop" value={draft.style.designStackCrop} />
       <input type="hidden" name="site_about_layout" value={draft.style.aboutLayout} />
@@ -2264,6 +2352,11 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 shopIntroSize: siteStyleDefaults.shopIntroSize,
                 shopStackRatio: siteStyleDefaults.shopStackRatio,
                 shopStackCrop: siteStyleDefaults.shopStackCrop,
+                bibliaArrive: siteStyleDefaults.bibliaArrive,
+                shopArrive: siteStyleDefaults.shopArrive,
+                designArrive: siteStyleDefaults.designArrive,
+                projectArrive: siteStyleDefaults.projectArrive,
+                showcaseArrive: siteStyleDefaults.showcaseArrive,
                 designStackRatio: siteStyleDefaults.designStackRatio,
                 designStackCrop: siteStyleDefaults.designStackCrop,
               })

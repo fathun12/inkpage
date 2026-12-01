@@ -7,6 +7,7 @@ import type {
   DesignTitleSize,
   DesignView,
   DesignWideView,
+  RowArrive,
   StackRatio,
 } from "@/config/layout";
 import type { DesignsData } from "@/types/designs";
@@ -33,6 +34,8 @@ type Props = {
   mode?: DesignMode;
   view?: DesignView;
   wideView?: DesignWideView;
+  // How the tiles of the Contact sheet arrive (Customize, Sections, Design projects).
+  arrive?: RowArrive;
   size?: DesignSize;
   // Height of each cover in rem. 0 = the shape that suits the layout.
   mediaHeight?: number;
@@ -61,6 +64,7 @@ export function HomeDesigns({
   mode = "centered",
   view = "grid",
   wideView = "stack",
+  arrive = "rise",
   size = "large",
   mediaHeight = 0,
   slide,
@@ -94,6 +98,7 @@ export function HomeDesigns({
         <div className="site-pb">
           <DesignWide
             view={wideView}
+            arrive={arrive}
             projects={data.projects}
             height={mediaHeight}
             slide={run}

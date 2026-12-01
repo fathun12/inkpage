@@ -7,6 +7,7 @@ import type {
   ShowcaseSize,
   ShowcaseView,
   ShowcaseWideView,
+  RowArrive,
   StackRatio,
 } from "@/config/layout";
 import type { Block } from "@/types/block";
@@ -29,6 +30,8 @@ type Props = {
   mode?: DesignMode;
   view?: ShowcaseView;
   wideView?: ShowcaseWideView;
+  // How the tiles of the Contact sheet arrive (Customize, Sections, Showcase).
+  arrive?: RowArrive;
   size?: ShowcaseSize;
   // Height of the main media in rem. 0 = the shape of each file.
   mediaHeight?: number;
@@ -54,6 +57,7 @@ export function HomeShowcase({
   mode = "centered",
   view = "list",
   wideView = "stack",
+  arrive = "rise",
   size = "large",
   mediaHeight = 0,
   slide,
@@ -86,6 +90,7 @@ export function HomeShowcase({
         <div className="site-pb">
           <ShowcaseWide
             view={wideView}
+            arrive={arrive}
             blocks={items}
             height={mediaHeight}
             slide={run}

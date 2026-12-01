@@ -364,6 +364,7 @@ export function StudioPreview({
           view={draft.style.projectView}
           mode={draft.style.projectMode}
           wideView={draft.style.projectWideView}
+          arrive={draft.style.projectArrive}
           stackRatio={draft.style.projectStackRatio}
           stackCrop={draft.style.projectStackCrop}
           intro={site.projectsHomeIntro}
@@ -387,6 +388,7 @@ export function StudioPreview({
           mode={draft.style.bibliaMode}
           view={draft.style.bibliaView}
           wideView={draft.style.bibliaWideView}
+          arrive={draft.style.bibliaArrive}
           size={draft.style.bibliaSize}
           intro={site.bibliaHomeIntro}
           titleAlign={draft.style.bibliaTitleAlign}
@@ -426,6 +428,7 @@ export function StudioPreview({
           mode={draft.style.shopMode}
           view={draft.style.shopView}
           wideView={draft.style.shopWideView}
+          arrive={draft.style.shopArrive}
           size={draft.style.shopSize}
           mediaHeight={draft.style.shopMedia}
           stackRatio={draft.style.shopStackRatio}
@@ -469,6 +472,7 @@ export function StudioPreview({
           mode={draft.style.showcaseMode}
           view={draft.style.showcaseView}
           wideView={draft.style.showcaseWideView}
+          arrive={draft.style.showcaseArrive}
           size={draft.style.showcaseSize}
           mediaHeight={draft.style.showcaseMedia}
           slide={{ seconds: draft.style.heroSeconds, autoplay }}
@@ -494,6 +498,7 @@ export function StudioPreview({
           mode={draft.style.designMode}
           view={draft.style.designView}
           wideView={draft.style.designWideView}
+          arrive={draft.style.designArrive}
           intro={site.designsIntro}
           stackRatio={draft.style.designStackRatio}
           stackCrop={draft.style.designStackCrop}

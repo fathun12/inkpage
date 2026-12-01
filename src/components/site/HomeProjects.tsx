@@ -7,6 +7,7 @@ import type {
   DesignTitleSize,
   ProjectView,
   ProjectWideView,
+  RowArrive,
   StackRatio,
 } from "@/config/layout";
 import type { Block } from "@/types/block";
@@ -28,6 +29,8 @@ type Props = {
   slide?: { seconds: number; autoplay: boolean };
   mode?: DesignMode;
   wideView?: ProjectWideView;
+  // How the tiles of the Contact sheet arrive (Customize, Sections, Projects).
+  arrive?: RowArrive;
   // The photo of the Stack layouts: its ratio and the crop position (0 top to 100 bottom).
   stackRatio?: StackRatio;
   stackCrop?: number;
@@ -52,6 +55,7 @@ export function HomeProjects({
   slide,
   mode = "centered",
   wideView = "stack",
+  arrive = "rise",
   stackRatio = "default",
   stackCrop = 50,
   intro = null,
@@ -109,6 +113,7 @@ export function HomeProjects({
         <div className="site-pb">
           <ProjectsWide
             view={wideView}
+            arrive={arrive}
             blocks={items}
             height={mediaHeight}
             slide={run}

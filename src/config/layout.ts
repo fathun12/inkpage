@@ -730,6 +730,11 @@ export const layoutDefaults: {
   shopIntroSize: DesignIntroSize;
   shopStackRatio: StackRatio;
   shopStackCrop: number;
+  bibliaArrive: RowArrive;
+  shopArrive: RowArrive;
+  designArrive: RowArrive;
+  projectArrive: RowArrive;
+  showcaseArrive: RowArrive;
 } = {
   density: "comfortable",
   projectSize: "large",
@@ -852,6 +857,11 @@ export const layoutDefaults: {
   shopIntroSize: "auto",
   shopStackRatio: "default",
   shopStackCrop: 50,
+  bibliaArrive: "rise",
+  shopArrive: "rise",
+  designArrive: "rise",
+  projectArrive: "rise",
+  showcaseArrive: "rise",
 };
 
 // Safe reader: an unknown or missing value falls back to the default.

@@ -218,6 +218,7 @@ export default async function HomePage({ params }: Props) {
           view={style.projectView}
           mode={style.projectMode}
           wideView={style.projectWideView}
+          arrive={style.projectArrive}
           stackRatio={style.projectStackRatio}
           stackCrop={style.projectStackCrop}
           intro={site.projectsHomeIntro}
@@ -241,6 +242,7 @@ export default async function HomePage({ params }: Props) {
           mode={style.bibliaMode}
           view={style.bibliaView}
           wideView={style.bibliaWideView}
+          arrive={style.bibliaArrive}
           size={style.bibliaSize}
           intro={site.bibliaHomeIntro}
           titleAlign={style.bibliaTitleAlign}
@@ -280,6 +282,7 @@ export default async function HomePage({ params }: Props) {
           mode={style.shopMode}
           view={style.shopView}
           wideView={style.shopWideView}
+          arrive={style.shopArrive}
           size={style.shopSize}
           mediaHeight={style.shopMedia}
           stackRatio={style.shopStackRatio}
@@ -323,6 +326,7 @@ export default async function HomePage({ params }: Props) {
           mode={style.showcaseMode}
           view={style.showcaseView}
           wideView={style.showcaseWideView}
+          arrive={style.showcaseArrive}
           size={style.showcaseSize}
           mediaHeight={style.showcaseMedia}
           slide={{ seconds: style.heroSeconds, autoplay }}
@@ -348,6 +352,7 @@ export default async function HomePage({ params }: Props) {
           mode={style.designMode}
           view={style.designView}
           wideView={style.designWideView}
+          arrive={style.designArrive}
           intro={site.designsIntro}
           stackRatio={style.designStackRatio}
           stackCrop={style.designStackCrop}
