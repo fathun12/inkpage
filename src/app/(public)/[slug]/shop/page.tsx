@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopLinks } from "@/components/shop/ShopLinks";
 import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { ShopBanner } from "@/components/shop/ShopBanner";
+import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { VisitCards } from "@/components/site/VisitCards";
@@ -35,6 +37,32 @@ export default async function ShopPage({ params }: Props) {
       {site.shopPage.siteMedia && !style.shopPage.sections.site.hidden && (
         <ShopSitePage url={site.shopPage.siteMedia} height={style.shopPage.siteHeight} />
       )}
+      {site.shopPage.banners.length > 0 && !style.shopPage.sections.banner.hidden && (
+        <ShopBanner
+          slides={site.shopPage.banners}
+          width={style.shopPage.widths.banner}
+          height={style.shopPage.bannerHeight}
+          seconds={style.heroSeconds}
+          autoplay={style.motion !== "off"}
+        />
+      )}
+      <ShopNewIn
+        products={products}
+        open={settings.is_open}
+        base={routes.section(profile.username, "shop")}
+        style={style.shopPage}
+        text={site.shopPage}
+        catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+        seconds={style.heroSeconds}
+      />
+      <ShopFeatured
+        products={products}
+        open={settings.is_open}
+        base={routes.section(profile.username, "shop")}
+        style={style.shopPage}
+        text={site.shopPage}
+        catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+      />
       <PageIntro
         title={settings.home_title ?? "Shop"}
         intro={settings.is_open ? site.shopPage.productsIntro : "The shop is closed right now."}
@@ -45,6 +73,12 @@ export default async function ShopPage({ params }: Props) {
         base={routes.section(profile.username, "shop")}
         catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
         style={style.shopPage}
+      />
+      <ShopMediaLink
+        base={routes.section(profile.username, "shop")}
+        style={style.shopPage}
+        text={site.shopPage}
+        catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
       />
       <VisitCards items={site.visits} title={site.visitTitle ?? "Visit website"} />
       <div className="mx-auto max-w-5xl px-5 pb-24 sm:px-8">

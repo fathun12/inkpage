@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { HomeShop } from "@/components/shop/HomeShop";
 import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { ShopBanner } from "@/components/shop/ShopBanner";
+import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { AboutContent } from "@/components/site/AboutContent";
@@ -598,6 +600,32 @@ export function StudioPreview({
               {shopHasSite && site.shopPage.siteMedia && (
                 <ShopSitePage url={site.shopPage.siteMedia} height={shopStyle.siteHeight} />
               )}
+              {page === "shop" && site.shopPage.banners.length > 0 && !shopStyle.sections.banner.hidden && (
+                <ShopBanner
+                  slides={site.shopPage.banners}
+                  width={shopStyle.widths.banner}
+                  height={shopStyle.bannerHeight}
+                  seconds={draft.style.heroSeconds}
+                  autoplay={autoplay}
+                />
+              )}
+              <ShopNewIn
+                products={shopAll}
+                open={shopOpen}
+                base={shopBase}
+                style={draft.style.shopPage}
+                text={site.shopPage}
+                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+                seconds={draft.style.heroSeconds}
+              />
+              <ShopFeatured
+                products={shopAll}
+                open={shopOpen}
+                base={shopBase}
+                style={draft.style.shopPage}
+                text={site.shopPage}
+                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+              />
               <PageIntro
                 title={shopTitle}
                 intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}
@@ -608,6 +636,12 @@ export function StudioPreview({
                 base={shopBase}
                 catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
                 style={draft.style.shopPage}
+              />
+              <ShopMediaLink
+                base={shopBase}
+                style={draft.style.shopPage}
+                text={site.shopPage}
+                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
               />
             </>
           ) : page === "about" ? (

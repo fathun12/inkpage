@@ -506,6 +506,8 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           widths: { ...d.style.shopPage.widths, [id]: siteStyleDefaults.shopPage.widths[id] },
           ...(id === "bar" ? { bar: siteStyleDefaults.shopPage.bar } : {}),
           ...(id === "site" ? { siteHeight: siteStyleDefaults.shopPage.siteHeight } : {}),
+          ...(id === "banner" ? { bannerHeight: siteStyleDefaults.shopPage.bannerHeight } : {}),
+          ...(id === "newin" ? { newInCount: siteStyleDefaults.shopPage.newInCount } : {}),
         },
       },
     }));

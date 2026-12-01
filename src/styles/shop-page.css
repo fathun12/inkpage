@@ -19,3 +19,30 @@
     animation: none !important;
   }
 }
+
+/* The banner is NOT dropped: it slides in softly from the left of the screen, once, when it comes into view
+   (ShopBanner sets data-in). Without scripting it is simply visible. */
+@media (scripting: enabled) {
+  .site-root[data-motion="full"] .shop-banner:not([data-in]) {
+    opacity: 0;
+    transform: translateX(-40vw);
+  }
+  .site-root[data-motion="subtle"] .shop-banner:not([data-in]) {
+    opacity: 0;
+  }
+}
+.site-root[data-motion="full"] .shop-banner {
+  transition:
+    transform 1300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 900ms var(--ease-out);
+}
+.site-root[data-motion="subtle"] .shop-banner {
+  transition: opacity 600ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-banner {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

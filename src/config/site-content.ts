@@ -50,6 +50,8 @@ export const siteLimits = {
   altName: 60,
   eventName: 60,
   eventCode: 24,
+  bannerSlides: 6,
+  bannerLabel: 30,
 } as const;
 
 export type IntroSettings = {
@@ -66,6 +68,14 @@ export type PageText = { title: string | null; intro: string | null };
 export type AboutText = { title: string | null; body: string | null; photo: string | null };
 // An event shown in the news bar of the Shop page. Display only: it changes no price.
 export type ShopEvent = { name: string; percent: number | null; start: string | null; end: string; code: string | null };
+// One slide of the banner of the Shop page: a media, and optionally a title, a text and a button.
+export type ShopBannerSlide = {
+  media: string;
+  title: string | null;
+  text: string | null;
+  label: string | null;
+  url: string | null;
+};
 // The texts and the media of the Shop page (/shop), written in Pages, Shop tab.
 export type ShopPageText = {
   productsIntro: string | null;
@@ -76,6 +86,18 @@ export type ShopPageText = {
   showClock: boolean;
   news: NewsItem[];
   event: ShopEvent | null;
+  banners: ShopBannerSlide[];
+  // New In, Featured products and Media link: their texts, the chosen products (ids, up to 2) and the photo.
+  newInTitle: string | null;
+  newInText: string | null;
+  newInLabel: string | null;
+  featuredTitle: string | null;
+  featuredText: string | null;
+  featured: string[];
+  mediaLinkMedia: string | null;
+  mediaLinkTitle: string | null;
+  mediaLinkText: string | null;
+  mediaLinkLabel: string | null;
 };
 export type Highlight = {
   title: string | null;
@@ -293,6 +315,24 @@ function readEvent(v: unknown): ShopEvent | null {
   return { name, percent, start: isoDate(r.start), end, code: text(r.code, siteLimits.eventCode) };
 }
 
+function readBanners(v: unknown): ShopBannerSlide[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, siteLimits.bannerSlides).flatMap((item): ShopBannerSlide[] => {
+    const b = obj(item);
+    const media = link(b.media);
+    if (!media) return [];
+    return [
+      {
+        media,
+        title: text(b.title, siteLimits.title),
+        text: text(b.text, siteLimits.intro),
+        label: text(b.label, siteLimits.bannerLabel),
+        url: link(b.url),
+      },
+    ];
+  });
+}
+
 // The Shop page has its own news bar only when something is written for it. Until then it shows the bar of Home.
 export function hasShopBar(site: SiteSettings): boolean {
   return site.shopPage.news.length > 0 || site.shopPage.showClock || site.shopPage.event !== null;
@@ -362,6 +402,19 @@ export function readSite(raw: unknown): SiteSettings {
       showClock: shopPage.showClock === true,
       news: readShopNews(shopPage.news),
       event: readEvent(shopPage.event),
+      banners: readBanners(shopPage.banners),
+      newInTitle: text(shopPage.newInTitle, siteLimits.title),
+      newInText: text(shopPage.newInText, siteLimits.intro),
+      newInLabel: text(shopPage.newInLabel, siteLimits.bannerLabel),
+      featuredTitle: text(shopPage.featuredTitle, siteLimits.title),
+      featuredText: text(shopPage.featuredText, siteLimits.intro),
+      featured: Array.isArray(shopPage.featured)
+        ? shopPage.featured.filter((x): x is string => typeof x === "string").slice(0, 2)
+        : [],
+      mediaLinkMedia: link(shopPage.mediaLinkMedia),
+      mediaLinkTitle: text(shopPage.mediaLinkTitle, siteLimits.title),
+      mediaLinkText: text(shopPage.mediaLinkText, siteLimits.intro),
+      mediaLinkLabel: text(shopPage.mediaLinkLabel, siteLimits.bannerLabel),
     },
     alternateNames: nameList(r.alternateNames),
     footerNote: text(r.footerNote, siteLimits.footerNote),
@@ -381,6 +434,8 @@ export function siteMediaUrls(site: SiteSettings): string[] {
     ...(site.about.photo ? [site.about.photo] : []),
     ...(site.steamMedia ? [site.steamMedia] : []),
     ...(site.shopPage.siteMedia ? [site.shopPage.siteMedia] : []),
+    ...site.shopPage.banners.map((b) => b.media),
+    ...(site.shopPage.mediaLinkMedia ? [site.shopPage.mediaLinkMedia] : []),
     ...site.highlights.flatMap((h) => h.media),
   ];
 }

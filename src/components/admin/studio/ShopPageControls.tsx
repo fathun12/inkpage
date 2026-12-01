@@ -9,6 +9,8 @@ import {
   type SectionSetting,
 } from "@/config/layout";
 import {
+  shopBannerHeight,
+  shopNewInCount,
   shopSiteHeight,
   shopWidthHints,
   shopWidthLabels,
@@ -64,6 +66,48 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
     );
   }
 
+  if (id === "banner") {
+    return (
+      <div className="flex flex-col gap-4">
+        {show}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-ink-soft">Width</span>
+          <div className="flex flex-wrap gap-2">
+            {shopWidths.map((w) => (
+              <label key={w} className={pill}>
+                <input
+                  type="radio"
+                  value={w}
+                  checked={width === w}
+                  onChange={() => onChange({ widths: { ...value.widths, [id]: w } })}
+                  className="sr-only"
+                />
+                {shopWidthLabels[w]}
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-ink-soft">{shopWidthHints[width]}</p>
+        </div>
+        <Field
+          label={`Photo height: ${value.bannerHeight} rem`}
+          htmlFor="ui_shop_banner_height"
+          hint="The slides are written in Pages, Shop tab, Banner. They slide by themselves (the seconds are the ones of the Hero)."
+        >
+          <input
+            id="ui_shop_banner_height"
+            type="range"
+            min={shopBannerHeight.min}
+            max={shopBannerHeight.max}
+            step={shopBannerHeight.step}
+            value={value.bannerHeight}
+            onChange={(e) => onChange({ bannerHeight: Number(e.target.value) })}
+            className="w-full accent-accent"
+          />
+        </Field>
+      </div>
+    );
+  }
+
   if (id === "site") {
     const label = value.siteHeight === 0 ? "Auto" : `${value.siteHeight} rem`;
     return (
@@ -112,6 +156,25 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
           </div>
           <p className="text-xs text-ink-soft">{shopWidthHints[width]}</p>
         </div>
+      )}
+
+      {id === "newin" && (
+        <Field
+          label={`Cards: ${value.newInCount}`}
+          htmlFor="ui_shop_newin_count"
+          hint="How many of the newest products the row shows. The words are written in Pages, Shop tab."
+        >
+          <input
+            id="ui_shop_newin_count"
+            type="range"
+            min={shopNewInCount.min}
+            max={shopNewInCount.max}
+            step={shopNewInCount.step}
+            value={value.newInCount}
+            onChange={(e) => onChange({ newInCount: Number(e.target.value) })}
+            className="w-full accent-accent"
+          />
+        </Field>
       )}
 
       <Field label={`Space above: ${setting.top} rem`} htmlFor={`ui_shop_${id}_top`} hint="0 keeps the Spacing choice as it is.">

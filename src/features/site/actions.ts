@@ -24,7 +24,7 @@ import { musicEmbed } from "@/lib/music";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, isHttpUrl } from "@/lib/validation";
 import type { VideoSignInput, VideoSignResult } from "@/types/media";
-import { wibToIso } from "@/config/shop-page-style";
+import { bannerSlots, wibToIso } from "@/config/shop-page-style";
 import { sweepKeeping } from "./sweep";
 
 const slotMax = {
@@ -34,6 +34,13 @@ const slotMax = {
   about: 1,
   steam: 1,
   sitepage: 1,
+  banner0: 1,
+  banner1: 1,
+  banner2: 1,
+  banner3: 1,
+  banner4: 1,
+  banner5: 1,
+  medialink: 1,
 } as const;
 type Slot = keyof typeof slotMax;
 
@@ -44,7 +51,7 @@ const tabSlots: Record<PagesTab, Slot[]> = {
   writing: [],
   articles: [],
   about: ["about", "steam"],
-  shop: ["sitepage"],
+  shop: ["sitepage", "medialink", ...bannerSlots],
   footer: [],
 };
 
@@ -54,6 +61,8 @@ function slotLabel(slot: Slot): string {
   if (slot === "gallery") return "The gallery";
   if (slot === "steam") return "The Steam media";
   if (slot === "sitepage") return "The site-page media";
+  if (slot === "medialink") return "The Media link photo";
+  if (slot.startsWith("banner")) return `The media of banner slide ${Number(slot.slice(6)) + 1}`;
   return "The About photo";
 }
 
@@ -234,6 +243,13 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     about: one(old.about.photo),
     steam: one(old.steamMedia),
     sitepage: one(old.shopPage.siteMedia),
+    banner0: one(old.shopPage.banners[0]?.media),
+    banner1: one(old.shopPage.banners[1]?.media),
+    banner2: one(old.shopPage.banners[2]?.media),
+    banner3: one(old.shopPage.banners[3]?.media),
+    banner4: one(old.shopPage.banners[4]?.media),
+    banner5: one(old.shopPage.banners[5]?.media),
+    medialink: one(old.shopPage.mediaLinkMedia),
   };
   const lists: Partial<Record<Slot, string[]>> = {};
   for (const slot of tabSlots[tab]) {
@@ -354,14 +370,58 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
       if (start && Date.parse(start) >= Date.parse(end)) return abort("The event must end after it starts.");
       event = { name: evName, percent, start, end, code: evCode ?? null };
     }
+    const banners: {
+      media: string;
+      title: string | null;
+      text: string | null;
+      label: string | null;
+      url: string | null;
+    }[] = [];
+    for (let i = 0; i < bannerSlots.length; i++) {
+      const media = got(bannerSlots[i])[0] ?? null;
+      const bTitle = field(formData, `shop_banner_title_${i}`);
+      const bText = field(formData, `shop_banner_text_${i}`);
+      const bLabel = field(formData, `shop_banner_label_${i}`);
+      const bUrl = field(formData, `shop_banner_url_${i}`);
+      if (!media) {
+        if (bTitle || bText || bLabel || bUrl) return abort(`Banner slide ${i + 1} has text but no media.`);
+        continue;
+      }
+      if (bTitle && bTitle.length > siteLimits.title) {
+        return abort(`Banner slide ${i + 1}: the title can be at most ${siteLimits.title} characters.`);
+      }
+      if (bText && bText.length > siteLimits.intro) {
+        return abort(`Banner slide ${i + 1}: the text can be at most ${siteLimits.intro} characters.`);
+      }
+      if (bLabel && bLabel.length > siteLimits.bannerLabel) {
+        return abort(`Banner slide ${i + 1}: the button text can be at most ${siteLimits.bannerLabel} characters.`);
+      }
+      if (bUrl && !isHttpUrl(bUrl)) return abort(`Banner slide ${i + 1}: the link must start with http:// or https://`);
+      if (bLabel && !bUrl) return abort(`Banner slide ${i + 1}: the button has a text but no link.`);
+      banners.push({ media, title: bTitle ?? null, text: bText ?? null, label: bUrl ? (bLabel ?? null) : null, url: bUrl ?? null });
+    }
     next.shopPage = {
       ...old.shopPage,
+      banners,
       productsIntro: v.shop_products_intro ?? null,
       catalogLabel: v.shop_catalog_label ?? null,
       showClock: formData.get("shop_clock") === "on",
       news: lines,
       event,
       siteMedia: got("sitepage")[0] ?? null,
+      mediaLinkMedia: got("medialink")[0] ?? null,
+      newInTitle: field(formData, "shop_newin_title")?.slice(0, siteLimits.title) ?? null,
+      newInText: field(formData, "shop_newin_text")?.slice(0, siteLimits.intro) ?? null,
+      newInLabel: field(formData, "shop_newin_label")?.slice(0, siteLimits.bannerLabel) ?? null,
+      featuredTitle: field(formData, "shop_featured_title")?.slice(0, siteLimits.title) ?? null,
+      featuredText: field(formData, "shop_featured_text")?.slice(0, siteLimits.intro) ?? null,
+      featured: [field(formData, "shop_featured_0"), field(formData, "shop_featured_1")]
+        .filter((x): x is string => Boolean(x))
+        .filter((x, i, all) => all.indexOf(x) === i)
+        .map((x) => x.slice(0, 64)),
+      mediaLinkTitle: field(formData, "shop_medialink_title")?.slice(0, siteLimits.title) ?? null,
+      mediaLinkText: field(formData, "shop_medialink_text")?.slice(0, siteLimits.intro) ?? null,
+      mediaLinkLabel: field(formData, "shop_medialink_label")?.slice(0, siteLimits.bannerLabel) ?? null,
     };
   }
   if (tab === "about") {

@@ -32,9 +32,11 @@ export const shopSectionLabels: Record<ShopSectionId, string> = {
 };
 
 // The sections that exist on the page so far (they show in Customize, in page order). Each step of Phase 60 adds its own.
-export const shopSectionsBuilt: readonly ShopSectionId[] = ["bar", "site", "products"];
+export const shopSectionsBuilt: readonly ShopSectionId[] = ["bar", "site", "banner", "newin", "featured", "products", "medialink"];
 // The ones that have the Width setting.
-export const shopWidthLive: readonly ShopSectionId[] = ["products"];
+export const shopWidthLive: readonly ShopSectionId[] = ["banner", "newin", "featured", "products", "medialink"];
+// The upload slots of the six banner slides (Pages, Shop tab).
+export const bannerSlots = ["banner0", "banner1", "banner2", "banner3", "banner4", "banner5"] as const;
 
 // Centered keeps the page margins of the whole website. Wide is wider (about 74 percent of a big screen) but still
 // leaves space at both sides. Full width goes edge to edge with only a small space at the sides.
@@ -68,6 +70,10 @@ export const shopGridCols: Record<ShopWidth, string> = {
 
 // Photo height of the site-page in rem. 0 = Auto (the shape of the media itself).
 export const shopSiteHeight = { min: 0, max: 60, step: 2 } as const;
+// Photo height of the banner in rem. No Auto: slides can have different shapes, so the height is fixed.
+export const shopBannerHeight = { min: 12, max: 60, step: 2, fallback: 32 } as const;
+// How many cards the New In row holds.
+export const shopNewInCount = { min: 3, max: 10, step: 1, fallback: 6 } as const;
 
 export type ShopPageStyle = {
   sections: Record<ShopSectionId, SectionSetting>;
@@ -75,6 +81,8 @@ export type ShopPageStyle = {
   // The news bar of the Shop page (same shape as the top bar of Home; its Countdown part is the event).
   bar: TopBarStyle;
   siteHeight: number;
+  bannerHeight: number;
+  newInCount: number;
 };
 
 const none = (): SectionSetting => ({ hidden: false, top: 0, bottom: 0, surface: "page", line: false });
@@ -107,6 +115,8 @@ export const shopPageDefaults: ShopPageStyle = {
   // Edge to edge, as the owner asked for the news bar of this page.
   bar: { ...topBarDefaults, order: [...topBarDefaults.order], show: { ...topBarDefaults.show }, mode: "full" },
   siteHeight: 0,
+  bannerHeight: shopBannerHeight.fallback,
+  newInCount: shopNewInCount.fallback,
 };
 
 function obj(v: unknown): Record<string, unknown> {
@@ -123,6 +133,12 @@ function height(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return shopPageDefaults.siteHeight;
   const n = Math.min(shopSiteHeight.max, Math.max(shopSiteHeight.min, value));
   return Math.round(n / shopSiteHeight.step) * shopSiteHeight.step;
+}
+
+function bannerHeightOf(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return shopBannerHeight.fallback;
+  const n = Math.min(shopBannerHeight.max, Math.max(shopBannerHeight.min, value));
+  return Math.round(n / shopBannerHeight.step) * shopBannerHeight.step;
 }
 
 // Safe reader: missing or dirty data gives the default. Never throws.
@@ -146,7 +162,16 @@ export function readShopPage(raw: unknown): ShopPageStyle {
   const rawBar = obj(r.bar);
   const bar = readTopBar(rawBar);
   if (rawBar.mode === undefined) bar.mode = shopPageDefaults.bar.mode;
-  return { sections, widths, bar, siteHeight: height(r.siteHeight) };
+  const rawCount =
+    typeof r.newInCount === "number" && Number.isFinite(r.newInCount) ? Math.round(r.newInCount) : shopNewInCount.fallback;
+  return {
+    sections,
+    widths,
+    bar,
+    siteHeight: height(r.siteHeight),
+    bannerHeight: bannerHeightOf(r.bannerHeight),
+    newInCount: Math.min(shopNewInCount.max, Math.max(shopNewInCount.min, rawCount)),
+  };
 }
 
 // The Pages form writes times in WIB (UTC+7), like every other schedule of the website.

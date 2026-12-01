@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Field, Input, Textarea } from "@/components/ui/Field";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { mediaConfig } from "@/config/media";
-import { isoToWib } from "@/config/shop-page-style";
+import { bannerSlots, isoToWib } from "@/config/shop-page-style";
 import { siteLimits, type SiteSettings } from "@/config/site-content";
 import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
@@ -22,10 +22,16 @@ function Section({ title, hint, open, children }: { title: string; hint?: string
   );
 }
 
-type Props = { action: FormAction; sign: VideoSignAction; site: SiteSettings };
+type Props = {
+  action: FormAction;
+  sign: VideoSignAction;
+  site: SiteSettings;
+  // The active products, for the Featured products pick.
+  products: { id: string; title: string }[];
+};
 
 // The texts and the media of the Shop page (/shop). Look, width and space are set in Customize, page Shop.
-export function ShopPageForm({ action, sign, site }: Props) {
+export function ShopPageForm({ action, sign, site, products }: Props) {
   const shop = site.shopPage;
   const event = shop.event;
   return (
@@ -88,7 +94,96 @@ export function ShopPageForm({ action, sign, site }: Props) {
         </Field>
       </Section>
 
+      <Section title="Banner" hint="Slides with a full media, a title, a text and a button. Up to 6. They slide by themselves.">
+        {bannerSlots.map((slot, i) => {
+          const s = shop.banners[i];
+          return (
+            <div key={slot} className="flex flex-col gap-3 border border-line p-3">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Slide {i + 1}</p>
+              <Field label="Media" htmlFor={`site-${slot}`} hint={`Leave empty to skip this slide. ${mediaHint}`}>
+                <SiteMediaInput
+                  slot={slot}
+                  current={s ? [s.media] : []}
+                  max={1}
+                  sign={sign}
+                  credits={site.credits}
+                  noCredit
+                />
+              </Field>
+              <Field label="Title" htmlFor={`shop_banner_title_${i}`} hint="Optional.">
+                <Input id={`shop_banner_title_${i}`} name={`shop_banner_title_${i}`} defaultValue={s?.title ?? ""} maxLength={siteLimits.title} />
+              </Field>
+              <Field label="Text" htmlFor={`shop_banner_text_${i}`} hint="Optional. One or two sentences.">
+                <Textarea id={`shop_banner_text_${i}`} name={`shop_banner_text_${i}`} defaultValue={s?.text ?? ""} rows={2} maxLength={siteLimits.intro} />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Button text" htmlFor={`shop_banner_label_${i}`} hint="Optional. Needs a link.">
+                  <Input id={`shop_banner_label_${i}`} name={`shop_banner_label_${i}`} defaultValue={s?.label ?? ""} maxLength={siteLimits.bannerLabel} />
+                </Field>
+                <Field label="Button link" htmlFor={`shop_banner_url_${i}`}>
+                  <Input id={`shop_banner_url_${i}`} name={`shop_banner_url_${i}`} type="url" placeholder="https://" defaultValue={s?.url ?? ""} />
+                </Field>
+              </div>
+            </div>
+          );
+        })}
+      </Section>
+
+      <Section title="Featured products" hint="One or two big products. Pick them from the active products.">
+        {[0, 1].map((i) => (
+          <Field key={i} label={`Product ${i + 1}`} htmlFor={`shop_featured_${i}`} hint={i === 1 ? "Optional." : undefined}>
+            <Select id={`shop_featured_${i}`} name={`shop_featured_${i}`} defaultValue={shop.featured[i] ?? ""}>
+              <option value="">None</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ))}
+      </Section>
+
+      <Section title="Media link" hint="A wide photo with a link to the Catalog under it.">
+        <Field label="Photo" htmlFor="site-medialink" hint={`One item. ${mediaHint}`}>
+          <SiteMediaInput
+            slot="medialink"
+            current={shop.mediaLinkMedia ? [shop.mediaLinkMedia] : []}
+            max={1}
+            sign={sign}
+            credits={site.credits}
+            noCredit
+          />
+        </Field>
+      </Section>
+
       <Section title="Section titles" hint="All the texts of the sections of the Shop page.">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="New In title" htmlFor="shop_newin_title" hint="Default: New In.">
+            <Input id="shop_newin_title" name="shop_newin_title" defaultValue={shop.newInTitle ?? ""} maxLength={siteLimits.title} />
+          </Field>
+          <Field label="New In button" htmlFor="shop_newin_label" hint="Default: Shop New In.">
+            <Input id="shop_newin_label" name="shop_newin_label" defaultValue={shop.newInLabel ?? ""} maxLength={siteLimits.bannerLabel} />
+          </Field>
+        </div>
+        <Field label="New In text" htmlFor="shop_newin_text" hint="Optional. Two lines at most look best.">
+          <Textarea id="shop_newin_text" name="shop_newin_text" defaultValue={shop.newInText ?? ""} rows={2} maxLength={siteLimits.intro} />
+        </Field>
+        <Field label="Featured products title" htmlFor="shop_featured_title" hint="Optional.">
+          <Input id="shop_featured_title" name="shop_featured_title" defaultValue={shop.featuredTitle ?? ""} maxLength={siteLimits.title} />
+        </Field>
+        <Field label="Featured products text" htmlFor="shop_featured_text" hint="Optional.">
+          <Textarea id="shop_featured_text" name="shop_featured_text" defaultValue={shop.featuredText ?? ""} rows={2} maxLength={siteLimits.intro} />
+        </Field>
+        <Field label="Media link title" htmlFor="shop_medialink_title" hint="Optional. The big title under the photo.">
+          <Input id="shop_medialink_title" name="shop_medialink_title" defaultValue={shop.mediaLinkTitle ?? ""} maxLength={siteLimits.title} />
+        </Field>
+        <Field label="Media link text" htmlFor="shop_medialink_text" hint="Optional. One sentence.">
+          <Textarea id="shop_medialink_text" name="shop_medialink_text" defaultValue={shop.mediaLinkText ?? ""} rows={2} maxLength={siteLimits.intro} />
+        </Field>
+        <Field label="Media link text link" htmlFor="shop_medialink_label" hint="Optional. Default: the Catalog link below.">
+          <Input id="shop_medialink_label" name="shop_medialink_label" defaultValue={shop.mediaLinkLabel ?? ""} maxLength={siteLimits.bannerLabel} />
+        </Field>
         <Field
           label="Products text under the title"
           htmlFor="shop_products_intro"
