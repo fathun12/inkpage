@@ -36,6 +36,8 @@ async function uniqueSlug(supabase: Db, userId: string, title: string): Promise<
   const base = slugify(title);
   const { data } = await supabase.from("products").select("slug").eq("user_id", userId).like("slug", `${base}%`);
   const taken = new Set((data ?? []).map((row: { slug: string }) => row.slug));
+  // "catalog" is the address of the Catalog page (/shop/catalog), so no product can use it.
+  taken.add("catalog");
   if (!taken.has(base)) return base;
   for (let i = 2; i < 1000; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
   return `${base}-${Date.now()}`;

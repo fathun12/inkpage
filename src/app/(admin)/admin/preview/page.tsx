@@ -96,6 +96,7 @@ export default async function PreviewPage() {
       steam={steam}
       steam2={steam2}
       shopItems={shopItems}
+      shopAll={shop.products}
       shopOpen={shop.settings.is_open}
       shopTitle={shopTitle}
       shopBase={routes.section(profile.username, "shop")}

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { HomeShop } from "@/components/shop/HomeShop";
+import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { PageIntro } from "@/components/site/PageIntro";
 import { AboutContent } from "@/components/site/AboutContent";
 import { HomeWriting } from "@/components/site/HomeWriting";
 import { FadeGallery } from "@/components/site/FadeGallery";
@@ -55,6 +57,8 @@ type Props = {
   steam: SteamData | null;
   steam2?: SteamData | null;
   shopItems: ComponentProps<typeof HomeShop>["products"];
+  // All the active products: the Shop page shows them, Home only a few.
+  shopAll: ComponentProps<typeof HomeShop>["products"];
   shopOpen: boolean;
   shopTitle: string;
   shopBase: string;
@@ -150,6 +154,7 @@ export function StudioPreview({
   steam,
   steam2 = null,
   shopItems,
+  shopAll,
   shopOpen,
   shopTitle,
   shopBase,
@@ -161,7 +166,7 @@ export function StudioPreview({
   // Counts up to play the entrance of the top of Home again.
   const [replay, setReplay] = useState(0);
   // The page the studio is editing: Home or the About page.
-  const [page, setPage] = useState<"home" | "about" | "footer">("home");
+  const [page, setPage] = useState<"home" | "about" | "shop" | "footer">("home");
   useEffect(() => {
     window.scrollTo(0, page === "footer" ? document.body.scrollHeight : 0);
   }, [page]);
@@ -204,7 +209,7 @@ export function StudioPreview({
       if (typeof data !== "object" || data === null) return;
       const msg = data as { type?: unknown; draft?: unknown; page?: unknown };
       if (msg.type === previewMessages.draft && typeof msg.draft === "object" && msg.draft !== null) {
-        if (msg.page === "home" || msg.page === "about" || msg.page === "footer") setPage(msg.page);
+        if (msg.page === "home" || msg.page === "about" || msg.page === "shop" || msg.page === "footer") setPage(msg.page);
         const raw = msg.draft as { fontHeading?: unknown; fontBody?: unknown; style?: unknown };
         if (typeof raw.style !== "object" || raw.style === null) return;
         setDraft((d) => ({
@@ -565,6 +570,20 @@ export function StudioPreview({
         <main>
           {page === "footer" ? (
             <div aria-hidden className="h-[30svh]" />
+          ) : page === "shop" ? (
+            <>
+              <PageIntro
+                title={shopTitle}
+                intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}
+              />
+              <ShopProducts
+                products={shopAll}
+                open={shopOpen}
+                base={shopBase}
+                catalogLabel={site.shopPage.catalogLabel ?? "Catalog"}
+                style={draft.style.shopPage}
+              />
+            </>
           ) : page === "about" ? (
             <AboutContent
               title={site.about.title ?? "About"}
