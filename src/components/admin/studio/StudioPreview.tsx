@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { HomeShop } from "@/components/shop/HomeShop";
-import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { ShopProducts, ShopTitle } from "@/components/shop/ShopPageContent";
 import { ShopBanner } from "@/components/shop/ShopBanner";
 import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
 import { ShopGallerySection, ShopSecondSite, ShopVisitSection } from "@/components/shop/ShopExtra";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { GalleryPage } from "@/components/site/GalleryPage";
-import { PageIntro } from "@/components/site/PageIntro";
 import { AboutContent } from "@/components/site/AboutContent";
 import { HomeWriting } from "@/components/site/HomeWriting";
 import { FadeGallery } from "@/components/site/FadeGallery";
@@ -678,9 +677,10 @@ export function StudioPreview({
                 />
               </Mark>
               <Mark id="products">
-                <PageIntro
+                <ShopTitle
                   title={shopTitle}
-                  intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}
+                  intro={shopOpen ? (site.shopPage.productsIntro ?? site.shopHomeIntro) : "The shop is closed right now."}
+                  style={draft.style.shopPage}
                 />
                 <ShopProducts
                   products={shopAll}

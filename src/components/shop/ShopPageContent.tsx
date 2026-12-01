@@ -1,5 +1,7 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
+import { DesignHeading } from "@/components/site/DesignHeading";
+import { PageIntro } from "@/components/site/PageIntro";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionBox } from "@/components/site/SectionBox";
 import {
@@ -106,6 +108,43 @@ export function ProductsBlock({
         </li>
       ))}
     </ul>
+  );
+}
+
+// The title of the Shop page and the text under it. With the original choices (Centered, Default font, Auto size)
+// it is the same PageIntro as always. Any other choice draws it like the Shop section of Home (DesignHeading);
+// Auto size then keeps a big title, because the title of this page was always big.
+export function ShopTitle({
+  title,
+  intro,
+  style,
+}: {
+  title: string;
+  intro: ComponentProps<typeof PageIntro>["intro"];
+  style: ShopPageStyle;
+}) {
+  const custom =
+    style.productsTitleAlign !== "center" ||
+    style.productsTitleFont !== "default" ||
+    style.productsTitleSize !== "auto" ||
+    style.productsIntroFont !== "default" ||
+    style.productsIntroSize !== "auto";
+  if (!custom) return <PageIntro title={title} intro={intro} />;
+  return (
+    <div className="site-pt">
+      <DesignHeading
+        title={title}
+        href={null}
+        intro={intro ?? null}
+        align={style.productsTitleAlign}
+        font={style.productsTitleFont}
+        size={
+          style.productsTitleSize === "auto" && style.productsTitleFont === "default" ? "large" : style.productsTitleSize
+        }
+        introFont={style.productsIntroFont}
+        introSize={style.productsIntroSize}
+      />
+    </div>
   );
 }
 

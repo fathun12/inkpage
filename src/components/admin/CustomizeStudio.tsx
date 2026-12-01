@@ -554,7 +554,15 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             ? { galleryRatio: siteStyleDefaults.shopPage.galleryRatio, galleryCrop: siteStyleDefaults.shopPage.galleryCrop }
             : {}),
           ...(id === "products"
-            ? { productsView: siteStyleDefaults.shopPage.productsView, productsRows: siteStyleDefaults.shopPage.productsRows }
+            ? {
+                productsView: siteStyleDefaults.shopPage.productsView,
+                productsRows: siteStyleDefaults.shopPage.productsRows,
+                productsTitleAlign: siteStyleDefaults.shopPage.productsTitleAlign,
+                productsTitleFont: siteStyleDefaults.shopPage.productsTitleFont,
+                productsTitleSize: siteStyleDefaults.shopPage.productsTitleSize,
+                productsIntroFont: siteStyleDefaults.shopPage.productsIntroFont,
+                productsIntroSize: siteStyleDefaults.shopPage.productsIntroSize,
+              }
             : {}),
           ...(id === "site2"
             ? { site2Height: siteStyleDefaults.shopPage.site2Height, site2Crop: siteStyleDefaults.shopPage.site2Crop }

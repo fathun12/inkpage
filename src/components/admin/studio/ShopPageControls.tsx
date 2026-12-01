@@ -362,6 +362,49 @@ export function ShopSectionControls({ id, value, onChange, guides, onGuides }: P
               </p>
             </div>
           )}
+          <div className="flex flex-col gap-4 border-t border-line pt-4">
+            <Choice
+              label="Title place"
+              list={designTitleAligns}
+              labels={designTitleAlignLabels}
+              value={value.productsTitleAlign}
+              hint={designTitleAlignHints[value.productsTitleAlign]}
+              onPick={(productsTitleAlign) => onChange({ productsTitleAlign })}
+            />
+            <FontSelect
+              id="ui_shop_products_title_font"
+              label="Title font"
+              value={value.productsTitleFont}
+              hint="Default is the font of the title as it is now. Pick a font to change it."
+              onPick={(productsTitleFont) => onChange({ productsTitleFont })}
+            />
+            <Choice
+              label="Title size"
+              list={designTitleSizes}
+              labels={designTitleSizeLabels}
+              value={value.productsTitleSize}
+              hint="Auto keeps the big title of this page."
+              onPick={(productsTitleSize) => onChange({ productsTitleSize })}
+            />
+          </div>
+          <div className="flex flex-col gap-4 border-t border-line pt-4">
+            <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Text under the title</span>
+            <FontSelect
+              id="ui_shop_products_intro_font"
+              label="Font"
+              value={value.productsIntroFont}
+              hint="Default is the font of the site. The text is written in Pages, Shop tab, Section titles. If that box is empty, the Home text is used."
+              onPick={(productsIntroFont) => onChange({ productsIntroFont })}
+            />
+            <Choice
+              label="Size"
+              list={designIntroSizes}
+              labels={designIntroSizeLabels}
+              value={value.productsIntroSize}
+              hint="Auto follows the size of the title."
+              onPick={(productsIntroSize) => onChange({ productsIntroSize })}
+            />
+          </div>
         </>
       )}
 

@@ -151,6 +151,12 @@ export type ShopPageStyle = {
   galleryCrop: number;
   productsView: ShopProductView;
   productsRows: 1 | 2;
+  // The title of the Products section ("Shop") and the text under it: the same choices as the Shop section of Home, kept apart.
+  productsTitleAlign: DesignTitleAlign;
+  productsTitleFont: DesignFont;
+  productsTitleSize: DesignTitleSize;
+  productsIntroFont: DesignFont;
+  productsIntroSize: DesignIntroSize;
   site2Height: number;
   site2Crop: number;
   // Visit website: the same settings as the one of Home, kept apart.
@@ -205,6 +211,11 @@ export const shopPageDefaults: ShopPageStyle = {
   galleryCrop: 50,
   productsView: "grid",
   productsRows: 2,
+  productsTitleAlign: layoutDefaults.shopTitleAlign,
+  productsTitleFont: layoutDefaults.shopTitleFont,
+  productsTitleSize: layoutDefaults.shopTitleSize,
+  productsIntroFont: layoutDefaults.shopIntroFont,
+  productsIntroSize: layoutDefaults.shopIntroSize,
   site2Height: 0,
   site2Crop: 50,
   visitMode: layoutDefaults.visitMode,
@@ -284,6 +295,11 @@ export function readShopPage(raw: unknown): ShopPageStyle {
     galleryCrop: crop(r.galleryCrop),
     productsView: readChoice(r.productsView, shopProductViews, d.productsView),
     productsRows: r.productsRows === 1 ? 1 : 2,
+    productsTitleAlign: readChoice(r.productsTitleAlign, designTitleAligns, d.productsTitleAlign),
+    productsTitleFont: readChoice(r.productsTitleFont, designTextFonts, d.productsTitleFont),
+    productsTitleSize: readChoice(r.productsTitleSize, designTitleSizes, d.productsTitleSize),
+    productsIntroFont: readChoice(r.productsIntroFont, designTextFonts, d.productsIntroFont),
+    productsIntroSize: readChoice(r.productsIntroSize, designIntroSizes, d.productsIntroSize),
     site2Height: height(r.site2Height),
     site2Crop: crop(r.site2Crop),
     visitMode: readChoice(r.visitMode, designModes, d.visitMode),

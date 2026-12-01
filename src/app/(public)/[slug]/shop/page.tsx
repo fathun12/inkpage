@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopLinks } from "@/components/shop/ShopLinks";
-import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { ShopProducts, ShopTitle } from "@/components/shop/ShopPageContent";
 import { ShopBanner } from "@/components/shop/ShopBanner";
 import { ShopFeatured, ShopMediaLink, ShopNewIn } from "@/components/shop/ShopSections";
 import { ShopSitePage } from "@/components/shop/ShopSitePage";
-import { PageIntro } from "@/components/site/PageIntro";
 import { ShopGallerySection, ShopSecondSite, ShopVisitSection } from "@/components/shop/ShopExtra";
 import { readSite } from "@/config/site-content";
 import { sitePageContent } from "@/config/site-page-text";
@@ -79,9 +78,12 @@ export default async function ShopPage({ params }: Props) {
         seconds={style.gallerySeconds}
         autoplay={style.motion !== "off"}
       />
-      <PageIntro
+      <ShopTitle
         title={settings.home_title ?? "Shop"}
-        intro={settings.is_open ? site.shopPage.productsIntro : "The shop is closed right now."}
+        intro={
+          settings.is_open ? (site.shopPage.productsIntro ?? site.shopHomeIntro) : "The shop is closed right now."
+        }
+        style={style.shopPage}
       />
       <ShopProducts
         products={products}
