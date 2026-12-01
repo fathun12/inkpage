@@ -48,6 +48,8 @@ export const siteLimits = {
   visitBody: 300,
   altNames: 5,
   altName: 60,
+  eventName: 60,
+  eventCode: 24,
 } as const;
 
 export type IntroSettings = {
@@ -62,8 +64,19 @@ export type NewsItem = { text: string; url: string | null };
 export type VisitItem = { name: string; body: string | null; url: string };
 export type PageText = { title: string | null; intro: string | null };
 export type AboutText = { title: string | null; body: string | null; photo: string | null };
-// The texts of the Shop page (/shop), written in Pages, Shop tab.
-export type ShopPageText = { productsIntro: string | null; catalogLabel: string | null };
+// An event shown in the news bar of the Shop page. Display only: it changes no price.
+export type ShopEvent = { name: string; percent: number | null; start: string | null; end: string; code: string | null };
+// The texts and the media of the Shop page (/shop), written in Pages, Shop tab.
+export type ShopPageText = {
+  productsIntro: string | null;
+  catalogLabel: string | null;
+  // The media of the site-page (the strip under the news bar).
+  siteMedia: string | null;
+  // The news bar of the Shop page: its own clock, lines and event.
+  showClock: boolean;
+  news: NewsItem[];
+  event: ShopEvent | null;
+};
 export type Highlight = {
   title: string | null;
   body: string | null;
@@ -257,6 +270,34 @@ function readIntro(v: unknown): IntroSettings {
   return { enabled: r.enabled !== false, greetings, note: text(r.note, siteLimits.introNote), headlines };
 }
 
+function readShopNews(v: unknown): NewsItem[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, siteLimits.news).flatMap((item): NewsItem[] => {
+    const n = obj(item);
+    const t = text(n.text, siteLimits.newsText);
+    return t ? [{ text: t, url: link(n.url) }] : [];
+  });
+}
+
+function isoDate(v: unknown): string | null {
+  return typeof v === "string" && Number.isFinite(Date.parse(v)) ? v : null;
+}
+
+function readEvent(v: unknown): ShopEvent | null {
+  const r = obj(v);
+  const name = text(r.name, siteLimits.eventName);
+  const end = isoDate(r.end);
+  if (!name || !end) return null;
+  const percent =
+    typeof r.percent === "number" && Number.isInteger(r.percent) && r.percent >= 1 && r.percent <= 99 ? r.percent : null;
+  return { name, percent, start: isoDate(r.start), end, code: text(r.code, siteLimits.eventCode) };
+}
+
+// The Shop page has its own news bar only when something is written for it. Until then it shows the bar of Home.
+export function hasShopBar(site: SiteSettings): boolean {
+  return site.shopPage.news.length > 0 || site.shopPage.showClock || site.shopPage.event !== null;
+}
+
 export function readSite(raw: unknown): SiteSettings {
   const r = obj(raw);
   const projects = obj(r.projects);
@@ -317,6 +358,10 @@ export function readSite(raw: unknown): SiteSettings {
     shopPage: {
       productsIntro: text(shopPage.productsIntro, siteLimits.intro),
       catalogLabel: text(shopPage.catalogLabel, siteLimits.title),
+      siteMedia: link(shopPage.siteMedia),
+      showClock: shopPage.showClock === true,
+      news: readShopNews(shopPage.news),
+      event: readEvent(shopPage.event),
     },
     alternateNames: nameList(r.alternateNames),
     footerNote: text(r.footerNote, siteLimits.footerNote),
@@ -335,6 +380,7 @@ export function siteMediaUrls(site: SiteSettings): string[] {
     ...(site.indexMedia ? [site.indexMedia] : []),
     ...(site.about.photo ? [site.about.photo] : []),
     ...(site.steamMedia ? [site.steamMedia] : []),
+    ...(site.shopPage.siteMedia ? [site.shopPage.siteMedia] : []),
     ...site.highlights.flatMap((h) => h.media),
   ];
 }

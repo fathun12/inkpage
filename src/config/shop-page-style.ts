@@ -2,6 +2,7 @@
 // Stored in profiles.site_style under "shopPage". The reader never throws.
 
 import { readChoice, sectionSpace, sectionSurfaces, type SectionSetting } from "@/config/layout";
+import { readTopBar, topBarDefaults, type TopBarStyle } from "@/config/topbar-style";
 
 export const shopSectionIds = [
   "bar",
@@ -30,8 +31,8 @@ export const shopSectionLabels: Record<ShopSectionId, string> = {
   site2: "Second site-page",
 };
 
-// The sections that exist on the page so far (they show in Customize). Each next step of Phase 60 adds its own.
-export const shopSectionsBuilt: readonly ShopSectionId[] = ["products"];
+// The sections that exist on the page so far (they show in Customize, in page order). Each step of Phase 60 adds its own.
+export const shopSectionsBuilt: readonly ShopSectionId[] = ["bar", "site", "products"];
 // The ones that have the Width setting.
 export const shopWidthLive: readonly ShopSectionId[] = ["products"];
 
@@ -65,9 +66,15 @@ export const shopGridCols: Record<ShopWidth, string> = {
   full: "sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5",
 };
 
+// Photo height of the site-page in rem. 0 = Auto (the shape of the media itself).
+export const shopSiteHeight = { min: 0, max: 60, step: 2 } as const;
+
 export type ShopPageStyle = {
   sections: Record<ShopSectionId, SectionSetting>;
   widths: Record<ShopSectionId, ShopWidth>;
+  // The news bar of the Shop page (same shape as the top bar of Home; its Countdown part is the event).
+  bar: TopBarStyle;
+  siteHeight: number;
 };
 
 const none = (): SectionSetting => ({ hidden: false, top: 0, bottom: 0, surface: "page", line: false });
@@ -97,6 +104,9 @@ export const shopPageDefaults: ShopPageStyle = {
     visit: "centered",
     site2: "full",
   },
+  // Edge to edge, as the owner asked for the news bar of this page.
+  bar: { ...topBarDefaults, order: [...topBarDefaults.order], show: { ...topBarDefaults.show }, mode: "full" },
+  siteHeight: 0,
 };
 
 function obj(v: unknown): Record<string, unknown> {
@@ -107,6 +117,12 @@ function space(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return 0;
   const n = Math.min(sectionSpace.max, Math.max(sectionSpace.min, value));
   return Math.round(n / sectionSpace.step) * sectionSpace.step;
+}
+
+function height(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return shopPageDefaults.siteHeight;
+  const n = Math.min(shopSiteHeight.max, Math.max(shopSiteHeight.min, value));
+  return Math.round(n / shopSiteHeight.step) * shopSiteHeight.step;
 }
 
 // Safe reader: missing or dirty data gives the default. Never throws.
@@ -127,5 +143,22 @@ export function readShopPage(raw: unknown): ShopPageStyle {
     };
     widths[id] = readChoice(w[id], shopWidths, shopPageDefaults.widths[id]);
   }
-  return { sections, widths };
+  const rawBar = obj(r.bar);
+  const bar = readTopBar(rawBar);
+  if (rawBar.mode === undefined) bar.mode = shopPageDefaults.bar.mode;
+  return { sections, widths, bar, siteHeight: height(r.siteHeight) };
+}
+
+// The Pages form writes times in WIB (UTC+7), like every other schedule of the website.
+export function wibToIso(value: string | null | undefined): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const ms = Date.parse(`${value}:00+07:00`);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
+// The other way: a saved time as the text of a datetime-local box (in WIB).
+export function isoToWib(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? new Date(ms + 7 * 3600000).toISOString().slice(0, 16) : "";
 }

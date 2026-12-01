@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { HomeShop } from "@/components/shop/HomeShop";
 import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { AboutContent } from "@/components/site/AboutContent";
 import { HomeWriting } from "@/components/site/HomeWriting";
@@ -30,10 +31,10 @@ import { fontIds, type FontId, type FontPair } from "@/config/font-choices";
 import { resolveGreetings } from "@/config/intro";
 import { sectionLabels, type SectionId } from "@/config/layout";
 import { previewMessages } from "@/config/preview";
-import type { SiteSettings } from "@/config/site-content";
+import { hasShopBar, type SiteSettings } from "@/config/site-content";
 import type { SiteStyle } from "@/config/site-style";
 import { routes } from "@/config/site";
-import { creditOf, type HomeMedia } from "@/lib/site-view";
+import { creditOf, shopBar, type HomeMedia } from "@/lib/site-view";
 import type { Block, SocialItem } from "@/types/block";
 import type { SteamData } from "@/types/steam";
 
@@ -268,6 +269,12 @@ export function StudioPreview({
   const autoplay = draft.style.motion !== "off";
   const base = routes.profile(profile.username);
   const sec = draft.style.sections;
+  // The Shop page: its own news bar (when something is written for it) and the transparent header over the site-page.
+  const shopStyle = draft.style.shopPage;
+  const shopBarHidden = page === "shop" && shopStyle.sections.bar.hidden;
+  const shopBarOwn = page === "shop" && hasShopBar(site);
+  const shopLook = shopBar(site);
+  const shopHasSite = Boolean(site.shopPage.siteMedia) && !shopStyle.sections.site.hidden;
   const on = (id: SectionId) => !sec[id].hidden;
   // Sections that have something to show and are not hidden, in the order of the draft.
   const withData = new Set(contents.map((item) => item.id));
@@ -558,20 +565,39 @@ export function StudioPreview({
         style={draft.style}
         mode={mode}
       >
-        <NewsBar
-          items={site.news}
-          seconds={draft.style.heroSeconds}
-          autoplay={autoplay}
-          showClock={site.showClock}
-          countdown={newsCountdown}
-          layout={draft.style.topBar}
+        {shopBarHidden ? null : shopBarOwn ? (
+          <NewsBar
+            items={shopLook.items}
+            seconds={draft.style.heroSeconds}
+            autoplay={autoplay}
+            showClock={shopLook.showClock}
+            countdown={shopLook.countdown}
+            layout={shopStyle.bar}
+          />
+        ) : (
+          <NewsBar
+            items={site.news}
+            seconds={draft.style.heroSeconds}
+            autoplay={autoplay}
+            showClock={site.showClock}
+            countdown={newsCountdown}
+            layout={draft.style.topBar}
+          />
+        )}
+        <SiteHeader
+          brand={profile.username}
+          home={base}
+          items={nav}
+          overlay={page === "home" || (page === "shop" && shopHasSite)}
         />
-        <SiteHeader brand={profile.username} home={base} items={nav} overlay={page === "home"} />
         <main>
           {page === "footer" ? (
             <div aria-hidden className="h-[30svh]" />
           ) : page === "shop" ? (
             <>
+              {shopHasSite && site.shopPage.siteMedia && (
+                <ShopSitePage url={site.shopPage.siteMedia} height={shopStyle.siteHeight} />
+              )}
               <PageIntro
                 title={shopTitle}
                 intro={shopOpen ? site.shopPage.productsIntro : "The shop is closed right now."}

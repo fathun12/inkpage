@@ -24,6 +24,7 @@ import { musicEmbed } from "@/lib/music";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, isHttpUrl } from "@/lib/validation";
 import type { VideoSignInput, VideoSignResult } from "@/types/media";
+import { wibToIso } from "@/config/shop-page-style";
 import { sweepKeeping } from "./sweep";
 
 const slotMax = {
@@ -32,6 +33,7 @@ const slotMax = {
   gallery: siteLimits.gallery,
   about: 1,
   steam: 1,
+  sitepage: 1,
 } as const;
 type Slot = keyof typeof slotMax;
 
@@ -42,7 +44,7 @@ const tabSlots: Record<PagesTab, Slot[]> = {
   writing: [],
   articles: [],
   about: ["about", "steam"],
-  shop: [],
+  shop: ["sitepage"],
   footer: [],
 };
 
@@ -51,6 +53,7 @@ function slotLabel(slot: Slot): string {
   if (slot === "index") return "The list background";
   if (slot === "gallery") return "The gallery";
   if (slot === "steam") return "The Steam media";
+  if (slot === "sitepage") return "The site-page media";
   return "The About photo";
 }
 
@@ -230,6 +233,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     gallery: old.gallery,
     about: one(old.about.photo),
     steam: one(old.steamMedia),
+    sitepage: one(old.shopPage.siteMedia),
   };
   const lists: Partial<Record<Slot, string[]>> = {};
   for (const slot of tabSlots[tab]) {
@@ -313,10 +317,51 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
   if (tab === "writing") next.writing = { title: v.writing_title ?? null, intro: v.writing_intro ?? null };
   if (tab === "articles") next.articles = { title: v.articles_title ?? null, intro: v.articles_intro ?? null };
   if (tab === "shop") {
+    const lines: { text: string; url: string | null }[] = [];
+    for (let i = 0; i < siteLimits.news; i++) {
+      const t = field(formData, `shop_news_text_${i}`);
+      if (!t) continue;
+      if (t.length > siteLimits.newsText) {
+        return abort(`News line ${i + 1} can be at most ${siteLimits.newsText} characters.`);
+      }
+      const u = field(formData, `shop_news_url_${i}`);
+      if (u && !isHttpUrl(u)) return abort(`The link of news line ${i + 1} must start with http:// or https://`);
+      lines.push({ text: t, url: u ?? null });
+    }
+    const evName = field(formData, "shop_event_name");
+    const evPercent = field(formData, "shop_event_percent");
+    const evStart = field(formData, "shop_event_start");
+    const evEnd = field(formData, "shop_event_end");
+    const evCode = field(formData, "shop_event_code");
+    let event: { name: string; percent: number | null; start: string | null; end: string; code: string | null } | null =
+      null;
+    if (evName || evPercent || evStart || evEnd || evCode) {
+      if (!evName || !evEnd) return abort("The event needs a name and an end time.");
+      if (evName.length > siteLimits.eventName) {
+        return abort(`The event name can be at most ${siteLimits.eventName} characters.`);
+      }
+      if (evCode && evCode.length > siteLimits.eventCode) {
+        return abort(`The event code can be at most ${siteLimits.eventCode} characters.`);
+      }
+      const percent = evPercent ? Number(evPercent) : null;
+      if (percent !== null && (!Number.isInteger(percent) || percent < 1 || percent > 99)) {
+        return abort("The percent must be a whole number from 1 to 99.");
+      }
+      const end = wibToIso(evEnd);
+      if (!end) return abort("The end time of the event is not a valid date and time.");
+      const start = evStart ? wibToIso(evStart) : null;
+      if (evStart && !start) return abort("The start time of the event is not a valid date and time.");
+      if (start && Date.parse(start) >= Date.parse(end)) return abort("The event must end after it starts.");
+      event = { name: evName, percent, start, end, code: evCode ?? null };
+    }
     next.shopPage = {
       ...old.shopPage,
       productsIntro: v.shop_products_intro ?? null,
       catalogLabel: v.shop_catalog_label ?? null,
+      showClock: formData.get("shop_clock") === "on",
+      news: lines,
+      event,
+      siteMedia: got("sitepage")[0] ?? null,
     };
   }
   if (tab === "about") {

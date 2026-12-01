@@ -10,11 +10,13 @@ type Props = {
   items: { label: string; href: string }[];
   // The Customize preview sets this (its address is not the Home address).
   overlay?: boolean;
+  // The Shop page has a site-page (a media strip at the top), so its header is transparent over it like on Home.
+  shopOverlay?: boolean;
 };
 
 // The brand is the username. On Home, at the very top of the page, the bar is transparent over the hero
 // and the brand is big. Scrolling down makes it a normal bar again. Other pages always use the normal bar.
-export function SiteHeader({ brand, home, items, overlay }: Props) {
+export function SiteHeader({ brand, home, items, overlay, shopOverlay = false }: Props) {
   const pathname = usePathname();
   // On the main domain the owner's name is not in the address (/projects, not /zdtzer0/projects).
   // Cutting the name off both sides lets the same check work on both kinds of address.
@@ -23,7 +25,7 @@ export function SiteHeader({ brand, home, items, overlay }: Props) {
     return path.startsWith(`${home}/`) ? path.slice(home.length) : path;
   };
   const here = clean(pathname);
-  const onHome = overlay ?? here === "/";
+  const onHome = overlay ?? (here === "/" || (shopOverlay && here === "/shop"));
   const sentinel = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(true);
 

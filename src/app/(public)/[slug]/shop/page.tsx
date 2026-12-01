@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShopLinks } from "@/components/shop/ShopLinks";
 import { ShopProducts } from "@/components/shop/ShopPageContent";
+import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { VisitCards } from "@/components/site/VisitCards";
 import { readSite } from "@/config/site-content";
@@ -31,6 +32,9 @@ export default async function ShopPage({ params }: Props) {
 
   return (
     <>
+      {site.shopPage.siteMedia && !style.shopPage.sections.site.hidden && (
+        <ShopSitePage url={site.shopPage.siteMedia} height={style.shopPage.siteHeight} />
+      )}
       <PageIntro
         title={settings.home_title ?? "Shop"}
         intro={settings.is_open ? site.shopPage.productsIntro : "The shop is closed right now."}

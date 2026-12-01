@@ -64,6 +64,16 @@ export function buildNav(
   ];
 }
 
+// What the news bar of the Shop page shows: its own lines, clock and event (the event is its "countdown").
+export function shopBar(site: SiteSettings) {
+  const e = site.shopPage.event;
+  return {
+    items: site.shopPage.news,
+    showClock: site.shopPage.showClock,
+    countdown: e ? { title: e.name, target: e.end, start: e.start, percent: e.percent, code: e.code } : null,
+  };
+}
+
 export type HomeMedia = { hero: string[]; indexMedia: string | null; gallery: string[] };
 
 // Uses what the Pages menu saved. What is still empty falls back to what the page used before:

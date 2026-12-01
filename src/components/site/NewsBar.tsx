@@ -5,7 +5,14 @@ import type { NewsItem } from "@/config/site-content";
 import { footerBandDefaults, type FooterBand, type FooterBandSize } from "@/config/footer-style";
 import { topBarDefaults, type TopBarMotion, type TopBarStyle } from "@/config/topbar-style";
 
-export type NewsCountdown = { title: string; target: string };
+// start, percent and code only belong to an event of the Shop page. Without them it is a plain countdown.
+export type NewsCountdown = {
+  title: string;
+  target: string;
+  start?: string | null;
+  percent?: number | null;
+  code?: string | null;
+};
 export type NewsProps = {
   items: NewsItem[];
   seconds: number;
@@ -63,7 +70,52 @@ function Clock() {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 // The title and the time left, on one line: "Launch  3d 04:12:09".
+const dayMonth = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", day: "numeric", month: "short" });
+
+// An event of the Shop page: before it starts "Starts 24 Dec"; while it runs a big percent, the name, the time left,
+// a thin line that gets shorter as the time runs out, and the code.
+function EventText({ countdown, now }: { countdown: NewsCountdown; now: number }) {
+  const end = Math.floor(new Date(countdown.target).getTime() / 1000);
+  const start = countdown.start ? Math.floor(new Date(countdown.start).getTime() / 1000) : null;
+  const known = start !== null && Number.isFinite(start);
+  const waiting = known && now > 0 && now < start;
+  const left = Math.max(0, end - now);
+  const days = Math.floor(left / 86400);
+  const time = `${days > 0 ? `${days}d ` : ""}${pad(Math.floor((left % 86400) / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
+  const length = known && end > start ? end - start : 0;
+  const ratio = length > 0 && now > 0 ? Math.min(1, Math.max(0, (end - now) / length)) : 1;
+  return (
+    <span className="relative flex min-w-0 items-baseline gap-2 whitespace-nowrap pb-0.5">
+      {waiting ? (
+        <>
+          <span className="truncate">{countdown.title}</span>
+          <span className="font-mono opacity-80">Starts {dayMonth.format(new Date(countdown.start as string))}</span>
+        </>
+      ) : (
+        <>
+          {countdown.percent ? <span className="font-voice text-xl leading-none">{countdown.percent}%</span> : null}
+          <span className="truncate">{countdown.title}</span>
+          <span className="font-mono tabular-nums opacity-80">{now > 0 ? time : ""}</span>
+          {countdown.code ? (
+            <span className="border border-dotted border-current px-1.5 font-mono opacity-80">{countdown.code}</span>
+          ) : null}
+          <span
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-px origin-left bg-current opacity-50"
+            style={{ transform: `scaleX(${ratio})` }}
+          />
+        </>
+      )}
+    </span>
+  );
+}
+
 function CountdownText({ countdown, now }: { countdown: NewsCountdown; now: number }) {
+  const isEvent = Boolean(countdown.percent || countdown.start || countdown.code);
+  return isEvent ? <EventText countdown={countdown} now={now} /> : <PlainCountdown countdown={countdown} now={now} />;
+}
+
+function PlainCountdown({ countdown, now }: { countdown: NewsCountdown; now: number }) {
   const end = Math.floor(new Date(countdown.target).getTime() / 1000);
   const left = Math.max(0, end - now);
   const days = Math.floor(left / 86400);
@@ -219,7 +271,7 @@ export function NewsBar({ items, seconds, autoplay, showClock = false, countdown
           return live ? (
             <div
               key="countdown"
-              className={`flex h-4 min-w-0 max-w-[16rem] items-center border-band-line ${edge === "left" ? "border-r pr-3" : "border-l pl-3"}`}
+              className={`flex min-w-0 items-center border-band-line ${live.percent || live.code ? "h-6 max-w-none" : "h-4 max-w-[16rem]"} ${edge === "left" ? "border-r pr-3" : "border-l pl-3"}`}
             >
               <CountdownText countdown={live} now={now} />
             </div>

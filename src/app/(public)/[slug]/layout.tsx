@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { MusicPlayer } from "@/components/site/MusicPlayer";
-import { NewsBar } from "@/components/site/NewsBar";
+import { SiteNewsBar } from "@/components/site/SiteNewsBar";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { ViewBeacon } from "@/components/ui/ViewBeacon";
 import { readFonts } from "@/config/font-choices";
-import { readSite } from "@/config/site-content";
+import { hasShopBar, readSite } from "@/config/site-content";
 import { readSiteStyle } from "@/config/site-style";
 import { routes } from "@/config/site";
 import { getPublicArticles } from "@/features/articles/queries";
@@ -16,7 +16,7 @@ import { getPublicBlocks } from "@/features/blocks/queries";
 import { getProfileByUsername } from "@/features/profile/queries";
 import { getPublicShop } from "@/features/shop/public";
 import { musicEmbed } from "@/lib/music";
-import { buildNav, homeCountdown, socialsOf } from "@/lib/site-view";
+import { buildNav, homeCountdown, shopBar, socialsOf } from "@/lib/site-view";
 
 type Props = { children: ReactNode; params: Promise<{ slug: string }> };
 
@@ -39,18 +39,34 @@ export default async function SiteLayout({ children, params }: Props) {
 
   return (
     <SiteFrame fonts={readFonts(profile)} style={style}>
-      <NewsBar
-        items={site.news}
-        seconds={style.heroSeconds}
-        autoplay={style.motion !== "off"}
-        showClock={site.showClock}
-        countdown={countdown}
-        layout={style.topBar}
+      <SiteNewsBar
+        home={base}
+        main={{
+          items: site.news,
+          seconds: style.heroSeconds,
+          autoplay: style.motion !== "off",
+          showClock: site.showClock,
+          countdown,
+          layout: style.topBar,
+        }}
+        shop={
+          style.shopPage.sections.bar.hidden
+            ? false
+            : hasShopBar(site)
+              ? {
+                  ...shopBar(site),
+                  seconds: style.heroSeconds,
+                  autoplay: style.motion !== "off",
+                  layout: style.shopPage.bar,
+                }
+              : null
+        }
       />
       <SiteHeader
         brand={profile.username}
         home={base}
         items={nav}
+        shopOverlay={Boolean(site.shopPage.siteMedia) && !style.shopPage.sections.site.hidden}
       />
       {children}
       <SiteFooter

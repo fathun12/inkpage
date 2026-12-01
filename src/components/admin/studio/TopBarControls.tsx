@@ -11,7 +11,7 @@ import {
   type TopBarStyle,
 } from "@/config/topbar-style";
 
-type Props = { value: TopBarStyle; onChange: (patch: Partial<TopBarStyle>) => void };
+type Props = { value: TopBarStyle; onChange: (patch: Partial<TopBarStyle>) => void; idPrefix?: string };
 
 const pill =
   "ink-border cursor-pointer rounded-full px-3 py-1.5 text-sm has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
@@ -20,7 +20,7 @@ const small =
 
 // Settings of the top bar: which of Clock, News and Countdown show, their order from left to right,
 // and how the news changes. The inputs have no form name: the studio sends the whole draft.
-export function TopBarControls({ value, onChange }: Props) {
+export function TopBarControls({ value, onChange, idPrefix = "ui_topbar" }: Props) {
   function move(index: number, dir: -1 | 1) {
     const next = [...value.order];
     const to = index + dir;
@@ -39,7 +39,7 @@ export function TopBarControls({ value, onChange }: Props) {
             <label key={m} className={pill}>
               <input
                 type="radio"
-                name="ui_topbar_mode"
+                name={`${idPrefix}_mode`}
                 value={m}
                 checked={value.mode === m}
                 onChange={() => onChange({ mode: m })}
@@ -101,7 +101,7 @@ export function TopBarControls({ value, onChange }: Props) {
               <label key={m} className={pill}>
                 <input
                   type="radio"
-                  name="ui_topbar_motion"
+                  name={`${idPrefix}_motion`}
                   value={m}
                   checked={value.motion === m}
                   onChange={() => onChange({ motion: m })}
@@ -114,11 +114,11 @@ export function TopBarControls({ value, onChange }: Props) {
           <p className="text-xs text-ink-soft">{topBarMotionHints[value.motion]}</p>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="ui_topbar_ms" className="text-xs text-ink-soft">
+          <label htmlFor={`${idPrefix}_ms`} className="text-xs text-ink-soft">
             Speed of the change: {value.ms} ms
           </label>
           <input
-            id="ui_topbar_ms"
+            id={`${idPrefix}_ms`}
             type="range"
             min={topBarRanges.ms.min}
             max={topBarRanges.ms.max}
@@ -130,11 +130,11 @@ export function TopBarControls({ value, onChange }: Props) {
           <p className="text-xs text-ink-soft">A smaller number is faster.</p>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="ui_topbar_seconds" className="text-xs text-ink-soft">
+          <label htmlFor={`${idPrefix}_seconds`} className="text-xs text-ink-soft">
             Time per line: {value.seconds === 0 ? "Same as the Hero" : `${value.seconds} s`}
           </label>
           <input
-            id="ui_topbar_seconds"
+            id={`${idPrefix}_seconds`}
             type="range"
             min={topBarRanges.seconds.min}
             max={topBarRanges.seconds.max}

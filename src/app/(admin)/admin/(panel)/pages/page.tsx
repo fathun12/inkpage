@@ -85,7 +85,7 @@ export default async function PagesPage({ searchParams }: Props) {
         </>
       )}
 
-      {tab === "shop" && <ShopPageForm key={formKey} action={saveSiteAction} site={site} />}
+      {tab === "shop" && <ShopPageForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
       {tab === "about" && <AboutForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
       {tab === "footer" && <FooterForm key={formKey} action={saveSiteAction} site={site} />}
     </div>

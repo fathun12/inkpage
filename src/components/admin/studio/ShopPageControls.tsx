@@ -9,6 +9,7 @@ import {
   type SectionSetting,
 } from "@/config/layout";
 import {
+  shopSiteHeight,
   shopWidthHints,
   shopWidthLabels,
   shopWidthLive,
@@ -16,6 +17,7 @@ import {
   type ShopPageStyle,
   type ShopSectionId,
 } from "@/config/shop-page-style";
+import { TopBarControls } from "./TopBarControls";
 
 const pill =
   "ink-border cursor-pointer rounded-full px-3 py-1.5 text-sm has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
@@ -33,17 +35,63 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
   const set = (patch: Partial<SectionSetting>) =>
     onChange({ sections: { ...value.sections, [id]: { ...setting, ...patch } } });
 
+  const show = (
+    <label className="flex items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        checked={!setting.hidden}
+        onChange={(e) => set({ hidden: !e.target.checked })}
+        className="accent-accent"
+      />
+      Show
+    </label>
+  );
+
+  if (id === "bar") {
+    return (
+      <div className="flex flex-col gap-4">
+        {show}
+        <TopBarControls
+          value={value.bar}
+          onChange={(patch) => onChange({ bar: { ...value.bar, ...patch } })}
+          idPrefix="ui_shopbar"
+        />
+        <p className="text-xs text-ink-soft">
+          Countdown here is the event written in Pages, Shop tab, News bar. The clock also needs the clock tick there.
+          While nothing is written there, the Shop page shows the news bar of Home.
+        </p>
+      </div>
+    );
+  }
+
+  if (id === "site") {
+    const label = value.siteHeight === 0 ? "Auto" : `${value.siteHeight} rem`;
+    return (
+      <div className="flex flex-col gap-4">
+        {show}
+        <Field
+          label={`Photo height: ${label}`}
+          htmlFor="ui_shop_site_height"
+          hint="Auto = the strip has the shape of the media itself. The media is uploaded in Pages, Shop tab, Site-page."
+        >
+          <input
+            id="ui_shop_site_height"
+            type="range"
+            min={shopSiteHeight.min}
+            max={shopSiteHeight.max}
+            step={shopSiteHeight.step}
+            value={value.siteHeight}
+            onChange={(e) => onChange({ siteHeight: Number(e.target.value) })}
+            className="w-full accent-accent"
+          />
+        </Field>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={!setting.hidden}
-          onChange={(e) => set({ hidden: !e.target.checked })}
-          className="accent-accent"
-        />
-        Show
-      </label>
+      {show}
 
       {shopWidthLive.includes(id) && (
         <div className="flex flex-col gap-2">
