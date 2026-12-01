@@ -94,6 +94,38 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
         </Field>
       </Section>
 
+      <Section
+        title="Site-page text and buttons"
+        hint="Words and buttons on top of the site-page media. Color, font, size and place are set in Customize, page Shop, Site-page."
+      >
+        <Field label="Main text" htmlFor="shop_site_main" hint={`Optional. The biggest line. Up to ${siteLimits.siteMain} characters.`}>
+          <Textarea id="shop_site_main" name="shop_site_main" defaultValue={shop.siteMain ?? ""} rows={2} maxLength={siteLimits.siteMain} />
+        </Field>
+        <Field label="H2" htmlFor="shop_site_h2" hint={`Optional. The middle line. Up to ${siteLimits.siteH2} characters.`}>
+          <Textarea id="shop_site_h2" name="shop_site_h2" defaultValue={shop.siteH2 ?? ""} rows={2} maxLength={siteLimits.siteH2} />
+        </Field>
+        <Field label="H3" htmlFor="shop_site_h3" hint={`Optional. The smallest text, for a sentence or two. Up to ${siteLimits.siteH3} characters.`}>
+          <Textarea id="shop_site_h3" name="shop_site_h3" defaultValue={shop.siteH3 ?? ""} rows={3} maxLength={siteLimits.siteH3} />
+        </Field>
+        {Array.from({ length: siteLimits.siteButtons }, (_, i) => shop.siteButtons[i]).map((b, i) => (
+          <div key={i} className="grid gap-3 sm:grid-cols-2">
+            <Field
+              label={`Button ${i + 1} text`}
+              htmlFor={`shop_site_btn_label_${i}`}
+              hint={i === 0 ? "Optional. A button needs a text and a link. Leave a button empty to skip it." : undefined}
+            >
+              <Input id={`shop_site_btn_label_${i}`} name={`shop_site_btn_label_${i}`} defaultValue={b?.label ?? ""} maxLength={siteLimits.bannerLabel} />
+            </Field>
+            <Field label={`Button ${i + 1} link`} htmlFor={`shop_site_btn_url_${i}`} hint={i === 0 ? "Must start with https://" : undefined}>
+              <Input id={`shop_site_btn_url_${i}`} name={`shop_site_btn_url_${i}`} type="url" placeholder="https://" defaultValue={b?.url ?? ""} />
+            </Field>
+          </div>
+        ))}
+        <p className="text-xs text-ink-soft">
+          They show on the first site-page only, and only when it has a media. Leave all of them empty for no text.
+        </p>
+      </Section>
+
       <Section title="Banner" hint="Slides with a full media, a title, a text and a button. Up to 6. They slide by themselves.">
         {bannerSlots.map((slot, i) => {
           const s = shop.banners[i];

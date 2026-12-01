@@ -414,9 +414,25 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
       if (bLabel && !bUrl) return abort(`Banner slide ${i + 1}: the button has a text but no link.`);
       banners.push({ media, title: bTitle ?? null, text: bText ?? null, label: bUrl ? (bLabel ?? null) : null, url: bUrl ?? null });
     }
+    const siteButtons: { label: string; url: string }[] = [];
+    for (let i = 0; i < siteLimits.siteButtons; i++) {
+      const bLabel = field(formData, `shop_site_btn_label_${i}`);
+      const bUrl = field(formData, `shop_site_btn_url_${i}`);
+      if (!bLabel && !bUrl) continue;
+      if (!bLabel || !bUrl) return abort(`Site-page button ${i + 1} needs both a text and a link.`);
+      if (bLabel.length > siteLimits.bannerLabel) {
+        return abort(`Site-page button ${i + 1}: the text can be at most ${siteLimits.bannerLabel} characters.`);
+      }
+      if (!isHttpUrl(bUrl)) return abort(`Site-page button ${i + 1}: the link must start with http:// or https://`);
+      siteButtons.push({ label: bLabel, url: bUrl });
+    }
     next.shopPage = {
       ...old.shopPage,
       banners,
+      siteMain: field(formData, "shop_site_main")?.slice(0, siteLimits.siteMain) ?? null,
+      siteH2: field(formData, "shop_site_h2")?.slice(0, siteLimits.siteH2) ?? null,
+      siteH3: field(formData, "shop_site_h3")?.slice(0, siteLimits.siteH3) ?? null,
+      siteButtons,
       productsIntro: v.shop_products_intro ?? null,
       catalogLabel: v.shop_catalog_label ?? null,
       showClock: formData.get("shop_clock") === "on",

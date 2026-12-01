@@ -53,6 +53,10 @@ export const siteLimits = {
   bannerSlides: 6,
   bannerLabel: 30,
   galleryPhotos: 60,
+  siteMain: 160,
+  siteH2: 240,
+  siteH3: 400,
+  siteButtons: 3,
 } as const;
 
 export type IntroSettings = {
@@ -65,6 +69,8 @@ export type IntroSettings = {
 
 export type NewsItem = { text: string; url: string | null };
 export type VisitItem = { name: string; body: string | null; url: string };
+// A button on the site-page of the Shop page.
+export type SiteButton = { label: string; url: string };
 export type PageText = { title: string | null; intro: string | null };
 export type AboutText = { title: string | null; body: string | null; photo: string | null };
 // The Gallery page (/gallery): its title, the text under it and the photos, written in Pages, Gallery tab.
@@ -105,6 +111,11 @@ export type ShopPageText = {
   gallery: string[];
   siteMedia2: string | null;
   visitIntro: string | null;
+  // The text (three levels) and the buttons on the first site-page.
+  siteMain: string | null;
+  siteH2: string | null;
+  siteH3: string | null;
+  siteButtons: SiteButton[];
 };
 export type Highlight = {
   title: string | null;
@@ -346,6 +357,16 @@ export function hasShopBar(site: SiteSettings): boolean {
   return site.shopPage.news.length > 0 || site.shopPage.showClock || site.shopPage.event !== null;
 }
 
+function readSiteButtons(v: unknown): SiteButton[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, siteLimits.siteButtons).flatMap((item): SiteButton[] => {
+    const b = obj(item);
+    const label = text(b.label, siteLimits.bannerLabel);
+    const url = link(b.url);
+    return label && url ? [{ label, url }] : [];
+  });
+}
+
 export function readSite(raw: unknown): SiteSettings {
   const r = obj(raw);
   const projects = obj(r.projects);
@@ -426,6 +447,10 @@ export function readSite(raw: unknown): SiteSettings {
       mediaLinkLabel: text(shopPage.mediaLinkLabel, siteLimits.bannerLabel),
       gallery: links(shopPage.gallery, siteLimits.gallery),
       siteMedia2: link(shopPage.siteMedia2),
+      siteMain: text(shopPage.siteMain, siteLimits.siteMain),
+      siteH2: text(shopPage.siteH2, siteLimits.siteH2),
+      siteH3: text(shopPage.siteH3, siteLimits.siteH3),
+      siteButtons: readSiteButtons(shopPage.siteButtons),
       visitIntro: text(shopPage.visitIntro, siteLimits.intro),
     },
     galleryPage: {

@@ -8,6 +8,7 @@ import { ShopSitePage } from "@/components/shop/ShopSitePage";
 import { PageIntro } from "@/components/site/PageIntro";
 import { ShopGallerySection, ShopSecondSite, ShopVisitSection } from "@/components/shop/ShopExtra";
 import { readSite } from "@/config/site-content";
+import { sitePageContent } from "@/config/site-page-text";
 import { readSiteStyle } from "@/config/site-style";
 import { routes } from "@/config/site";
 import { getProfileByUsername } from "@/features/profile/queries";
@@ -35,7 +36,13 @@ export default async function ShopPage({ params }: Props) {
   return (
     <>
       {site.shopPage.siteMedia && !style.shopPage.sections.site.hidden && (
-        <ShopSitePage url={site.shopPage.siteMedia} height={style.shopPage.siteHeight} crop={style.shopPage.siteCrop} />
+        <ShopSitePage
+          url={site.shopPage.siteMedia}
+          height={style.shopPage.siteHeight}
+          crop={style.shopPage.siteCrop}
+          content={sitePageContent(site.shopPage)}
+          look={style.shopPage.siteText}
+        />
       )}
       {site.shopPage.banners.length > 0 && !style.shopPage.sections.banner.hidden && (
         <ShopBanner

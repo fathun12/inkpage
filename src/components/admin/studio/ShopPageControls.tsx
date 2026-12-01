@@ -45,6 +45,7 @@ import {
   type ShopSectionId,
 } from "@/config/shop-page-style";
 import { Choice, FontSelect } from "./GithubControls";
+import { SitePageTextControls } from "./SitePageTextControls";
 import { TopBarControls } from "./TopBarControls";
 
 const pill =
@@ -54,10 +55,13 @@ type Props = {
   id: ShopSectionId;
   value: ShopPageStyle;
   onChange: (patch: Partial<ShopPageStyle>) => void;
+  // The guides of the site-page text: drawn in the preview only.
+  guides?: boolean;
+  onGuides?: (value: boolean) => void;
 };
 
 // The settings of ONE section of the Shop page. No control has a name: the studio sends the whole draft as one hidden input.
-export function ShopSectionControls({ id, value, onChange }: Props) {
+export function ShopSectionControls({ id, value, onChange, guides, onGuides }: Props) {
   const setting = value.sections[id];
   const width = value.widths[id];
   const set = (patch: Partial<SectionSetting>) =>
@@ -186,6 +190,14 @@ export function ShopSectionControls({ id, value, onChange }: Props) {
           />
         </Field>
         {current !== 0 && cropField(id === "site" ? "siteCrop" : "site2Crop", `ui_shop_${id}_crop`)}
+        {id === "site" && (
+          <SitePageTextControls
+            value={value.siteText}
+            onChange={(siteText) => onChange({ siteText })}
+            guides={guides}
+            onGuides={onGuides}
+          />
+        )}
       </div>
     );
   }

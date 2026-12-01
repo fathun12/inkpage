@@ -25,6 +25,7 @@ import {
   type VisitWideView,
 } from "@/config/layout";
 import { readTopBar, topBarDefaults, type TopBarStyle } from "@/config/topbar-style";
+import { readSiteText, siteTextDefaults, type SiteTextStyle } from "@/config/site-page-text";
 
 export const shopSectionIds = [
   "bar",
@@ -140,6 +141,8 @@ export type ShopPageStyle = {
   siteHeight: number;
   // Which part of the media stays visible when the height cuts it: 0 top, 50 middle, 100 bottom.
   siteCrop: number;
+  // The look of the text and the buttons on the (first) site-page.
+  siteText: SiteTextStyle;
   bannerHeight: number;
   bannerCrop: number;
   mediaLinkCrop: number;
@@ -193,6 +196,7 @@ export const shopPageDefaults: ShopPageStyle = {
   bar: { ...topBarDefaults, order: [...topBarDefaults.order], show: { ...topBarDefaults.show }, mode: "full" },
   siteHeight: 0,
   siteCrop: 50,
+  siteText: siteTextDefaults,
   bannerHeight: shopBannerHeight.fallback,
   bannerCrop: 50,
   mediaLinkCrop: 50,
@@ -271,6 +275,7 @@ export function readShopPage(raw: unknown): ShopPageStyle {
     bar,
     siteHeight: height(r.siteHeight),
     siteCrop: crop(r.siteCrop),
+    siteText: readSiteText(r.siteText),
     bannerHeight: bannerHeightOf(r.bannerHeight),
     bannerCrop: crop(r.bannerCrop),
     mediaLinkCrop: crop(r.mediaLinkCrop),

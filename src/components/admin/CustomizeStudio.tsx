@@ -427,10 +427,13 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
   const frameRef = useRef<HTMLIFrameElement>(null);
   const draftRef = useRef(draft);
   const pageRef = useRef<StudioPage>(page);
+  // Guides of the site-page text: drawn in the preview only, never saved.
+  const [guides, setGuides] = useState(false);
+  const guidesRef = useRef(false);
 
   const send = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage(
-      { type: previewMessages.draft, draft: draftRef.current, page: pageRef.current },
+      { type: previewMessages.draft, draft: draftRef.current, page: pageRef.current, guides: guidesRef.current },
       window.location.origin,
     );
   }, []);
@@ -438,8 +441,9 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
   useEffect(() => {
     draftRef.current = draft;
     pageRef.current = page;
+    guidesRef.current = guides;
     send();
-  }, [draft, page, send]);
+  }, [draft, page, guides, send]);
 
   // Selects a section: opens the Sections panel and the row of that section, and scrolls to it.
   const pick = useCallback((id: SectionId) => {
@@ -508,7 +512,11 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           widths: { ...d.style.shopPage.widths, [id]: siteStyleDefaults.shopPage.widths[id] },
           ...(id === "bar" ? { bar: siteStyleDefaults.shopPage.bar } : {}),
           ...(id === "site"
-            ? { siteHeight: siteStyleDefaults.shopPage.siteHeight, siteCrop: siteStyleDefaults.shopPage.siteCrop }
+            ? {
+                siteHeight: siteStyleDefaults.shopPage.siteHeight,
+                siteCrop: siteStyleDefaults.shopPage.siteCrop,
+                siteText: siteStyleDefaults.shopPage.siteText,
+              }
             : {}),
           ...(id === "banner"
             ? { bannerHeight: siteStyleDefaults.shopPage.bannerHeight, bannerCrop: siteStyleDefaults.shopPage.bannerCrop }
@@ -2711,7 +2719,13 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           <div className={cn(page !== "shop" && "hidden")}>
             {shopSectionsBuilt.map((id, i) => (
               <Section key={id} title={shopSectionLabels[id]} open={i === 0} onReset={() => resetShopSection(id)}>
-                <ShopSectionControls id={id} value={draft.style.shopPage} onChange={setShopPage} />
+                <ShopSectionControls
+                  id={id}
+                  value={draft.style.shopPage}
+                  onChange={setShopPage}
+                  guides={guides}
+                  onGuides={setGuides}
+                />
               </Section>
             ))}
             <p className="px-5 py-4 text-xs text-ink-soft">

@@ -36,6 +36,7 @@ import { resolveGreetings } from "@/config/intro";
 import { sectionLabels, type SectionId } from "@/config/layout";
 import { previewMessages } from "@/config/preview";
 import { hasShopBar, type SiteSettings } from "@/config/site-content";
+import { sitePageContent } from "@/config/site-page-text";
 import type { SiteStyle } from "@/config/site-style";
 import { routes } from "@/config/site";
 import { creditOf, shopBar, type HomeMedia } from "@/lib/site-view";
@@ -172,6 +173,8 @@ export function StudioPreview({
   const [replay, setReplay] = useState(0);
   // The page the studio is editing: Home or the About page.
   const [page, setPage] = useState<"home" | "about" | "shop" | "gallery" | "footer">("home");
+  // Draws the guides of the site-page text (the studio sends it; it is never saved).
+  const [guides, setGuides] = useState(false);
   useEffect(() => {
     window.scrollTo(0, page === "footer" ? document.body.scrollHeight : 0);
   }, [page]);
@@ -212,9 +215,10 @@ export function StudioPreview({
       if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const data: unknown = event.data;
       if (typeof data !== "object" || data === null) return;
-      const msg = data as { type?: unknown; draft?: unknown; page?: unknown };
+      const msg = data as { type?: unknown; draft?: unknown; page?: unknown; guides?: unknown };
       if (msg.type === previewMessages.draft && typeof msg.draft === "object" && msg.draft !== null) {
         if (msg.page === "home" || msg.page === "about" || msg.page === "shop" || msg.page === "gallery" || msg.page === "footer") setPage(msg.page);
+        setGuides(msg.guides === true);
         const raw = msg.draft as { fontHeading?: unknown; fontBody?: unknown; style?: unknown };
         if (typeof raw.style !== "object" || raw.style === null) return;
         setDraft((d) => ({
@@ -600,7 +604,14 @@ export function StudioPreview({
           ) : page === "shop" ? (
             <>
               {shopHasSite && site.shopPage.siteMedia && (
-                <ShopSitePage url={site.shopPage.siteMedia} height={shopStyle.siteHeight} crop={shopStyle.siteCrop} />
+                <ShopSitePage
+                  url={site.shopPage.siteMedia}
+                  height={shopStyle.siteHeight}
+                  crop={shopStyle.siteCrop}
+                  content={sitePageContent(site.shopPage)}
+                  look={shopStyle.siteText}
+                  guides={guides}
+                />
               )}
               {page === "shop" && site.shopPage.banners.length > 0 && !shopStyle.sections.banner.hidden && (
                 <ShopBanner

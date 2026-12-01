@@ -1,0 +1,174 @@
+/* Text and buttons on the site-page of the Shop page.
+   The strip is a grid of one cell: the media and these layers sit in the same cell, so the strip grows when the
+   text is taller than the media. Each layer is as tall as the strip, and --dy moves it in steps of one row:
+   a percentage in "translate" is a part of the layer itself, so 8.3333% = 1/12 of the strip.
+   The label zone is the part of the top that the big username (and the menu) cover: 0.75rem + the size of the
+   name + 1rem (the same numbers as .site-brand in site.css; on a phone the name sits 3.5rem lower). */
+.sp-layer,
+.sp-guides {
+  --sp-zone: calc(0.75rem + clamp(2.75rem, 9vw, 7rem) + 1rem);
+  --sp-pad: 2rem;
+  --sp-side: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .sp-layer,
+  .sp-guides {
+    --sp-side: 2rem;
+  }
+}
+@media (max-width: 39.999rem) {
+  .sp-layer,
+  .sp-guides {
+    --sp-zone: calc(3.5rem + clamp(2.75rem, 9vw, 7rem) + 1rem);
+  }
+}
+
+.sp-layer {
+  --dy: 0;
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: max(72rem, 74vw);
+  margin-inline: auto;
+  padding: var(--sp-zone) var(--sp-side) var(--sp-pad);
+  translate: 0 calc(var(--dy) * 8.3333%);
+  pointer-events: none;
+}
+.sp-layer > * {
+  pointer-events: auto;
+}
+/* Text and buttons in the same place: the buttons sit under the text. */
+.sp-layer > * + * {
+  margin-top: 1.75rem;
+}
+.sp-v-top {
+  justify-content: flex-start;
+}
+.sp-v-middle {
+  justify-content: center;
+}
+.sp-v-bottom {
+  justify-content: flex-end;
+}
+.sp-h-left {
+  align-items: flex-start;
+}
+.sp-h-center {
+  align-items: center;
+}
+.sp-h-right {
+  align-items: flex-end;
+}
+
+/* The block of text: a part of the frame, but never narrower than 20rem on a phone. */
+.sp-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: max(var(--sp-w, 50%), min(100%, 20rem));
+  overflow-wrap: break-word;
+}
+
+/* The buttons: one row (they wrap only when the screen is too narrow). */
+.sp-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.sp-h-center .sp-btns {
+  justify-content: center;
+}
+.sp-h-right .sp-btns {
+  justify-content: flex-end;
+}
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--sp-btn, #fff);
+  color: var(--sp-btn-ink, #000);
+  border: 1px solid var(--sp-btn, #fff);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+.sp-btn:hover,
+.sp-btn:focus-visible {
+  background: var(--sp-btn-ink, #000);
+  color: var(--sp-btn, #fff);
+}
+
+/* Guides: drawn only in the Customize preview. They blend with the media, so they show on light and dark media. */
+.sp-guides {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.sp-guide-zone {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--sp-zone);
+  background: rgb(255 255 255 / 0.2);
+  border-bottom: 1px dashed currentColor;
+}
+.sp-guide-zone span,
+.sp-guide-rows span {
+  position: absolute;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sp-guide-zone span {
+  right: 0.5rem;
+  bottom: 0.25rem;
+}
+.sp-guide-rows {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.5) 1px, transparent 1px);
+  background-size: 100% 8.3333%;
+}
+.sp-guide-rows span {
+  left: 0.25rem;
+  margin-top: 0.2rem;
+}
+.sp-guide-pad {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--sp-pad);
+  border-top: 1px dashed currentColor;
+}
+.sp-guide-frame {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100%, max(72rem, 74vw));
+}
+.sp-guide-frame::before,
+.sp-guide-frame::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+}
+.sp-guide-frame::before {
+  left: var(--sp-side);
+  border-left: 1px dashed currentColor;
+}
+.sp-guide-frame::after {
+  right: var(--sp-side);
+  border-right: 1px dashed currentColor;
+}
