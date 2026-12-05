@@ -32,7 +32,7 @@ export function FadeGallery({ images, seconds = 6, autoplay = true, credits = {}
         <Img
           key={`${src}-${i}`}
           src={src}
-          loading={i === 0 ? "eager" : "lazy"}
+          loading="lazy"
           className={`site-gallery-media absolute inset-0 size-full object-cover transition-opacity duration-[1400ms] ease-out ${
             i === at ? "opacity-100" : "opacity-0"
           }`}

@@ -7,15 +7,26 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : null;
 
+// Both Supabase projects the site has used. Pictures saved in either one may be resized. The addresses are public
+// (they are inside every picture link). Site pictures live in the "media" bucket, article covers in "covers".
+const supabaseHosts = Array.from(
+  new Set(
+    [supabaseHost, "obiyniqeiwcjyqgfpglv.supabase.co", "odmmrknkcgrkhggfbolz.supabase.co"].filter(
+      (host): host is string => Boolean(host),
+    ),
+  ),
+);
+
 // Cloudflare R2 public address (media.mfniam.com), so Vercel may resize those images too.
 const r2Host = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).hostname : null;
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      ...(supabaseHost
-        ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/media/**" }]
-        : []),
+      ...supabaseHosts.flatMap((hostname) => [
+        { protocol: "https" as const, hostname, pathname: "/storage/v1/object/public/media/**" },
+        { protocol: "https" as const, hostname, pathname: "/storage/v1/object/public/covers/**" },
+      ]),
       ...(r2Host ? [{ protocol: "https" as const, hostname: r2Host, pathname: "/**" }] : []),
     ],
     // Only quality 80 and 90 are allowed. Files have random names and never change, so keep copies for a year.
