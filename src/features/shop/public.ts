@@ -20,10 +20,10 @@ function cleanProduct(row: Product): Product {
 // What a visitor may read: the settings and the ACTIVE products. Never throws: a broken shop must not break the website.
 export const getPublicShop = cache(
   async (userId: string): Promise<{ settings: ShopSettings; products: Product[] }> => {
-    // Stock of orders whose hold ran out comes back before the shop is read.
-    await expireHolds();
+    // Stock of orders whose hold ran out comes back. It runs at the same time as the reads, so a visit does not wait for it.
     const supabase = await createClient();
-    const [settings, products] = await Promise.all([
+    const [, settings, products] = await Promise.all([
+      expireHolds(),
       supabase
         .from("shop_settings")
         .select("is_open, home_title, terms, privacy, refund, contact_email")
