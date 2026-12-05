@@ -1,10 +1,6 @@
 import { Img } from "@/components/ui/Img";
-import { storageImage } from "@/lib/image-srcset";
 import type { BibliaBook } from "@/types/biblia";
 import { Reveal } from "./Reveal";
-
-// A cover is at most 320 px wide on a wide screen, and about 46% of the screen on a phone (two per row).
-const COVER_SIZES = "(min-width: 1024px) 320px, 46vw";
 
 // One book as a cover card. It opens the book page on Biblia in a new tab.
 export function BibliaCard({ book }: { book: BibliaBook }) {
@@ -15,7 +11,6 @@ export function BibliaCard({ book }: { book: BibliaBook }) {
         {book.cover ? (
           <Img
             src={book.cover}
-            {...storageImage(book.cover, COVER_SIZES)}
             alt={`Cover of ${book.title}`}
             className="site-media-reveal aspect-2/3 w-full object-cover"
           />

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Img } from "@/components/ui/Img";
-import { storageImage } from "@/lib/image-srcset";
 import {
   rowArriveClass,
   type BibliaView,
@@ -41,16 +40,6 @@ const rowColumns: Record<number, string> = {
 // Seconds between slides in Feature and One row.
 const AUTO_SECONDS = 3;
 
-// How wide a cover is drawn in Row, by the number of books (same columns as rowColumns).
-const rowSizes: Record<number, string> = {
-  1: "100vw",
-  2: "50vw",
-  3: "34vw",
-  4: "(min-width: 640px) 25vw, 50vw",
-  5: "(min-width: 640px) 20vw, 34vw",
-  6: "(min-width: 640px) 17vw, 34vw",
-};
-
 const two = (n: number) => String(n).padStart(2, "0");
 
 function byline(book: BibliaBook): string {
@@ -83,12 +72,7 @@ function ListRows({ books }: { books: BibliaBook[] }) {
             >
               <span className="row-span-2 block w-14 sm:row-span-1 sm:w-18">
                 {book.cover ? (
-                  <Img
-                    src={book.cover}
-                    {...storageImage(book.cover, "(min-width: 640px) 72px, 56px")}
-                    alt={`Cover of ${book.title}`}
-                    className="aspect-2/3 w-full object-cover"
-                  />
+                  <Img src={book.cover} alt={`Cover of ${book.title}`} className="aspect-2/3 w-full object-cover" />
                 ) : (
                   <span className="block aspect-2/3 w-full bg-surface" />
                 )}
@@ -127,9 +111,8 @@ function Shelf({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
 
 // Full width: all covers in one row, edge to edge. The title shows on hover (always on a phone).
 function Row({ books, arrive }: { books: BibliaBook[]; arrive: RowArrive }) {
-  const count = Math.min(Math.max(books.length, 1), 6);
   return (
-    <ul className={`grid gap-px ${rowColumns[count]}`}>
+    <ul className={`grid gap-px ${rowColumns[Math.min(Math.max(books.length, 1), 6)]}`}>
       {books.map((book, i) => (
         <li key={book.slug} className="min-w-0">
           <Reveal variant="still" delay={Math.min(i, 5) * 80}>
@@ -140,12 +123,7 @@ function Row({ books, arrive }: { books: BibliaBook[]; arrive: RowArrive }) {
               className={`group relative block overflow-hidden bg-surface ${rowArriveClass[arrive]}`}
             >
               {book.cover ? (
-                <Img
-                  src={book.cover}
-                  {...storageImage(book.cover, rowSizes[count])}
-                  alt={`Cover of ${book.title}`}
-                  className="aspect-2/3 w-full object-cover"
-                />
+                <Img src={book.cover} alt={`Cover of ${book.title}`} className="aspect-2/3 w-full object-cover" />
               ) : (
                 <span className="flex aspect-2/3 w-full items-end p-3 font-display text-xl leading-tight">
                   {book.title}
@@ -176,7 +154,6 @@ function Feature({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
               {book.cover ? (
                 <Img
                   src={book.cover}
-                  {...storageImage(book.cover, "(min-width: 640px) 448px, 352px")}
                   alt={`Cover of ${book.title}`}
                   className="h-88 w-auto max-w-full object-contain sm:h-112"
                 />

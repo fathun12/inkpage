@@ -20,9 +20,6 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const FETCH_MARGIN = "1200px 600px";
 // The video starts to play this far before it reaches the screen.
 const PLAY_MARGIN = "200px";
-// A video that is only near the screen waits until the page has loaded and been quiet this long (ms),
-// so it does not compete with the first paint. A video that can be seen does not wait.
-const IDLE_MS = 2000;
 
 // A silent video that loops. It costs nothing while nobody can see it:
 // far away it downloads nothing, near the screen it only fetches its first frame,
@@ -36,8 +33,7 @@ export function LazyVideo({ src, className, style, eager = false, buffer = false
   // Opens the first time wait is false and then stays open, so the video is not lost while its slide slides away.
   const [open, setOpen] = useState(!wait);
   if (!wait && !open) setOpen(true);
-  const [idle, setIdle] = useState(false);
-  const load = (eager || (near && (idle || shown))) && open;
+  const load = (eager || near) && open;
 
   useEffect(() => {
     const el = ref.current;
@@ -72,20 +68,6 @@ export function LazyVideo({ src, className, style, eager = false, buffer = false
       playWatch.disconnect();
     };
   }, []);
-
-  useEffect(() => {
-    if (eager) return;
-    let id = 0;
-    const arm = () => {
-      id = window.setTimeout(() => setIdle(true), IDLE_MS);
-    };
-    if (document.readyState === "complete") arm();
-    else window.addEventListener("load", arm, { once: true });
-    return () => {
-      window.clearTimeout(id);
-      window.removeEventListener("load", arm);
-    };
-  }, [eager]);
 
   useEffect(() => {
     const el = ref.current;
