@@ -13,6 +13,7 @@ import {
 } from "@/config/about-style";
 import { readFooter } from "@/config/footer-style";
 import { readTopBar } from "@/config/topbar-style";
+import { readHeroBg } from "@/config/hero-bg";
 import { readHeaderBg } from "@/config/header-bg";
 import { readShopPage } from "@/config/shop-page-style";
 import { readGalleryPage } from "@/config/gallery-page-style";
@@ -370,6 +371,7 @@ export async function updateAppearanceAction(formData: FormData): Promise<void> 
         aboutOrder: readAboutOrder(parseJson(field(formData, "site_about_order"))),
         footer: readFooter(parseJson(field(formData, "site_footer"))),
         topBar: readTopBar(parseJson(field(formData, "site_top_bar"))),
+        heroBg: readHeroBg(parseJson(field(formData, "site_hero_bg"))),
         headerBg: readHeaderBg(parseJson(field(formData, "site_header_bg"))),
         shopPage: readShopPage(parseJson(field(formData, "site_shop_page"))),
         galleryPage: readGalleryPage(parseJson(field(formData, "site_gallery_page"))),

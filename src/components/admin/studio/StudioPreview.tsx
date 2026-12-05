@@ -760,6 +760,7 @@ export function StudioPreview({
             seconds={draft.style.heroSeconds}
             autoplay={autoplay}
             gray={draft.style.heroGray}
+            bg={draft.style.heroBg}
             credits={site.credits}
           >
             {site.intro.enabled && site.intro.headlines.length > 0 && (

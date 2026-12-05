@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AboutControls } from "@/components/admin/studio/AboutControls";
 import { BandControls, FooterControls } from "@/components/admin/studio/FooterControls";
 import { TopBarControls } from "@/components/admin/studio/TopBarControls";
+import { HeroBgControls } from "@/components/admin/studio/HeroBgControls";
 import { HeaderBgControls } from "@/components/admin/studio/HeaderBgControls";
 import { ShopSectionControls } from "@/components/admin/studio/ShopPageControls";
 import { GalleryPageControls } from "@/components/admin/studio/GalleryPageControls";
@@ -2098,6 +2099,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_index_zoom" value={draft.style.indexZoom} />
       <input type="hidden" name="site_density" value={draft.style.density} />
       <input type="hidden" name="site_hero_motion" value={JSON.stringify(draft.style.heroMotion)} />
+      <input type="hidden" name="site_hero_bg" value={JSON.stringify(draft.style.heroBg)} />
       <input type="hidden" name="site_project_size" value={draft.style.projectSize} />
       <input type="hidden" name="site_sections" value={JSON.stringify(draft.style.sections)} />
       <input type="hidden" name="site_order" value={JSON.stringify(draft.style.order)} />
@@ -2748,6 +2750,12 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 />
               ))}
             </div>
+          </Section>
+          <Section title="Hero background" onReset={() => setStyle({ heroBg: siteStyleDefaults.heroBg })}>
+            <HeroBgControls
+              value={draft.style.heroBg}
+              onChange={(patch) => setStyle({ heroBg: { ...draft.style.heroBg, ...patch } })}
+            />
           </Section>
 
           <Section

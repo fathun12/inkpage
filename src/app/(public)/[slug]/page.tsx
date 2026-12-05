@@ -424,6 +424,7 @@ export default async function HomePage({ params }: Props) {
         seconds={style.heroSeconds}
         autoplay={autoplay}
         gray={style.heroGray}
+        bg={style.heroBg}
         credits={site.credits}
       >
         {site.intro.enabled && site.intro.headlines.length > 0 && (

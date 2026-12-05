@@ -113,6 +113,7 @@ import {
 } from "@/config/about-style";
 import { footerDefaults, readFooter, type FooterStyle } from "@/config/footer-style";
 import { readTopBar, topBarDefaults, type TopBarStyle } from "@/config/topbar-style";
+import { heroBgDefaults, readHeroBg, type HeroBg } from "@/config/hero-bg";
 import { headerBgDefaults, readHeaderBg, type HeaderBg } from "@/config/header-bg";
 import { readShopPage, shopPageDefaults, type ShopPageStyle } from "@/config/shop-page-style";
 import { galleryPageDefaults, readGalleryPage, type GalleryPageStyle } from "@/config/gallery-page-style";
@@ -341,6 +342,7 @@ export type SiteStyle = {
   aboutOrder: AboutSectionId[];
   footer: FooterStyle;
   topBar: TopBarStyle;
+  heroBg: HeroBg;
   headerBg: HeaderBg;
   shopPage: ShopPageStyle;
   galleryPage: GalleryPageStyle;
@@ -508,6 +510,7 @@ export const siteStyleDefaults: SiteStyle = {
   aboutOrder: [...aboutSectionIds],
   footer: footerDefaults,
   topBar: topBarDefaults,
+  heroBg: heroBgDefaults,
   headerBg: headerBgDefaults,
   shopPage: shopPageDefaults,
   galleryPage: galleryPageDefaults,
@@ -685,6 +688,7 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     aboutOrder: readAboutOrder(r.aboutOrder),
     footer: readFooter(r.footer),
     topBar: readTopBar(r.topBar),
+    heroBg: readHeroBg(r.heroBg),
     headerBg: readHeaderBg(r.headerBg),
     shopPage: readShopPage(r.shopPage),
     galleryPage: readGalleryPage(r.galleryPage),

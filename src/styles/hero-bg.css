@@ -1,0 +1,8 @@
+/* INKPAGE: animation layer of the hero (HeroBg.tsx). The color behind it and the text color are set on the hero
+   itself (Hero.tsx). The animations read them as "base" (--fb-color) and "ink" (the text color). */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
