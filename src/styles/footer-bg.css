@@ -22,3 +22,9 @@
   overflow: hidden;
   pointer-events: none;
 }
+
+/* Animated: the letters of the big name mix with the animation behind them. On the flat part of the footer the
+   letters keep their color; where a line or a color of the animation passes, it shows through the letters. */
+.sf-top[data-mode="animated"] .bn-line {
+  mix-blend-mode: difference;
+}
