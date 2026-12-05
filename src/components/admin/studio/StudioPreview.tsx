@@ -596,6 +596,7 @@ export function StudioPreview({
       nav={nav}
       modeControl={{ value: mode, onChange: setMode }}
       layout={draft.style.footer}
+      media={site.footerMedia}
       news={{
         items: site.news,
         seconds: draft.style.heroSeconds,

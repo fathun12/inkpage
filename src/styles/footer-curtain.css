@@ -9,7 +9,7 @@
 }
 
 /* Pinned: FooterCurtain.tsx sets data-curtain="on". The footer stays in the flow after the page and is sticky at the
-   bottom of the screen, behind the page; the page slides up over it.
+   bottom of the screen, behind the page; the page slides up over it. The footer is as tall as its content.
    --fc-h      = height of the footer
    --fc-bottom = 0 for a footer that fits the screen; negative for a taller one: its top is pinned just under the
                  bar, the page opens one screen of it, and the rest scrolls as usual
@@ -18,7 +18,8 @@
 .footer-curtain[data-curtain="on"] {
   display: block;
   position: relative;
-  /* What shows behind the rounded corners of the page: the color of the top part of the footer. */
+  /* What shows behind the rounded corners of the page: the color of the top part of the footer
+     (footer-bg.css changes it when the footer background is Secondary). */
   background: var(--c-tertiary);
 }
 
@@ -67,36 +68,12 @@
   z-index: 0;
 }
 
-/* Pinned: the footer is at least one screen tall (minus the bar), so everything shows at once: the columns on top,
-   the big name at the bottom against the black band, and the band last. Nothing needs to scroll on after the curtain
-   is open. A footer that cannot fit (very short screen) grows and keeps the scroll-on behavior above.
-   The classes sf, sf-top, sf-wrap are in SiteFooter.tsx; bn-slot is the box of the big name under the columns. */
-.footer-curtain[data-curtain="on"] .sf {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100svh - var(--fc-room, 64px));
-}
-.footer-curtain[data-curtain="on"] .sf-top {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-}
-.footer-curtain[data-curtain="on"] .sf-wrap {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  width: 100%;
-}
-.footer-curtain[data-curtain="on"] .bn-slot {
-  margin-top: auto;
-}
-
-/* Pinned: less room above the columns, Explore in two columns (shorter), and the big name close to the columns,
-   so the name can be as large as the screen allows. Standard is not touched (the selector needs data-curtain="on"). */
+/* Pinned: less room above the columns, Explore in groups (Pages, Writing, Product) side by side, and the big name
+   close to the columns, so the name can be as large as the screen allows. Standard is not touched (the selector
+   needs data-curtain="on"). */
 .footer-curtain[data-curtain="on"] .sf-top {
   padding-top: 2rem;
 }
-/* Explore in groups (Pages, Writing, Product): side by side, so the column stays short. */
 .sf-groups {
   display: flex;
   flex-wrap: wrap;

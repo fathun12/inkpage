@@ -44,6 +44,7 @@ const slotMax = {
   sitepage2: 1,
   shopgallery: siteLimits.gallery,
   gallerypage: siteLimits.galleryPhotos,
+  footerbg: 1,
 } as const;
 type Slot = keyof typeof slotMax;
 
@@ -56,7 +57,7 @@ const tabSlots: Record<PagesTab, Slot[]> = {
   about: ["about", "steam"],
   shop: ["sitepage", "sitepage2", "shopgallery", "medialink", ...bannerSlots],
   gallery: ["gallerypage"],
-  footer: [],
+  footer: ["footerbg"],
 };
 
 function slotLabel(slot: Slot): string {
@@ -69,6 +70,7 @@ function slotLabel(slot: Slot): string {
   if (slot === "sitepage2") return "The second site-page media";
   if (slot === "shopgallery") return "The Shop gallery";
   if (slot === "gallerypage") return "The Gallery page";
+  if (slot === "footerbg") return "The footer background media";
   if (slot.startsWith("banner")) return `The media of banner slide ${Number(slot.slice(6)) + 1}`;
   return "The About photo";
 }
@@ -264,6 +266,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     sitepage2: one(old.shopPage.siteMedia2),
     shopgallery: old.shopPage.gallery,
     gallerypage: old.galleryPage.photos,
+    footerbg: one(old.footerMedia),
   };
   const lists: Partial<Record<Slot, string[]>> = {};
   for (const slot of tabSlots[tab]) {
@@ -513,6 +516,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
   }
   if (tab === "footer") {
     next.footerNote = v.footer_note ?? null;
+    next.footerMedia = got("footerbg")[0] ?? null;
     const email = v.contact_email ?? null;
     if (email && !emailAddress(email)) return abort("The email address is not valid. Example: name@example.com");
     next.contactEmail = email;

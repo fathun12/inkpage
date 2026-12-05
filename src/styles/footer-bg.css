@@ -1,0 +1,24 @@
+/* Background of the footer. Used by SiteFooter.tsx (.sf-top) and FooterBg.tsx (.fb-layer). Plain CSS.
+   --fb-color = the flat color of the upper part. The big name and the column text start their shade from it,
+   and the animations read it too. The real background color comes from the Tailwind classes in SiteFooter.tsx. */
+.sf-top {
+  --fb-color: var(--c-tertiary);
+}
+/* If the Secondary color has another variable name than --c-band, change it here (one place). */
+.sf-top[data-bg="secondary"] {
+  --fb-color: var(--c-band, var(--c-tertiary));
+}
+
+/* Pinned curtain: what shows behind the rounded corners of the page follows the footer color. */
+.footer-curtain[data-curtain="on"]:has(.sf-top[data-bg="secondary"]) {
+  background: var(--c-band, var(--c-tertiary));
+}
+
+/* Layer for an animation (Animated): behind the text, never catches the pointer. */
+.fb-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}

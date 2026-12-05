@@ -87,6 +87,7 @@ export default async function SiteLayout({ children, params }: Props) {
             whatsapp={site.whatsapp}
             nav={nav}
             layout={style.footer}
+            media={site.footerMedia}
             news={{
               items: site.news,
               seconds: style.heroSeconds,

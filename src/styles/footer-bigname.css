@@ -4,7 +4,7 @@
 
 /* What the color "Darker shade" starts from. Footer backgrounds (Phase 64d) can set this to their own color. */
 .bn {
-  --bn-base: var(--c-tertiary);
+  --bn-base: var(--fb-color, var(--c-tertiary));
   /* BigName.tsx sets --bn-cut (the height that is shown) and --bn-o (room above the letters, so a bouncing letter is
      not cut). The box grows up by --bn-o and the margins take it back: the name stays where it was. */
   padding-top: var(--bn-o, 0em);
@@ -46,6 +46,14 @@
         )
         c h
     );
+  }
+}
+
+/* Color "Tone on tone" (like a watermark): the footer color itself, only a little darker (light background) or a
+   little lighter (dark background). Same light or dark test as "Darker shade". */
+@supports (color: oklch(from red l c h)) and (width: round(down, 5px, 2px)) {
+  .bn[data-color="tonal"] .bn-line {
+    color: oklch(from var(--bn-base) calc(l + 0.07 - 0.15 * min(1, round(down, l * 2, 1))) c h);
   }
 }
 
@@ -124,4 +132,13 @@
     opacity: 1 !important;
     transition: none !important;
   }
+}
+
+/* Reveal Once: going to the hidden state never animates. The name is hidden only while the footer is fully covered,
+   so nobody sees it, and it never slides down. Only the way in (hidden to shown) has motion. */
+.bn[data-reveal-by="once"][data-bn="out"],
+.bn[data-reveal-by="once"][data-bn="out"] * {
+  transition: none !important;
+  transition-delay: 0s !important;
+  animation: none !important;
 }

@@ -20,7 +20,9 @@ type Props = {
 const textAlign: Record<FooterAlign, string> = { left: "text-left", center: "text-center", right: "text-right" };
 
 // Reveal Once: it starts when this part of the name is lit by the screen (0.2 = 20 percent).
+// With the Pinned curtain it starts almost at once, as soon as the curtain uncovers the name.
 const GATE = 0.2;
+const GATE_PINNED = 0.04;
 // Reveal Follows the scroll: seconds the shown value needs to catch up with the scroll (same idea as SmoothScroll).
 const TAU = 0.16;
 // Room above the letters, in em: a letter that bounces past its place (letter by letter) is not cut at the top.
@@ -52,9 +54,9 @@ export function BigName({ text, above, align, look, pinned }: Props) {
     const colsEl = topEl?.querySelector<HTMLElement>(".ft") ?? null;
     const bandEl = boxEl.closest("footer")?.lastElementChild ?? null;
 
-    // Height of the box that shows the name, in em. Auto: the numbers of the config. 100, 50 or 30 percent: measured
-    // from the real letters (the top of the tallest letter down to the baseline), so the same part of the letters shows
-    // in every font. If the browser cannot measure, the numbers of the config are used.
+    // Height of the box that shows the name, in em. Auto: the numbers of the config. 100, 70, 50 or 30 percent:
+    // measured from the real letters (the top of the tallest letter down to the baseline), so the same part of the
+    // letters shows in every font. If the browser cannot measure, the numbers of the config are used.
     let boxEm = cut;
     const measureBox = () => {
       boxEm = cut;
@@ -70,7 +72,8 @@ export function BigName({ text, above, align, look, pinned }: Props) {
           if (up > 0 && fa > 0) {
             // The line is 1em tall: the baseline stands this far from the top of the box.
             const base = (1 - (fa + fd)) / 2 + fa;
-            boxEm = Math.max(0.1, base - up + up * bigNameShowRatio[mode]);
+            // 100 percent also keeps the little overshoot of round letters below the baseline.
+            boxEm = Math.max(0.1, base - up + up * bigNameShowRatio[mode] + (mode === "full" ? 0.03 : 0));
           }
         }
       }
@@ -138,8 +141,7 @@ export function BigName({ text, above, align, look, pinned }: Props) {
     const sizeWatch = new ResizeObserver(() => fit());
     if (colsEl) sizeWatch.observe(colsEl);
     if (bandEl) sizeWatch.observe(bandEl);
-    // FooterCurtain turns the curtain on after this effect has run: fit again when it does.
-    // The reveal check below sets this; it runs again when the curtain turns on.
+    // FooterCurtain turns the curtain on after this effect has run: fit again and check the reveal again when it does.
     let poke = () => {};
     const curtainWatch = new MutationObserver(() => {
       fit();
@@ -160,7 +162,6 @@ export function BigName({ text, above, align, look, pinned }: Props) {
       if (rect.height <= 0) return 0;
       const curtain = boxEl.closest<HTMLElement>('.footer-curtain[data-curtain="on"]');
       // Pinned, but the curtain is not on yet (FooterCurtain switches it on right after this mounts): nothing is lit.
-      // Without this the name counted as lit at once and the whole reveal played at page load, behind the page.
       if (!curtain && pinned) return 0;
       if (curtain) {
         const page = curtain.querySelector<HTMLElement>(":scope > .footer-curtain-page");
@@ -174,24 +175,44 @@ export function BigName({ text, above, align, look, pinned }: Props) {
       if (reduce.matches) {
         boxEl.setAttribute("data-bn", "in");
       } else {
-        // Lit enough: shown. Covered completely again (the curtain is shut): hidden again at once, so it plays again
-        // the next time it opens. In between (the curtain is closing) it stays shown. It keeps listening.
+        // Scrolling down: the name rises as soon as it is uncovered. Scrolling up: it stays (it does not go down).
+        // Covered completely (the curtain is shut): hidden again at once, so it rises again the next time it opens.
+        const gate = pinned ? GATE_PINNED : GATE;
+        // Pinned curtain: the curtain says by itself how open it is (--fc-open, 0 = fully shut). The name hides only
+        // at 0 and rises again as soon as the curtain opens a little. Scrolling up never hides it before the curtain is shut.
+        const curtainOpen = (): number | null => {
+          const c = boxEl.closest<HTMLElement>('.footer-curtain[data-curtain="on"]');
+          if (!c) return null;
+          const v = parseFloat(getComputedStyle(c).getPropertyValue("--fc-open"));
+          return Number.isFinite(v) ? v : null;
+        };
         const check = () => {
-          const lit = read();
+          const lit = curtainOpen() ?? read();
           const now = boxEl.getAttribute("data-bn");
-          if (lit >= GATE) {
-            if (now !== "in") boxEl.setAttribute("data-bn", "in");
+          if (lit >= gate) {
+            if (now !== "in") {
+              // Commit the hidden state first, so the way in always animates.
+              void boxEl.offsetHeight;
+              boxEl.setAttribute("data-bn", "in");
+            }
           } else if (lit <= 0 && now !== "out") {
             boxEl.setAttribute("data-bn", "out");
           }
         };
-        window.addEventListener("scroll", check, { passive: true });
-        window.addEventListener("resize", check);
+        // Checked one frame after the scroll, so --fc-open (set by FooterCurtain on the same scroll) is already new.
+        let raf = 0;
+        const later = () => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(check);
+        };
+        window.addEventListener("scroll", later, { passive: true });
+        window.addEventListener("resize", later);
         poke = check;
         check();
         cleanups.push(() => {
-          window.removeEventListener("scroll", check);
-          window.removeEventListener("resize", check);
+          cancelAnimationFrame(raf);
+          window.removeEventListener("scroll", later);
+          window.removeEventListener("resize", later);
         });
       }
     } else if (reduce.matches) {

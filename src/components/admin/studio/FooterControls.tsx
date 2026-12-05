@@ -32,6 +32,7 @@ import {
   type TopBarItem,
 } from "@/config/topbar-style";
 import { BigNameControls } from "./footer/BigNameControls";
+import { BackgroundControls } from "./footer/BackgroundControls";
 import { CurtainControls } from "./footer/CurtainControls";
 import { LinkControls } from "./footer/LinkControls";
 import { TextControls } from "./footer/TextControls";
@@ -75,6 +76,8 @@ export function FooterControls({ value, onChange }: Props) {
         value={value.curtain}
         onChange={(patch) => onChange({ curtain: { ...value.curtain, ...patch } })}
       />
+
+      <BackgroundControls value={value.bg} onChange={(patch) => onChange({ bg: { ...value.bg, ...patch } })} />
 
       <div className="flex flex-col gap-3 border-t border-line pt-4">
         <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Columns</span>

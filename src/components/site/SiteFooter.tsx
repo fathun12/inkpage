@@ -14,10 +14,13 @@ import { siteConfig } from "@/config/site";
 import type { SocialItem } from "@/types/block";
 import { NewsTicker, type NewsProps } from "./NewsBar";
 import { BigName } from "./footer/BigName";
+import { FooterBg } from "./footer/FooterBg";
+import { FooterMedia } from "./footer/FooterMedia";
 import { LinkText, linkClass } from "./footer/link-effects";
 import { Reveal } from "./Reveal";
 import { ThemeSwitch, type Mode } from "./ThemeSwitch";
 import { WhatsAppLink } from "./WhatsAppLink";
+import "@/styles/footer-bg.css";
 import "@/styles/footer-text.css";
 
 type NavItem = { label: string; href: string };
@@ -36,6 +39,8 @@ type Props = {
   news?: NewsProps;
   // Layout of the footer (Customize). Left out = the original look.
   layout?: FooterStyle;
+  // The picture, GIF or video behind the footer (shown when Background = Media). Left out = none.
+  media?: string | null;
 };
 
 const heading = "text-sm font-semibold opacity-80";
@@ -70,6 +75,7 @@ export function SiteFooter({
   modeControl,
   news,
   layout = footerDefaults,
+  media = null,
 }: Props) {
   const hasNote = Boolean(name || bio || note);
   const hasNav = nav.length > 0;
@@ -161,7 +167,14 @@ export function SiteFooter({
   return (
     <footer className="sf">
       {/* Upper part: the Tertiary color. */}
-      <div className="sf-top bg-tertiary px-5 pt-14 text-tertiary-ink sm:px-8 sm:pt-20">
+      <div
+        data-bg={layout.bg.source}
+        className={`sf-top relative isolate px-5 pt-14 sm:px-8 sm:pt-20 ${
+          layout.bg.source === "secondary" ? "bg-band text-band-ink" : "bg-tertiary text-tertiary-ink"
+        }`}
+      >
+        <FooterBg bg={layout.bg} />
+        {layout.bg.mode === "media" && media && <FooterMedia url={media} />}
         <div className={`${wrap} sf-wrap`}>
           {above && bigName}
           <div

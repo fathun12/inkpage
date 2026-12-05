@@ -27,13 +27,15 @@ export const bigNameCut: Record<BigNameFont, { below: number; above: number }> =
 };
 
 // How much of the height of the letters shows (the rest is hidden behind the band). Auto = as before: the band cuts
-// the name under the columns, the whole name shows above them and with the Pinned curtain.
-export const bigNameShows = ["auto", "full", "half", "third"] as const;
+// the name under the columns, the whole name shows above them and with the Pinned curtain. The footer is as tall as
+// what shows, so a smaller part gives a shorter footer.
+export const bigNameShows = ["auto", "full", "seventy", "half", "third"] as const;
 export type BigNameShow = (typeof bigNameShows)[number];
 
 export const bigNameShowLabels: Record<BigNameShow, string> = {
   auto: "Auto",
   full: "100%",
+  seventy: "70%",
   half: "50%",
   third: "30%",
 };
@@ -41,15 +43,14 @@ export const bigNameShowLabels: Record<BigNameShow, string> = {
 export const bigNameShowHints: Record<BigNameShow, string> = {
   auto: "As before: the band cuts the name a little.",
   full: "The whole height of the letters shows.",
+  seventy: "The upper 70 percent of the letters shows.",
   half: "Only the upper half of the letters shows.",
   third: "Only the upper 30 percent of the letters shows.",
 };
 
-export const bigNameShowRatio = { full: 1, half: 0.5, third: 0.3 } as const;
+export const bigNameShowRatio = { full: 1, seventy: 0.7, half: 0.5, third: 0.3 } as const;
 
-// Height of the box that shows the name, in em. The numbers of bigNameCut are used to find where the letters start
-// and how tall they are ("below" shows about 86 percent of the letters, "above" shows all of them).
-// If 50% or 30% looks off for a font, change its numbers in bigNameCut.
+// Height of the box that shows the name, in em. Only a fallback: the page measures the real letters (BigName.tsx).
 export function bigNameBox(font: BigNameFont, place: "above" | "below", show: BigNameShow): number {
   const cut = bigNameCut[font];
   if (show === "auto") return cut[place];
@@ -69,14 +70,14 @@ export const bigNameSplitHints: Record<BigNameSplit, string> = {
   letters: "Each letter rises one after another and bounces a little, softly. The letters lose their pairing (kerning) a little.",
 };
 
-// Once: it plays one time when the name is lit. Scroll: it follows the scroll, forward and backward.
+// Once: it plays when the footer shows the name. Scroll: it follows the scroll, forward and backward.
 export const bigNameReveals = ["once", "scroll"] as const;
 export type BigNameReveal = (typeof bigNameReveals)[number];
 
 export const bigNameRevealLabels: Record<BigNameReveal, string> = { once: "Once", scroll: "Follows the scroll" };
 
 export const bigNameRevealHints: Record<BigNameReveal, string> = {
-  once: "It plays one time when the footer shows the name (the original).",
+  once: "The name rises when the footer opens. Scrolling back up does not move it down: it hides only when the footer is fully shut, so it rises again the next time.",
   scroll:
     "It grows and fades back with your scroll, up and down, while the footer opens or closes. With Pinned curtain it follows the curtain.",
 };
@@ -92,16 +93,23 @@ export const bigNameFitHints: Record<BigNameFit, string> = {
   edge: "The name is made as large as needed to touch the left and the right of the screen. Align has no effect then.",
 };
 
-// Footer text: the color of the footer text (the original). Shade: a darker version of the footer background.
-export const bigNameColors = ["ink", "shade"] as const;
+// Footer text: the color of the other footer text (the original). Shade: a clearly darker version of the footer
+// background. Tonal: the footer background itself, only a little darker or lighter (quiet, like a watermark).
+export const bigNameColors = ["ink", "shade", "tonal"] as const;
 export type BigNameColor = (typeof bigNameColors)[number];
 
-export const bigNameColorLabels: Record<BigNameColor, string> = { ink: "Footer text", shade: "Darker shade" };
+export const bigNameColorLabels: Record<BigNameColor, string> = {
+  ink: "Footer text",
+  shade: "Darker shade",
+  tonal: "Tone on tone",
+};
 
 export const bigNameColorHints: Record<BigNameColor, string> = {
   ink: "The same color as the other footer text (the original).",
   shade:
     "A darker version of the footer background, found by itself (pink gives dark pink). On a dark footer it turns lighter so it stays readable. Old browsers keep the footer text color.",
+  tonal:
+    "The footer color itself, only a little darker (a light footer) or a little lighter (a dark footer), found by itself. Quiet, like a watermark. Old browsers keep the footer text color.",
 };
 
 export type BigNameStyle = {

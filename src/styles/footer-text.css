@@ -4,7 +4,7 @@
 /* What the color "Darker shade" starts from. Footer backgrounds (Phase 64d) can set this to their own color.
    Keep it equal to --bn-base in footer-bigname.css so the columns and the big name share one shade. */
 .ft {
-  --ft-base: var(--c-tertiary);
+  --ft-base: var(--fb-color, var(--c-tertiary));
 }
 
 /* The same rule as the big name: a light background gives a dark version of itself, a dark one a light version. */

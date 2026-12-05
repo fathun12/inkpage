@@ -1,5 +1,6 @@
 // Layout of the footer (Customize studio, page "Bars & footer"). Plain data. Stored inside profiles.site_style.
 import { bigNameDefaults, readBigName, type BigNameStyle } from "@/config/footer-bigname";
+import { footerBgDefaults, readFooterBg, type FooterBg } from "@/config/footer-bg";
 import { footerCurtainDefaults, readCurtain, type FooterCurtain } from "@/config/footer-curtain";
 import { footerLinksDefaults, readFooterLinks, type FooterLinks } from "@/config/footer-links";
 import { footerTextDefaults, readFooterText, type FooterText } from "@/config/footer-text";
@@ -122,6 +123,7 @@ export type FooterStyle = {
   brandSpot: FooterBrandSpot;
   band: FooterBand;
   curtain: FooterCurtain;
+  bg: FooterBg;
   bigName: BigNameStyle;
   links: FooterLinks;
   text: FooterText;
@@ -137,6 +139,7 @@ export const footerDefaults: FooterStyle = {
   brandSpot: "below",
   band: footerBandDefaults,
   curtain: footerCurtainDefaults,
+  bg: footerBgDefaults,
   bigName: bigNameDefaults,
   links: footerLinksDefaults,
   text: footerTextDefaults,
@@ -214,6 +217,7 @@ export function readFooter(raw: unknown): FooterStyle {
     brandSpot: readChoice(r.brandSpot, footerBrandSpots, d.brandSpot),
     band: readBand(r.band),
     curtain: readCurtain(r.curtain),
+    bg: readFooterBg(r.bg),
     bigName: readBigName(r.bigName),
     links: readFooterLinks(r.links),
     text: readFooterText(r.text),
