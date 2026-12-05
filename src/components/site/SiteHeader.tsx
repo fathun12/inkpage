@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { headerTabsDefaults, type HeaderTabs } from "@/config/header-tabs";
+import { TabText, tabClass } from "./header/TabText";
 
 type Props = {
   brand: string;
@@ -12,11 +14,13 @@ type Props = {
   overlay?: boolean;
   // The Shop page has a site-page (a media strip at the top), so its header is transparent over it like on Home.
   shopOverlay?: boolean;
+  // Hover and click effect of the menu tabs (Customize, Top bar, Menu tabs). Left out = the original look.
+  tabs?: HeaderTabs;
 };
 
 // The brand is the username. On Home, at the very top of the page, the bar is transparent over the hero
 // and the brand is big. Scrolling down makes it a normal bar again. Other pages always use the normal bar.
-export function SiteHeader({ brand, home, items, overlay, shopOverlay = false }: Props) {
+export function SiteHeader({ brand, home, items, overlay, shopOverlay = false, tabs = headerTabsDefaults }: Props) {
   const pathname = usePathname();
   // On the main domain the owner's name is not in the address (/projects, not /zdtzer0/projects).
   // Cutting the name off both sides lets the same check work on both kinds of address.
@@ -69,11 +73,11 @@ export function SiteHeader({ brand, home, items, overlay, shopOverlay = false }:
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   style={{ "--i": i } as CSSProperties}
-                  className={`site-nav-item border-b pb-0.5 transition-opacity duration-(--dur-base) ${
+                  className={`site-nav-item ${tabClass(tabs)} border-b pb-0.5 transition-opacity duration-(--dur-base) ${
                     active ? "border-accent" : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
-                  {item.label}
+                  <TabText tabs={tabs} text={item.label} />
                 </Link>
               );
             })}

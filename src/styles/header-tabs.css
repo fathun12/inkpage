@@ -1,0 +1,28 @@
+/* Click "Jelly" of the header tabs. Used by components/site/header/TabText.tsx. Pure CSS, no script.
+   Pressing squashes the text at once; letting go springs it back with a soft wobble (the transition back to normal
+   overshoots and settles). Only the text (.hj-t) moves, not the tab, so the entrance motion of the tab is untouched.
+   Change the scale below for a stronger or softer squash, or the numbers in linear() for more or less wobble. */
+.hj-t {
+  display: inline-block;
+  transform-origin: 50% 70%;
+  transition: transform 700ms cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .hj-t {
+    transition-timing-function: linear(
+      0, 0.45 6%, 1 13%, 1.22 20%, 1.18 26%, 0.92 38%, 0.88 44%, 1.05 58%, 1.07 63%, 0.98 76%, 1.01 88%, 1
+    );
+  }
+}
+.hj:active .hj-t {
+  transform: scale(1.14, 0.84);
+  transition: transform 90ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hj-t,
+  .hj:active .hj-t {
+    transform: none;
+    transition: none;
+  }
+}

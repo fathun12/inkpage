@@ -1,4 +1,5 @@
 // Settings of the thin bar at the very top (news, clock, countdown). Plain data. Stored in profiles.site_style.
+import { headerTabsDefaults, readHeaderTabs, type HeaderTabs } from "@/config/header-tabs";
 import { readChoice } from "@/config/layout";
 
 export const topBarModes = ["centered", "full"] as const;
@@ -48,6 +49,8 @@ export type TopBarStyle = {
   motion: TopBarMotion;
   ms: number;
   seconds: number;
+  // Hover and click effect of the menu tabs of the header (config/header-tabs.ts).
+  tabs: HeaderTabs;
 };
 
 export const topBarDefaults: TopBarStyle = {
@@ -57,6 +60,7 @@ export const topBarDefaults: TopBarStyle = {
   motion: "slide",
   ms: 700,
   seconds: 0,
+  tabs: headerTabsDefaults,
 };
 
 function obj(v: unknown): Record<string, unknown> {
@@ -90,5 +94,6 @@ export function readTopBar(raw: unknown): TopBarStyle {
     motion: readChoice(r.motion, topBarMotions, d.motion),
     ms: num(r.ms, topBarRanges.ms, d.ms),
     seconds: num(r.seconds, topBarRanges.seconds, d.seconds),
+    tabs: readHeaderTabs(r.tabs),
   };
 }

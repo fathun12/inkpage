@@ -10,6 +10,7 @@ import {
   type TopBarItem,
   type TopBarStyle,
 } from "@/config/topbar-style";
+import { HeaderTabControls } from "./header/HeaderTabControls";
 
 type Props = { value: TopBarStyle; onChange: (patch: Partial<TopBarStyle>) => void; idPrefix?: string };
 
@@ -145,6 +146,8 @@ export function TopBarControls({ value, onChange, idPrefix = "ui_topbar" }: Prop
           />
         </div>
       </div>
+
+      <HeaderTabControls value={value.tabs} onChange={(p) => onChange({ tabs: { ...value.tabs, ...p } })} />
     </>
   );
 }
