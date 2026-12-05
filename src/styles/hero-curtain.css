@@ -50,3 +50,10 @@
     transition: none;
   }
 }
+
+/* Animated hero: Chrome and Edge skip drawing the part of the hero they think the page covers, and place that part
+   wrongly (a black band). A page that is not fully opaque is never treated as a cover. 0.999 looks the same.
+   Same fix as the footer (footer-curtain.css). Not tied to a class name, so it holds for every animation. */
+.hero-curtain[data-hc="pinned"] > .hero-curtain-page {
+  opacity: 0.999;
+}
