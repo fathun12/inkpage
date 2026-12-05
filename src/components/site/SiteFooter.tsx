@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   footerDefaults,
   footerSlots,
@@ -92,7 +92,10 @@ export function SiteFooter({
     explore: hasNav ? (
       <nav aria-label="Footer" className={`flex flex-col gap-4 ${boxAlign[layout.align.explore]}`}>
         <p className={heading}>Explore</p>
-        <ul className={`flex flex-col gap-2.5 ${boxAlign[layout.align.explore]}`}>
+        <ul
+          className={`sf-explore flex flex-col gap-2.5 ${boxAlign[layout.align.explore]}`}
+          style={{ "--ex-rows": Math.ceil(nav.length / 2) } as CSSProperties}
+        >
           {nav.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className={link}>
@@ -138,7 +141,15 @@ export function SiteFooter({
 
   const above = layout.brandSpot === "above";
   // The name, very large (the username). Below the columns it is cut off by the band. Decorative.
-  const bigName = <BigName text={brand} above={above} align={layout.brandAlign} look={layout.bigName} />;
+  const bigName = (
+    <BigName
+      text={brand}
+      above={above}
+      align={layout.brandAlign}
+      look={layout.bigName}
+      pinned={layout.curtain.mode === "pinned"}
+    />
+  );
 
   return (
     <footer className="sf">

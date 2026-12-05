@@ -90,3 +90,19 @@
 .footer-curtain[data-curtain="on"] .bn-slot {
   margin-top: auto;
 }
+
+/* Pinned: less room above the columns, Explore in two columns (shorter), and the big name close to the columns,
+   so the name can be as large as the screen allows. Standard is not touched (the selector needs data-curtain="on"). */
+.footer-curtain[data-curtain="on"] .sf-top {
+  padding-top: 2rem;
+}
+.footer-curtain[data-curtain="on"] .sf-explore {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--ex-rows, 4), auto);
+  column-gap: 3rem;
+  row-gap: 0.625rem;
+}
+.footer-curtain[data-curtain="on"] .bn[data-place="below"] {
+  margin-top: calc(0.75rem - var(--bn-o, 0em));
+}

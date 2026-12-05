@@ -13,6 +13,8 @@ type Props = {
   above: boolean;
   align: FooterAlign;
   look: BigNameStyle;
+  // The footer is a Pinned curtain: the whole name shows (the band does not cut it) and it is sized to fit one screen.
+  pinned: boolean;
 };
 
 const textAlign: Record<FooterAlign, string> = { left: "text-left", center: "text-center", right: "text-right" };
@@ -32,11 +34,12 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 // The big name of the footer. Decorative. Wrapped in Reveal so Blur reveal still works on it; its own motion
 // (Once or Follows the scroll) is handled here, because with the Pinned curtain the footer is always "on the screen",
 // hidden behind the page, so Reveal alone would play the motion before anyone can see it.
-export function BigName({ text, above, align, look }: Props) {
+export function BigName({ text, above, align, look, pinned }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const letters = Array.from(text);
-  const cut = bigNameCut[look.font][above ? "above" : "below"];
+  const whole = above || pinned;
+  const cut = bigNameCut[look.font][whole ? "above" : "below"];
 
   useEffect(() => {
     const boxEl = box.current;
@@ -57,7 +60,7 @@ export function BigName({ text, above, align, look }: Props) {
       }
       const room = parseFloat(getComputedStyle(curtainEl).getPropertyValue("--fc-room")) || 64;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const gap = rem * (matchMedia("(min-width: 640px)").matches ? 6 : 4);
+      const gap = rem * 0.75;
       const pad = parseFloat(getComputedStyle(topEl).paddingTop) || 0;
       const left =
         window.innerHeight -
@@ -110,7 +113,12 @@ export function BigName({ text, above, align, look }: Props) {
     if (colsEl) sizeWatch.observe(colsEl);
     if (bandEl) sizeWatch.observe(bandEl);
     // FooterCurtain turns the curtain on after this effect has run: fit again when it does.
-    const curtainWatch = new MutationObserver(() => fit());
+    // The reveal check below sets this; it runs again when the curtain turns on.
+    let poke = () => {};
+    const curtainWatch = new MutationObserver(() => {
+      fit();
+      poke();
+    });
     if (curtainEl) curtainWatch.observe(curtainEl, { attributes: true, attributeFilter: ["data-curtain"] });
     cleanups.push(() => {
       window.removeEventListener("resize", onResize);
@@ -125,6 +133,9 @@ export function BigName({ text, above, align, look }: Props) {
       const rect = boxEl.getBoundingClientRect();
       if (rect.height <= 0) return 0;
       const curtain = boxEl.closest<HTMLElement>('.footer-curtain[data-curtain="on"]');
+      // Pinned, but the curtain is not on yet (FooterCurtain switches it on right after this mounts): nothing is lit.
+      // Without this the name counted as lit at once and the whole reveal played at page load, behind the page.
+      if (!curtain && pinned) return 0;
       if (curtain) {
         const page = curtain.querySelector<HTMLElement>(":scope > .footer-curtain-page");
         const edge = page ? page.getBoundingClientRect().bottom : window.innerHeight;
@@ -145,6 +156,7 @@ export function BigName({ text, above, align, look }: Props) {
         };
         window.addEventListener("scroll", check, { passive: true });
         window.addEventListener("resize", check);
+        poke = check;
         check();
         cleanups.push(() => {
           window.removeEventListener("scroll", check);
@@ -173,6 +185,7 @@ export function BigName({ text, above, align, look }: Props) {
       };
       window.addEventListener("scroll", wake, { passive: true });
       window.addEventListener("resize", wake);
+      poke = wake;
       wake();
       cleanups.push(() => {
         cancelAnimationFrame(frame);
@@ -184,7 +197,7 @@ export function BigName({ text, above, align, look }: Props) {
     return () => {
       for (const stop of cleanups) stop();
     };
-  }, [above, cut, look.fit, look.font, look.reveal, look.split, text]);
+  }, [above, cut, pinned, look.fit, look.font, look.reveal, look.split, text]);
 
   return (
     <Reveal variant="still" className={above ? undefined : "bn-slot"}>
