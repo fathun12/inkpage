@@ -134,10 +134,10 @@ function Stack({
   crop,
 }: Shape & { slide?: { seconds: number; autoplay: boolean }; ratio: StackRatio; crop: number }) {
   // With slide (Stack slide): the same project, one per screen, sliding by itself.
-  const items = entries.map((e, i) => (
+  const items = entries.map((e) => (
         <li key={e.block.id} className={slide ? "w-full shrink-0 snap-start" : undefined}>
           <Reveal variant="still">
-            <Frame entry={{ ...e, main: e.stack }} eager={i === 0} style={stackFrame(height, ratio, crop)} />
+            <Frame entry={{ ...e, main: e.stack }} eager={false} style={stackFrame(height, ratio, crop)} />
           </Reveal>
           <Reveal delay={100}>
             <div className="mt-6 grid gap-5 px-5 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12">
@@ -169,7 +169,7 @@ function Split({ entries, height }: Shape) {
         <li key={e.block.id}>
           <div className="grid md:grid-cols-2">
             <Reveal variant="still" className={i % 2 === 1 ? "md:order-2" : undefined}>
-              <Frame entry={e} eager={i === 0} className={ratio} style={style} />
+              <Frame entry={e} eager={false} className={ratio} style={style} />
             </Reveal>
             <Reveal delay={100} className="flex flex-col justify-center px-5 py-10 sm:px-8 md:px-14 md:py-16">
               <Title entry={e} className="text-3xl sm:text-4xl" />
@@ -193,10 +193,10 @@ function Filmstrip({
 }: Shape & { slide: { seconds: number; autoplay: boolean } }) {
   return (
     <MediaSlider count={entries.length} seconds={slide.seconds} autoplay={slide.autoplay} inset>
-      {entries.map((e, i) => (
+      {entries.map((e) => (
         <li key={e.block.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[31%]">
           <Reveal variant="still">
-            <Frame entry={e} eager={i === 0} style={frame(height, "3 / 4")} />
+            <Frame entry={e} eager={false} style={frame(height, "3 / 4")} />
             <div className="pt-4">
               <Title entry={e} className="text-xl sm:text-2xl" />
               <div className="mt-2">
@@ -271,7 +271,7 @@ function Sheet({ entries, height, arrive }: Shape & { arrive: RowArrive }) {
       {entries.map((e, i) => (
         <li key={e.block.id} className="min-w-0">
           <Reveal variant="still" delay={Math.min(i, 5) * 80}>
-            <Tile entry={e} className={`${ratio} ${rowArriveClass[arrive]}`} style={style} hover eager={i === 0} />
+            <Tile entry={e} className={`${ratio} ${rowArriveClass[arrive]}`} style={style} hover eager={false} />
           </Reveal>
         </li>
       ))}
@@ -301,7 +301,7 @@ function Mosaic({ entries, height }: Shape) {
               entry={e}
               className="aspect-[4/3] lg:aspect-auto lg:h-[var(--tile-h)]"
               hover={false}
-              eager={i === 0}
+              eager={false}
             />
           </Reveal>
         </li>
