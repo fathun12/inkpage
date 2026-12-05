@@ -14,7 +14,7 @@ export const footerCurtainModeLabels: Record<FooterCurtainMode, string> = {
 export const footerCurtainModeHints: Record<FooterCurtainMode, string> = {
   standard: "The footer scrolls up with the page (the original).",
   pinned:
-    "The footer stays still and the page slides up like a curtain to open it. If the footer is taller than the screen (a phone, a short laptop screen), it falls back to Standard by itself.",
+    "The footer stays still and the page slides up like a curtain to open it. If the footer is taller than the screen, the page opens one screen of it and the rest scrolls as usual.",
 };
 
 // The lower corners of the page above the footer.
