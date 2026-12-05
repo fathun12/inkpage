@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { bigNameBox, type BigNameStyle } from "@/config/footer-bigname";
+import { bigNameBox, bigNameShowRatio, type BigNameStyle } from "@/config/footer-bigname";
 import type { FooterAlign } from "@/config/footer-style";
 import { Reveal } from "../Reveal";
 import "@/styles/footer-bigname.css";
@@ -52,6 +52,31 @@ export function BigName({ text, above, align, look, pinned }: Props) {
     const colsEl = topEl?.querySelector<HTMLElement>(".ft") ?? null;
     const bandEl = boxEl.closest("footer")?.lastElementChild ?? null;
 
+    // Height of the box that shows the name, in em. Auto: the numbers of the config. 100, 50 or 30 percent: measured
+    // from the real letters (the top of the tallest letter down to the baseline), so the same part of the letters shows
+    // in every font. If the browser cannot measure, the numbers of the config are used.
+    let boxEm = cut;
+    const measureBox = () => {
+      boxEm = cut;
+      const mode = look.show;
+      if (mode !== "auto") {
+        const ctx = document.createElement("canvas").getContext("2d");
+        if (ctx) {
+          ctx.font = `100px ${getComputedStyle(lineEl).fontFamily}`;
+          const m = ctx.measureText(text);
+          const up = m.actualBoundingBoxAscent / 100;
+          const fa = m.fontBoundingBoxAscent / 100;
+          const fd = m.fontBoundingBoxDescent / 100;
+          if (up > 0 && fa > 0) {
+            // The line is 1em tall: the baseline stands this far from the top of the box.
+            const base = (1 - (fa + fd)) / 2 + fa;
+            boxEm = Math.max(0.1, base - up + up * bigNameShowRatio[mode]);
+          }
+        }
+      }
+      boxEl.style.setProperty("--bn-cut", `${boxEm}em`);
+    };
+
     // Pinned curtain, name under the columns: the biggest size (px) at which the whole footer (columns, name, band)
     // still fits one screen under the bar. null = no limit (Standard, or the name is above the columns).
     const sizeLimit = (): number | null => {
@@ -70,7 +95,7 @@ export function BigName({ text, above, align, look, pinned }: Props) {
         colsEl.getBoundingClientRect().height -
         gap -
         1;
-      return Math.max(MIN_SIZE, Math.floor((left / cut) * 100) / 100);
+      return Math.max(MIN_SIZE, Math.floor((left / boxEm) * 100) / 100);
     };
 
     // Edge to edge: the size is found so the name is as wide as the screen, and the box leaves its margins.
@@ -78,6 +103,7 @@ export function BigName({ text, above, align, look, pinned }: Props) {
     let lastW = 0;
     let lastH = 0;
     const fit = () => {
+      measureBox();
       lastW = document.documentElement.clientWidth;
       lastH = window.innerHeight;
       if (look.fit !== "edge") {
@@ -202,7 +228,7 @@ export function BigName({ text, above, align, look, pinned }: Props) {
     return () => {
       for (const stop of cleanups) stop();
     };
-  }, [above, cut, pinned, look.fit, look.font, look.reveal, look.split, text]);
+  }, [above, cut, pinned, look.fit, look.font, look.reveal, look.show, look.split, text]);
 
   return (
     <Reveal variant="still" className={above ? undefined : "bn-slot"}>

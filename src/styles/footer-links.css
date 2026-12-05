@@ -10,6 +10,8 @@
   position: absolute;
   inset: 0;
   visibility: hidden;
+  /* Scramble.tsx sets "normal" only for a link that already wraps. */
+  white-space: nowrap;
 }
 .fl-scr[data-run] .fl-scr-real {
   visibility: hidden;

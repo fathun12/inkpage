@@ -45,7 +45,7 @@ export const bigNameShowHints: Record<BigNameShow, string> = {
   third: "Only the upper 30 percent of the letters shows.",
 };
 
-const showRatio = { full: 1, half: 0.5, third: 0.3 } as const;
+export const bigNameShowRatio = { full: 1, half: 0.5, third: 0.3 } as const;
 
 // Height of the box that shows the name, in em. The numbers of bigNameCut are used to find where the letters start
 // and how tall they are ("below" shows about 86 percent of the letters, "above" shows all of them).
@@ -54,8 +54,8 @@ export function bigNameBox(font: BigNameFont, place: "above" | "below", show: Bi
   const cut = bigNameCut[font];
   if (show === "auto") return cut[place];
   const letters = (cut.above - cut.below) / 0.14;
-  const start = cut.above - letters;
-  return start + letters * showRatio[show];
+  const start = Math.max(0, cut.above - letters);
+  return start + letters * bigNameShowRatio[show];
 }
 
 // Whole name moves as one word, or every letter moves on its own.

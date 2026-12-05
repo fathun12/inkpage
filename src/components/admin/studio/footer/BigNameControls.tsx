@@ -8,6 +8,9 @@ import {
   bigNameFontHints,
   bigNameFontLabels,
   bigNameFonts,
+  bigNameShowHints,
+  bigNameShowLabels,
+  bigNameShows,
   bigNameRevealHints,
   bigNameRevealLabels,
   bigNameReveals,
@@ -67,6 +70,20 @@ export function BigNameControls({ value, onChange }: Props) {
           onPick={(fit) => onChange({ fit })}
         />
         <p className="text-xs text-ink-soft">{bigNameFitHints[value.fit]}</p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-ink-soft">Visible</span>
+        <Pills
+          name="bigname_show"
+          items={bigNameShows}
+          labels={bigNameShowLabels}
+          value={value.show}
+          onPick={(show) => onChange({ show })}
+        />
+        <p className="text-xs text-ink-soft">
+          {bigNameShowHints[value.show]} The footer fits itself: a smaller part shows, so the footer is shorter and the
+          name can be larger.
+        </p>
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Color</span>

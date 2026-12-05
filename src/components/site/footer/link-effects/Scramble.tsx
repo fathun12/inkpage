@@ -45,6 +45,10 @@ export function Scramble({ text }: { text: string }) {
       const t0 = performance.now();
       let last = 0;
       out.textContent = frame(0);
+      // One line: never wrap, so a wider shuffled letter cannot drop the text to a second line. A link that already
+      // wraps (a long e-mail) keeps wrapping like the real text.
+      const oneLine = box.getBoundingClientRect().height <= parseFloat(getComputedStyle(box).fontSize) * 1.6;
+      out.style.whiteSpace = oneLine ? "nowrap" : "normal";
       box.setAttribute("data-run", "");
       const tick = (now: number) => {
         const p = now - t0;

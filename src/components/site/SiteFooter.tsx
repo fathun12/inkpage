@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   footerDefaults,
   footerSlots,
@@ -9,6 +9,7 @@ import {
   type FooterSlot,
   type FooterStyle,
 } from "@/config/footer-style";
+import { exploreGroups } from "@/config/footer-explore";
 import { siteConfig } from "@/config/site";
 import type { SocialItem } from "@/types/block";
 import { NewsTicker, type NewsProps } from "./NewsBar";
@@ -79,6 +80,8 @@ export function SiteFooter({
   // Hover effect of the links in Explore and Connect (Customize, Footer, Link hover).
   const effect = layout.links.effect;
   const link = `${linkClass(effect)} text-sm`;
+  // Pinned curtain: Explore in short groups (Pages, Writing, Product), so the footer fits one screen.
+  const grouped = layout.curtain.mode === "pinned";
 
   const blocks: Record<FooterBlock, ReactNode | null> = {
     note: hasNote ? (
@@ -92,18 +95,22 @@ export function SiteFooter({
     explore: hasNav ? (
       <nav aria-label="Footer" className={`flex flex-col gap-4 ${boxAlign[layout.align.explore]}`}>
         <p className={heading}>Explore</p>
-        <ul
-          className={`sf-explore flex flex-col gap-2.5 ${boxAlign[layout.align.explore]}`}
-          style={{ "--ex-rows": Math.ceil(nav.length / 2) } as CSSProperties}
-        >
-          {nav.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} className={link}>
-                <LinkText effect={effect} text={item.label} />
-              </Link>
-            </li>
+        <div className={grouped ? "sf-groups" : undefined}>
+          {(grouped ? exploreGroups(nav) : [{ id: "all", title: "", items: nav }]).map((group) => (
+            <div key={group.id} className={`flex flex-col gap-2.5 ${boxAlign[layout.align.explore]}`}>
+              {group.title && <p className="text-xs opacity-60">{group.title}</p>}
+              <ul className={`flex flex-col gap-2.5 ${boxAlign[layout.align.explore]}`}>
+                {group.items.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className={link}>
+                      <LinkText effect={effect} text={item.label} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </nav>
     ) : null,
     connect: (
