@@ -361,7 +361,7 @@ export function AboutForm({ action, sign, site }: WithMedia) {
   );
 }
 
-export function FooterForm({ action, site }: Base & { site: SiteSettings }) {
+export function FooterForm({ action, sign, site }: WithMedia) {
   return (
     <TabForm tab="footer" action={action} label="Save Footer">
       <Section title="Footer" hint="Social links come from your Social links block under Links." open>
@@ -380,6 +380,23 @@ export function FooterForm({ action, site }: Base & { site: SiteSettings }) {
           hint="Country code first, digits only, for example 6281234567890. Empty = the WhatsApp line still shows, but visitors see a note that you prefer not to be contacted there."
         >
           <Input id="whatsapp" name="whatsapp" inputMode="tel" placeholder="6281234567890" defaultValue={site.whatsapp ?? ""} maxLength={40} />
+        </Field>
+      </Section>
+
+      <Section title="Background media" hint="A picture, GIF or video behind the footer.">
+        <Field
+          label="Media"
+          htmlFor="site-footerbg"
+          hint={`Optional. It shows when the Background of the footer is set to Media (Customize, Bars & footer, Footer, Background). One item. A video is silent, loops, and plays only while the footer is on the screen. ${mediaHint}`}
+        >
+          <SiteMediaInput
+            slot="footerbg"
+            current={site.footerMedia ? [site.footerMedia] : []}
+            max={1}
+            sign={sign}
+            credits={site.credits}
+            noCredit
+          />
         </Field>
       </Section>
     </TabForm>
