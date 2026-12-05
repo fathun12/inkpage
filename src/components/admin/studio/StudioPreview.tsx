@@ -634,7 +634,7 @@ export function StudioPreview({
             layout={draft.style.topBar}
           />
         )}
-        <SiteHeader tabs={draft.style.topBar.tabs}
+        <SiteHeader tabs={draft.style.topBar.tabs} bg={draft.style.headerBg} bgMedia={site.headerMedia}
           brand={profile.username}
           home={base}
           items={nav}

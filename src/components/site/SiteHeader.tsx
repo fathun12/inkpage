@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { headerTabsDefaults, type HeaderTabs } from "@/config/header-tabs";
+import { headerBgDefaults, type HeaderBg as HeaderBgSettings } from "@/config/header-bg";
+import { HeaderBg } from "./header/HeaderBg";
 import { TabText, tabClass } from "./header/TabText";
+import "@/styles/header-bg.css";
 
 type Props = {
   brand: string;
@@ -16,11 +19,23 @@ type Props = {
   shopOverlay?: boolean;
   // Hover and click effect of the menu tabs (Customize, Top bar, Menu tabs). Left out = the original look.
   tabs?: HeaderTabs;
+  // Background of the bar (Customize, Bars & footer, Header background) and its media. Left out = the flat bar.
+  bg?: HeaderBgSettings;
+  bgMedia?: string | null;
 };
 
 // The brand is the username. On Home, at the very top of the page, the bar is transparent over the hero
 // and the brand is big. Scrolling down makes it a normal bar again. Other pages always use the normal bar.
-export function SiteHeader({ brand, home, items, overlay, shopOverlay = false, tabs = headerTabsDefaults }: Props) {
+export function SiteHeader({
+  brand,
+  home,
+  items,
+  overlay,
+  shopOverlay = false,
+  tabs = headerTabsDefaults,
+  bg = headerBgDefaults,
+  bgMedia = null,
+}: Props) {
   const pathname = usePathname();
   // On the main domain the owner's name is not in the address (/projects, not /zdtzer0/projects).
   // Cutting the name off both sides lets the same check work on both kinds of address.
@@ -60,6 +75,7 @@ export function SiteHeader({ brand, home, items, overlay, shopOverlay = false, t
         data-overlay={onHome ? "" : undefined}
         data-top={onHome && top ? "" : undefined}
       >
+        <HeaderBg bg={bg} media={bgMedia} />
         <Link href={home} className="site-brand font-voice">
           {brand}
         </Link>

@@ -45,12 +45,13 @@ const slotMax = {
   shopgallery: siteLimits.gallery,
   gallerypage: siteLimits.galleryPhotos,
   footerbg: 1,
+  headerbg: 1,
 } as const;
 type Slot = keyof typeof slotMax;
 
 // Which media slots each tab of the Pages screen has.
 const tabSlots: Record<PagesTab, Slot[]> = {
-  home: ["hero", "index", "gallery"],
+  home: ["hero", "index", "gallery", "headerbg"],
   projects: [],
   writing: [],
   articles: [],
@@ -71,6 +72,7 @@ function slotLabel(slot: Slot): string {
   if (slot === "shopgallery") return "The Shop gallery";
   if (slot === "gallerypage") return "The Gallery page";
   if (slot === "footerbg") return "The footer background media";
+  if (slot === "headerbg") return "The header background media";
   if (slot.startsWith("banner")) return `The media of banner slide ${Number(slot.slice(6)) + 1}`;
   return "The About photo";
 }
@@ -267,6 +269,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     shopgallery: old.shopPage.gallery,
     gallerypage: old.galleryPage.photos,
     footerbg: one(old.footerMedia),
+    headerbg: one(old.headerMedia),
   };
   const lists: Partial<Record<Slot, string[]>> = {};
   for (const slot of tabSlots[tab]) {
@@ -328,6 +331,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     next.hero = got("hero");
     next.indexMedia = got("index")[0] ?? null;
     next.gallery = got("gallery");
+    next.headerMedia = got("headerbg")[0] ?? null;
 
     const headlines: string[] = [];
     for (let i = 0; i < siteLimits.introHeadlines; i++) {

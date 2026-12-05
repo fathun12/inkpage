@@ -71,7 +71,7 @@ export default async function SiteLayout({ children, params }: Props) {
               : null
         }
       />
-      <SiteHeader tabs={style.topBar.tabs}
+      <SiteHeader tabs={style.topBar.tabs} bg={style.headerBg} bgMedia={site.headerMedia}
         brand={profile.username}
         home={base}
         items={nav}

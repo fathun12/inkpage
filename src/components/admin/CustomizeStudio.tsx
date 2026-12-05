@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AboutControls } from "@/components/admin/studio/AboutControls";
 import { BandControls, FooterControls } from "@/components/admin/studio/FooterControls";
 import { TopBarControls } from "@/components/admin/studio/TopBarControls";
+import { HeaderBgControls } from "@/components/admin/studio/HeaderBgControls";
 import { ShopSectionControls } from "@/components/admin/studio/ShopPageControls";
 import { GalleryPageControls } from "@/components/admin/studio/GalleryPageControls";
 import {
@@ -2237,6 +2238,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_about_order" value={JSON.stringify(draft.style.aboutOrder)} />
       <input type="hidden" name="site_footer" value={JSON.stringify(draft.style.footer)} />
       <input type="hidden" name="site_top_bar" value={JSON.stringify(draft.style.topBar)} />
+      <input type="hidden" name="site_header_bg" value={JSON.stringify(draft.style.headerBg)} />
       <input type="hidden" name="site_shop_page" value={JSON.stringify(draft.style.shopPage)} />
       <input type="hidden" name="site_gallery_page" value={JSON.stringify(draft.style.galleryPage)} />
       {draft.style.heroGray && <input type="hidden" name="site_hero_gray" value="on" />}
@@ -2831,6 +2833,12 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           <div className={cn(page !== "footer" && "hidden")}>
             <Section title="Top bar" open onReset={() => setStyle({ topBar: siteStyleDefaults.topBar })}>
               <TopBarControls value={draft.style.topBar} onChange={(patch) => setStyle({ topBar: { ...draft.style.topBar, ...patch } })} />
+            </Section>
+            <Section title="Header background" open onReset={() => setStyle({ headerBg: siteStyleDefaults.headerBg })}>
+              <HeaderBgControls
+                value={draft.style.headerBg}
+                onChange={(patch) => setStyle({ headerBg: { ...draft.style.headerBg, ...patch } })}
+              />
             </Section>
             <Section
               title="Footer"

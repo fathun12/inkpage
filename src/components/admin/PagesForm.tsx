@@ -100,6 +100,24 @@ export function HomeForm({ action, sign, site }: WithMedia) {
         </Field>
       </Section>
 
+      <Section title="Header background" hint="A picture, GIF or video behind the menu bar.">
+        <Field
+          label="Media"
+          htmlFor="site-headerbg"
+          hint={`Optional. It shows when Header background is set to Media (Customize, Bars & footer, Header background). One item. A video is silent, loops, and plays only while the bar is on the screen. ${mediaHint}`}
+        >
+          {/* "headerbg" is a new slot name, so it is cast like the Steam slot. */}
+          <SiteMediaInput
+            slot={"headerbg" as never}
+            current={site.headerMedia ? [site.headerMedia] : []}
+            max={1}
+            sign={sign}
+            credits={site.credits}
+            noCredit
+          />
+        </Field>
+      </Section>
+
       <Section title="Section titles" hint="Small labels above the sections of Home. Empty = no label.">
         <Field label="Writing" htmlFor="cards_title" hint="Above the Writing cards. Empty = the title of the Writing page.">
           <Input id="cards_title" name="cards_title" defaultValue={site.cardsTitle ?? ""} maxLength={siteLimits.title} />

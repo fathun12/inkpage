@@ -1,0 +1,27 @@
+/* INKPAGE: layer behind the header bar (HeaderBg.tsx). It sits on top of the white bar (.site-header::before)
+   and moves with it: at the very top of Home both are parked above the screen. */
+.site-header {
+  /* The animations read this as the "base" color. */
+  --fb-color: var(--c-bg);
+}
+.hb-layer {
+  position: absolute;
+  inset: 0 0 1px 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 700ms var(--ease-out);
+}
+.site-header[data-overlay][data-top] .hb-layer {
+  transform: translateY(-100%);
+}
+/* Like the white bar: invisible while the entrance of Home plays. */
+.site-root:not([data-entered]) .site-header[data-overlay][data-top] .hb-layer {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb-layer {
+    transition-duration: 0.01ms;
+  }
+}

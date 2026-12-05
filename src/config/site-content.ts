@@ -195,6 +195,8 @@ export type SiteSettings = {
   footerNote: string | null;
   // The picture, GIF or video behind the footer (Customize, Footer, Background = Media). Uploaded in Pages, Footer tab.
   footerMedia: string | null;
+  // The picture, GIF or video behind the header bar (Customize, Header background = Media). Uploaded in Pages, Home tab.
+  headerMedia: string | null;
   // Email and WhatsApp number (digits with country code) of the footer Connect column.
   contactEmail: string | null;
   whatsapp: string | null;
@@ -481,6 +483,7 @@ export function readSite(raw: unknown): SiteSettings {
     alternateNames: nameList(r.alternateNames),
     footerNote: text(r.footerNote, siteLimits.footerNote),
     footerMedia: link(r.footerMedia),
+    headerMedia: link(r.headerMedia),
     contactEmail: emailAddress(r.contactEmail),
     whatsapp: whatsappNumber(r.whatsapp),
     intro: readIntro(r.intro),
@@ -497,6 +500,7 @@ export function siteMediaUrls(site: SiteSettings): string[] {
     ...(site.about.photo ? [site.about.photo] : []),
     ...(site.steamMedia ? [site.steamMedia] : []),
     ...(site.footerMedia ? [site.footerMedia] : []),
+    ...(site.headerMedia ? [site.headerMedia] : []),
     ...(site.shopPage.siteMedia ? [site.shopPage.siteMedia] : []),
     ...site.shopPage.banners.map((b) => b.media),
     ...(site.shopPage.mediaLinkMedia ? [site.shopPage.mediaLinkMedia] : []),
