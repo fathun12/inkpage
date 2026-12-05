@@ -82,3 +82,16 @@
 .footer-curtain[data-curtain="on"] .bn[data-place="below"] {
   margin-top: calc(0.75rem - var(--bn-o, 0em));
 }
+
+/* A footer that fits the screen (data-fit="on", set by FooterCurtain.tsx): fixed at the bottom of the screen instead
+   of sticky. Chrome and Edge cut a canvas (the animated background) inside a sticky footer that the page covers.
+   The room of the footer stays at the end of the page as padding, so the scroll and the curtain are the same. */
+.footer-curtain[data-curtain="on"][data-fit="on"] {
+  padding-bottom: var(--fc-h, 0px);
+}
+.footer-curtain[data-curtain="on"][data-fit="on"] > .footer-curtain-foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}

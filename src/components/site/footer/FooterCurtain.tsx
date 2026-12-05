@@ -42,6 +42,7 @@ export function FooterCurtain({ settings, footer, children }: Props) {
     const reset = () => {
       el.removeAttribute("data-curtain");
       el.removeAttribute("data-round");
+      el.removeAttribute("data-fit");
       for (const name of ["--fc-h", "--fc-bottom", "--fc-room", "--fc-r", "--fc-open"]) el.style.removeProperty(name);
     };
     if (mode !== "pinned") {
@@ -106,6 +107,10 @@ export function FooterCurtain({ settings, footer, children }: Props) {
         el.style.setProperty("--fc-h", `${h}px`);
         el.style.setProperty("--fc-r", `${radius}px`);
         el.style.setProperty("--fc-bottom", `${Math.min(0, window.innerHeight - HEADER_ROOM - h).toFixed(1)}px`);
+        // A footer that fits the screen is fixed, not sticky (footer-curtain.css): Chrome and Edge cut a canvas
+        // (the animated background) inside a sticky footer that the page covers.
+        if (window.innerHeight - HEADER_ROOM - h >= 0) el.setAttribute("data-fit", "on");
+        else el.removeAttribute("data-fit");
         el.setAttribute("data-curtain", "on");
         schedule();
       } else {
