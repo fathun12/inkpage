@@ -28,12 +28,15 @@ export default async function SiteLayout({ children, params }: Props) {
   const profile = await getProfileByUsername(slug.toLowerCase());
   if (!profile) notFound();
 
-  const blocks = await getPublicBlocks(profile.id);
   const site = readSite(profile.site);
   const style = readSiteStyle(profile.site_style);
   const base = routes.profile(profile.username);
   const music = musicEmbed(site.musicUrl);
-  const [shop, articles] = await Promise.all([getPublicShop(profile.id), getPublicArticles(profile.id)]);
+  const [blocks, shop, articles] = await Promise.all([
+    getPublicBlocks(profile.id),
+    getPublicShop(profile.id),
+    getPublicArticles(profile.id),
+  ]);
   const nav = withGalleryNav(
     buildNav(base, site, { label: shop.settings.home_title ?? "Shop" }, articles.length > 0),
     base,
