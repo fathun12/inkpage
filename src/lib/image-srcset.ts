@@ -6,7 +6,7 @@ const stillOnStorage =
 
 // Every width is in the default list of Next.js (imageSizes and deviceSizes), otherwise the address answers 400.
 // Quality 80 is allowed in next.config.ts. A copy is never larger than the file itself.
-const widths = [256, 384, 640, 828, 1200, 1920];
+const widths = [256, 384, 640, 828, 1200];
 
 export function storageImage(src: string, sizes: string): { srcSet?: string; sizes?: string } {
   if (!stillOnStorage.test(src)) return {};

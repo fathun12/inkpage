@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { Img } from "@/components/ui/Img";
-import { storageImage } from "@/lib/image-srcset";
 import { LazyVideo } from "@/components/ui/LazyVideo";
 import { projectLayout, ratioAspect } from "@/config/item-data";
 import { routes } from "@/config/site";
@@ -60,7 +59,7 @@ export function ItemMedia({
       {file.kind === "video" ? (
         <LazyVideo src={file.url} eager={eager} buffer className={fill} />
       ) : (
-        <Img src={file.url} {...storageImage(file.url, "100vw")} loading={eager ? "eager" : "lazy"} className={fill} />
+        <Img src={file.url} loading={eager ? "eager" : "lazy"} className={fill} />
       )}
       {!zooms && (
         <span
@@ -115,13 +114,7 @@ export function ProjectCard({
         {hasMedia && (
           <Reveal variant="still" className={side ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"}>
             {shown.map((file, i) => (
-              <ItemMedia
-                key={file.url}
-                file={file}
-                eager={mode === "page" && first && i === 0}
-                height={mediaHeight}
-                index={i}
-              />
+              <ItemMedia key={file.url} file={file} eager={first && i === 0} height={mediaHeight} index={i} />
             ))}
           </Reveal>
         )}
