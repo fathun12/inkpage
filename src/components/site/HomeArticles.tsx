@@ -292,7 +292,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
             <Img
               src={cover}
               {...storageImage(cover, LEAD_SIZES)}
-              loading="eager"
+              loading="lazy"
               className="absolute inset-0 size-full object-cover"
             />
           )}
