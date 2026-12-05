@@ -180,7 +180,6 @@ const resetButton =
 function Section({
   id,
   title,
-  open,
   selected,
   onReset,
   children,
@@ -196,7 +195,6 @@ function Section({
   return (
     <details
       id={id}
-      open={open}
       className={cn("group border-b border-line", selected && "outline-2 -outline-offset-2 outline-accent")}
     >
       <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
@@ -2750,12 +2748,20 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 />
               ))}
             </div>
-          </Section>
-          <Section title="Hero background" onReset={() => setStyle({ heroBg: siteStyleDefaults.heroBg })}>
-            <HeroBgControls
-              value={draft.style.heroBg}
-              onChange={(patch) => setStyle({ heroBg: { ...draft.style.heroBg, ...patch } })}
-            />
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Background</span>
+              <HeroBgControls
+                value={draft.style.heroBg}
+                onChange={(patch) => setStyle({ heroBg: { ...draft.style.heroBg, ...patch } })}
+              />
+              <button
+                type="button"
+                onClick={() => setStyle({ heroBg: siteStyleDefaults.heroBg })}
+                className={resetButton}
+              >
+                Reset background
+              </button>
+            </div>
           </Section>
 
           <Section
