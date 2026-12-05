@@ -13,4 +13,5 @@ type Entry = { label: string; load: () => Promise<{ default: ComponentType<BgPro
 export const animations: Record<string, Entry> = {
   waves: { label: "Waves", load: () => import("./Waves") },
   flux: { label: "Flux lines", load: () => import("./FluxLines") },
+  iridescence: { label: "Iridescence", load: () => import("./Iridescence") },
 };
