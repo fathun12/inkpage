@@ -11,8 +11,6 @@ type Props = {
   // Near the screen, fetch the whole file (not only its first frame), so it starts without a stall.
   // It still plays only while it can be seen.
   buffer?: boolean;
-  // True = fetch and play nothing yet (a hero slide whose turn is far away). Once false, it stays open.
-  wait?: boolean;
 };
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -26,14 +24,11 @@ const PLAY_MARGIN = "200px";
 // and it plays only while it is on (or about to be on) the screen. Leaving the screen or the tab pauses it.
 // A row or the hero can hide its tiles behind its own edge: put data-lazy-zone on that row, and the whole row
 // prepares its first frames together, while each tile still plays only when it can be seen.
-export function LazyVideo({ src, className, style, eager = false, buffer = false, wait = false }: Props) {
+export function LazyVideo({ src, className, style, eager = false, buffer = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [shown, setShown] = useState(false);
-  // Opens the first time wait is false and then stays open, so the video is not lost while its slide slides away.
-  const [open, setOpen] = useState(!wait);
-  if (!wait && !open) setOpen(true);
-  const load = (eager || near) && open;
+  const load = eager || near;
 
   useEffect(() => {
     const el = ref.current;
