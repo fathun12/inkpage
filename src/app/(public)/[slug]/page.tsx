@@ -72,16 +72,9 @@ export default async function HomePage({ params }: Props) {
   const profile = await getProfileByUsername(slug.toLowerCase());
   if (!profile) notFound();
 
+  const blocks = await getPublicBlocks(profile.id);
   const site = readSite(profile.site);
   const style = readSiteStyle(profile.site_style);
-  const [blocks, biblia, designs, github, shop, articles] = await Promise.all([
-    getPublicBlocks(profile.id),
-    fetchBiblia(site.bibliaUrl, 48),
-    fetchDesigns(site.designsUrl, style.designCount),
-    fetchGithub(site.githubUser),
-    getPublicShop(profile.id),
-    getPublicArticles(profile.id),
-  ]);
   const sec = style.sections;
   const on = (id: SectionId) => !sec[id].hidden;
   const media = resolveHomeMedia(site, readBackground(profile), blocks);
@@ -91,6 +84,13 @@ export default async function HomePage({ params }: Props) {
   const showcase = homeShowcase(blocks);
   const countdown = homeCountdown(blocks);
   const autoplay = style.motion !== "off";
+  const [biblia, designs, github, shop, articles] = await Promise.all([
+    fetchBiblia(site.bibliaUrl, 48),
+    fetchDesigns(site.designsUrl, style.designCount),
+    fetchGithub(site.githubUser),
+    getPublicShop(profile.id),
+    getPublicArticles(profile.id),
+  ]);
   const shopItems = shop.products.filter((p) => p.show_on_home).slice(0, shopConfig.homeMax);
   const shopTitle = shop.settings.home_title ?? "Shop";
 
