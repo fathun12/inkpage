@@ -29,9 +29,8 @@ const nextConfig: NextConfig = {
       ]),
       ...(r2Host ? [{ protocol: "https" as const, hostname: r2Host, pathname: "/**" }] : []),
     ],
-    // Only quality 70, 80 and 90 are allowed (70 is used only by the full size Home hero copy).
-    // Files have random names and never change, so keep copies for a year.
-    qualities: [70, 80, 90],
+    // Only quality 80 and 90 are allowed. Files have random names and never change, so keep copies for a year.
+    qualities: [80, 90],
     minimumCacheTTL: 31536000,
   },
   experimental: {
