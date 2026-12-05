@@ -25,6 +25,7 @@ import { Intro } from "@/components/site/Intro";
 import { NewsBar } from "@/components/site/NewsBar";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionBox } from "@/components/site/SectionBox";
+import { FooterCurtain } from "@/components/site/footer/FooterCurtain";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -583,6 +584,28 @@ export function StudioPreview({
     ),
   };
 
+  const footer = (
+    <SiteFooter
+      brand={profile.username}
+      name={profile.displayName}
+      bio={profile.bio}
+      note={site.footerNote}
+      socials={socials}
+      contactEmail={site.contactEmail}
+      whatsapp={site.whatsapp}
+      nav={nav}
+      modeControl={{ value: mode, onChange: setMode }}
+      layout={draft.style.footer}
+      news={{
+        items: site.news,
+        seconds: draft.style.heroSeconds,
+        autoplay,
+        showClock: site.showClock,
+        countdown: newsCountdown,
+      }}
+    />
+  );
+
   return (
     <>
       <SiteFrame
@@ -616,6 +639,7 @@ export function StudioPreview({
           items={nav}
           overlay={page === "home" || (page === "shop" && shopHasSite)}
         />
+        <FooterCurtain settings={draft.style.footer.curtain} footer={footer}>
         <main>
           {page === "footer" ? (
             <div aria-hidden className="h-[30svh]" />
@@ -758,25 +782,7 @@ export function StudioPreview({
           </>
           )}
         </main>
-        <SiteFooter
-          brand={profile.username}
-          name={profile.displayName}
-          bio={profile.bio}
-          note={site.footerNote}
-          socials={socials}
-          contactEmail={site.contactEmail}
-          whatsapp={site.whatsapp}
-          nav={nav}
-          modeControl={{ value: mode, onChange: setMode }}
-          layout={draft.style.footer}
-          news={{
-            items: site.news,
-            seconds: draft.style.heroSeconds,
-            autoplay,
-            showClock: site.showClock,
-            countdown: newsCountdown,
-          }}
-        />
+        </FooterCurtain>
       </SiteFrame>
       <div ref={pickBox} aria-hidden className="pointer-events-none absolute z-50 hidden border-2 border-accent" />
       <div

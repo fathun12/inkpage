@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { MusicPlayer } from "@/components/site/MusicPlayer";
 import { SiteNewsBar } from "@/components/site/SiteNewsBar";
+import { FooterCurtain } from "@/components/site/footer/FooterCurtain";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -73,25 +74,31 @@ export default async function SiteLayout({ children, params }: Props) {
         items={nav}
         shopOverlay={Boolean(site.shopPage.siteMedia) && !style.shopPage.sections.site.hidden}
       />
-      {children}
-      <SiteFooter
-        brand={profile.username}
-        name={profile.display_name}
-        bio={profile.bio}
-        note={site.footerNote}
-        socials={socialsOf(blocks)}
-        contactEmail={site.contactEmail}
-        whatsapp={site.whatsapp}
-        nav={nav}
-        layout={style.footer}
-        news={{
-          items: site.news,
-          seconds: style.heroSeconds,
-          autoplay: style.motion !== "off",
-          showClock: site.showClock,
-          countdown,
-        }}
-      />
+      <FooterCurtain
+        settings={style.footer.curtain}
+        footer={
+          <SiteFooter
+            brand={profile.username}
+            name={profile.display_name}
+            bio={profile.bio}
+            note={site.footerNote}
+            socials={socialsOf(blocks)}
+            contactEmail={site.contactEmail}
+            whatsapp={site.whatsapp}
+            nav={nav}
+            layout={style.footer}
+            news={{
+              items: site.news,
+              seconds: style.heroSeconds,
+              autoplay: style.motion !== "off",
+              showClock: site.showClock,
+              countdown,
+            }}
+          />
+        }
+      >
+        {children}
+      </FooterCurtain>
       {style.smoothScroll === "on" && <SmoothScroll />}
       {music && <MusicPlayer embed={music} />}
       <ViewBeacon endpoint={routes.track} username={profile.username} />

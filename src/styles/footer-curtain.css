@@ -1,0 +1,39 @@
+/* Footer curtain. Used by components/site/footer/FooterCurtain.tsx. Plain CSS (no Tailwind).
+   Colors only come from the site variables, so Light and Dark work by themselves. */
+
+/* Standard: the three wrappers have no box at all, so the page looks exactly as before. */
+.footer-curtain,
+.footer-curtain-page,
+.footer-curtain-foot {
+  display: contents;
+}
+
+/* Pinned: FooterCurtain.tsx sets data-curtain="on" only when the footer fits on the screen.
+   --fc-h    = height of the footer (the room the page leaves at its bottom)
+   --fc-r    = size of the lower corners of the page
+   --fc-open = 0 (footer shut) to 1 (footer fully open). Not used yet; the big name will follow it. */
+.footer-curtain[data-curtain="on"] {
+  display: block;
+  position: relative;
+  padding-bottom: var(--fc-h, 0px);
+  /* What shows behind the rounded corners of the page: the color of the top part of the footer. */
+  background: var(--c-tertiary);
+}
+
+.footer-curtain[data-curtain="on"] > .footer-curtain-page {
+  display: block;
+  position: relative;
+  z-index: 1;
+  /* "clip" (not "hidden") so sticky inside the page keeps working, and the corners cut what is inside. */
+  overflow: clip;
+  background: var(--c-bg);
+  border-bottom-left-radius: var(--fc-r, 0px);
+  border-bottom-right-radius: var(--fc-r, 0px);
+}
+
+.footer-curtain[data-curtain="on"] > .footer-curtain-foot {
+  display: block;
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 0;
+}

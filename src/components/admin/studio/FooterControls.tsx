@@ -31,46 +31,14 @@ import {
   topBarRanges,
   type TopBarItem,
 } from "@/config/topbar-style";
+import { CurtainControls } from "./footer/CurtainControls";
+import { Pills } from "./footer/Pills";
 
 type Props = { value: FooterStyle; onChange: (patch: Partial<FooterStyle>) => void };
 type BandProps = { value: FooterBand; onChange: (patch: Partial<FooterBand>) => void };
 
-const pill =
-  "ink-border cursor-pointer rounded-full px-3 py-1.5 text-sm has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
 const small =
   "border border-line px-2 py-1 font-mono text-[11px] uppercase tracking-widest hover:border-ink disabled:opacity-40";
-
-function Pills<T extends string>({
-  name,
-  items,
-  labels,
-  value,
-  onPick,
-}: {
-  name: string;
-  items: readonly T[];
-  labels: Record<T, string>;
-  value: T;
-  onPick: (v: T) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((a) => (
-        <label key={a} className={pill}>
-          <input
-            type="radio"
-            name={`ui_${name}`}
-            value={a}
-            checked={value === a}
-            onChange={() => onPick(a)}
-            className="sr-only"
-          />
-          {labels[a]}
-        </label>
-      ))}
-    </div>
-  );
-}
 
 // Settings of the footer: Centered or Full width, the order, column, alignment and height of Note, Explore and
 // Connect, and the place of the big name. The inputs have no form name: the studio sends the whole draft.
@@ -99,6 +67,11 @@ export function FooterControls({ value, onChange }: Props) {
         />
         <p className="text-xs text-ink-soft">{footerModeHints[value.mode]}</p>
       </div>
+
+      <CurtainControls
+        value={value.curtain}
+        onChange={(patch) => onChange({ curtain: { ...value.curtain, ...patch } })}
+      />
 
       <div className="flex flex-col gap-3 border-t border-line pt-4">
         <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Columns</span>
