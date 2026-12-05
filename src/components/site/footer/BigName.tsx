@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { bigNameCut, type BigNameStyle } from "@/config/footer-bigname";
+import { bigNameBox, type BigNameStyle } from "@/config/footer-bigname";
 import type { FooterAlign } from "@/config/footer-style";
 import { Reveal } from "../Reveal";
 import "@/styles/footer-bigname.css";
@@ -39,7 +39,7 @@ export function BigName({ text, above, align, look, pinned }: Props) {
   const line = useRef<HTMLSpanElement>(null);
   const letters = Array.from(text);
   const whole = above || pinned;
-  const cut = bigNameCut[look.font][whole ? "above" : "below"];
+  const cut = bigNameBox(look.font, whole ? "above" : "below", look.show);
 
   useEffect(() => {
     const boxEl = box.current;
@@ -148,11 +148,16 @@ export function BigName({ text, above, align, look, pinned }: Props) {
       if (reduce.matches) {
         boxEl.setAttribute("data-bn", "in");
       } else {
+        // Lit enough: shown. Covered completely again (the curtain is shut): hidden again at once, so it plays again
+        // the next time it opens. In between (the curtain is closing) it stays shown. It keeps listening.
         const check = () => {
-          if (read() < GATE) return;
-          boxEl.setAttribute("data-bn", "in");
-          window.removeEventListener("scroll", check);
-          window.removeEventListener("resize", check);
+          const lit = read();
+          const now = boxEl.getAttribute("data-bn");
+          if (lit >= GATE) {
+            if (now !== "in") boxEl.setAttribute("data-bn", "in");
+          } else if (lit <= 0 && now !== "out") {
+            boxEl.setAttribute("data-bn", "out");
+          }
         };
         window.addEventListener("scroll", check, { passive: true });
         window.addEventListener("resize", check);

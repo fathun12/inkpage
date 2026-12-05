@@ -26,6 +26,38 @@ export const bigNameCut: Record<BigNameFont, { below: number; above: number }> =
   archivo: { below: 0.75, above: 0.87 },
 };
 
+// How much of the height of the letters shows (the rest is hidden behind the band). Auto = as before: the band cuts
+// the name under the columns, the whole name shows above them and with the Pinned curtain.
+export const bigNameShows = ["auto", "full", "half", "third"] as const;
+export type BigNameShow = (typeof bigNameShows)[number];
+
+export const bigNameShowLabels: Record<BigNameShow, string> = {
+  auto: "Auto",
+  full: "100%",
+  half: "50%",
+  third: "30%",
+};
+
+export const bigNameShowHints: Record<BigNameShow, string> = {
+  auto: "As before: the band cuts the name a little.",
+  full: "The whole height of the letters shows.",
+  half: "Only the upper half of the letters shows.",
+  third: "Only the upper 30 percent of the letters shows.",
+};
+
+const showRatio = { full: 1, half: 0.5, third: 0.3 } as const;
+
+// Height of the box that shows the name, in em. The numbers of bigNameCut are used to find where the letters start
+// and how tall they are ("below" shows about 86 percent of the letters, "above" shows all of them).
+// If 50% or 30% looks off for a font, change its numbers in bigNameCut.
+export function bigNameBox(font: BigNameFont, place: "above" | "below", show: BigNameShow): number {
+  const cut = bigNameCut[font];
+  if (show === "auto") return cut[place];
+  const letters = (cut.above - cut.below) / 0.14;
+  const start = cut.above - letters;
+  return start + letters * showRatio[show];
+}
+
 // Whole name moves as one word, or every letter moves on its own.
 export const bigNameSplits = ["word", "letters"] as const;
 export type BigNameSplit = (typeof bigNameSplits)[number];
@@ -78,6 +110,7 @@ export type BigNameStyle = {
   reveal: BigNameReveal;
   fit: BigNameFit;
   color: BigNameColor;
+  show: BigNameShow;
 };
 
 // The defaults are the original look and motion.
@@ -87,6 +120,7 @@ export const bigNameDefaults: BigNameStyle = {
   reveal: "once",
   fit: "normal",
   color: "ink",
+  show: "auto",
 };
 
 // Safe reader: missing or dirty data gives the default.
@@ -99,5 +133,6 @@ export function readBigName(raw: unknown): BigNameStyle {
     reveal: readChoice(r.reveal, bigNameReveals, d.reveal),
     fit: readChoice(r.fit, bigNameFits, d.fit),
     color: readChoice(r.color, bigNameColors, d.color),
+    show: readChoice(r.show, bigNameShows, d.show),
   };
 }

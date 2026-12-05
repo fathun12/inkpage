@@ -76,6 +76,13 @@
     opacity 700ms var(--ease-out) calc(150ms + var(--i) * var(--bn-gap));
 }
 
+/* Reveal Once: going back to hidden is instant (it happens while the name is covered, so nobody sees it).
+   Only the way in is animated. */
+.bn[data-reveal-by="once"][data-split][data-bn="out"] .bn-text,
+.bn[data-reveal-by="once"][data-split][data-bn="out"] .bn-letter {
+  transition: none;
+}
+
 @media (scripting: enabled) {
   [data-motion="full"] .bn[data-reveal-by="once"][data-split="word"][data-bn="out"] .bn-text {
     transform: translateY(100%);
