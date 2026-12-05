@@ -1,0 +1,52 @@
+/* Hero curtain. Used by components/site/hero/HeroCurtain.tsx. Plain CSS. Colors only from the site variables. */
+
+/* Standard: the wrappers have no box, the page looks exactly as before. */
+.hero-curtain,
+.hero-curtain-hero,
+.hero-curtain-page {
+  display: contents;
+}
+
+/* Pinned: the hero is sticky at the top, behind the page; the page slides up over it.
+   --hc-r = size of the top corners of the page. data-round="on" is set while scrolling up. */
+.hero-curtain[data-hc="pinned"] {
+  display: block;
+  position: relative;
+}
+.hero-curtain[data-hc="pinned"] > .hero-curtain-hero {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+}
+.hero-curtain[data-hc="pinned"] > .hero-curtain-page {
+  display: block;
+  position: relative;
+  z-index: 1;
+  /* "clip" (not "hidden") so sticky inside the page keeps working, and the corners cut what is inside. */
+  overflow: clip;
+  background: var(--c-bg);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  transition:
+    border-top-left-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-top-right-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-curtain[data-hc="pinned"][data-round="on"] > .hero-curtain-page {
+  border-top-left-radius: var(--hc-r, 0px);
+  border-top-right-radius: var(--hc-r, 0px);
+  transition:
+    border-top-left-radius 0.7s cubic-bezier(0.34, 1.7, 0.5, 1),
+    border-top-right-radius 0.7s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .hero-curtain[data-hc="pinned"][data-round="on"] > .hero-curtain-page {
+    transition-timing-function: linear(0, 0.42 7%, 0.93 17%, 1.14 28%, 1.12 36%, 0.97 48%, 1.03 60%, 0.995 74%, 1);
+    transition-duration: 0.8s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-curtain[data-hc="pinned"] > .hero-curtain-page {
+    transition: none;
+  }
+}

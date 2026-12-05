@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { HomeWriting } from "@/components/site/HomeWriting";
 import { FadeGallery } from "@/components/site/FadeGallery";
 import { Hero } from "@/components/site/Hero";
+import { HeroCurtain } from "@/components/site/hero/HeroCurtain";
 import { HeroContents, type ContentsItem } from "@/components/site/HeroContents";
 import { Intro } from "@/components/site/Intro";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -417,30 +418,36 @@ export default async function HomePage({ params }: Props) {
           }}
         />
       )}
-      <Hero
-        slides={media.hero}
-        name={profile.display_name}
-        caption={site.heroCaption ?? profile.bio}
-        seconds={style.heroSeconds}
-        autoplay={autoplay}
-        gray={style.heroGray}
-        bg={style.heroBg}
-        credits={site.credits}
-      >
-        {site.intro.enabled && site.intro.headlines.length > 0 && (
-          <Intro
-            greetings={resolveGreetings(site.intro.greetings)}
-            note={site.intro.note}
-            headlines={site.intro.headlines}
+      <HeroCurtain
+        settings={style.heroBg.curtain}
+        hero={
+          <Hero
+            slides={media.hero}
+            name={profile.display_name}
+            caption={site.heroCaption ?? profile.bio}
             seconds={style.heroSeconds}
             autoplay={autoplay}
-          />
-        )}
-        <HeroContents items={contents} />
-      </Hero>
-      {style.order.map((id) => (
-        <Fragment key={id}>{parts[id]}</Fragment>
-      ))}
+            gray={style.heroGray}
+            bg={style.heroBg}
+            credits={site.credits}
+          >
+            {site.intro.enabled && site.intro.headlines.length > 0 && (
+              <Intro
+                greetings={resolveGreetings(site.intro.greetings)}
+                note={site.intro.note}
+                headlines={site.intro.headlines}
+                seconds={style.heroSeconds}
+                autoplay={autoplay}
+              />
+            )}
+            <HeroContents items={contents} />
+          </Hero>
+        }
+      >
+        {style.order.map((id) => (
+          <Fragment key={id}>{parts[id]}</Fragment>
+        ))}
+      </HeroCurtain>
     </main>
   );
 }

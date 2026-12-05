@@ -4,6 +4,7 @@
 // Animated = an animation of the shared registry (components/site/footer/bg/registry.ts, the same files the
 // footer uses; each keeps its own choice), drawn on the chosen color.
 import { readChoice } from "@/config/layout";
+import { heroCurtainDefaults, readHeroCurtain, type HeroCurtain } from "@/config/hero-curtain";
 
 export const heroBgModes = ["media", "color", "animated"] as const;
 export type HeroBgMode = (typeof heroBgModes)[number];
@@ -40,10 +41,12 @@ export type HeroBg = {
   source: HeroBgSource;
   // Id of the animation (Animated): a key of the registry.
   animation: string;
+  // Pinned hero and the curtain page (Customize, Hero, Hero motion).
+  curtain: HeroCurtain;
 };
 
 // The default is the original look.
-export const heroBgDefaults: HeroBg = { mode: "media", source: "black", animation: "" };
+export const heroBgDefaults: HeroBg = { mode: "media", source: "black", animation: "", curtain: heroCurtainDefaults };
 
 export function readHeroBg(raw: unknown): HeroBg {
   const r = typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
@@ -52,5 +55,6 @@ export function readHeroBg(raw: unknown): HeroBg {
     mode: readChoice(r.mode, heroBgModes, d.mode),
     source: readChoice(r.source, heroBgSources, d.source),
     animation: typeof r.animation === "string" && /^[a-z0-9-]{1,40}$/.test(r.animation) ? r.animation : "",
+    curtain: readHeroCurtain(r.curtain),
   };
 }

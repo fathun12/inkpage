@@ -26,6 +26,7 @@ import { NewsBar } from "@/components/site/NewsBar";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionBox } from "@/components/site/SectionBox";
 import { FooterCurtain } from "@/components/site/footer/FooterCurtain";
+import { HeroCurtain } from "@/components/site/hero/HeroCurtain";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -752,7 +753,9 @@ export function StudioPreview({
               style={draft.style}
             />
           ) : (
-          <>
+          <HeroCurtain
+            settings={draft.style.heroBg.curtain}
+            hero={
           <Hero
             slides={media.hero}
             name={profile.displayName}
@@ -774,6 +777,8 @@ export function StudioPreview({
             )}
             <HeroContents items={shownContents} />
           </Hero>
+            }
+          >
           {draft.style.order.map((id) =>
             parts[id] ? (
               <div key={id} data-studio-section={id} className="contents">
@@ -781,7 +786,7 @@ export function StudioPreview({
               </div>
             ) : null,
           )}
-          </>
+          </HeroCurtain>
           )}
         </main>
         </FooterCurtain>

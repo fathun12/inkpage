@@ -12,6 +12,7 @@ import { AboutControls } from "@/components/admin/studio/AboutControls";
 import { BandControls, FooterControls } from "@/components/admin/studio/FooterControls";
 import { TopBarControls } from "@/components/admin/studio/TopBarControls";
 import { HeroBgControls } from "@/components/admin/studio/HeroBgControls";
+import { HeroCurtainControls } from "@/components/admin/studio/hero/HeroCurtainControls";
 import { HeaderBgControls } from "@/components/admin/studio/HeaderBgControls";
 import { ShopSectionControls } from "@/components/admin/studio/ShopPageControls";
 import { GalleryPageControls } from "@/components/admin/studio/GalleryPageControls";
@@ -2756,12 +2757,31 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
               />
               <button
                 type="button"
-                onClick={() => setStyle({ heroBg: siteStyleDefaults.heroBg })}
+                onClick={() =>
+                  setStyle({ heroBg: { ...siteStyleDefaults.heroBg, curtain: draft.style.heroBg.curtain } })
+                }
                 className={resetButton}
               >
                 Reset background
               </button>
             </div>
+            <HeroCurtainControls
+              value={draft.style.heroBg.curtain}
+              onChange={(patch) =>
+                setStyle({
+                  heroBg: { ...draft.style.heroBg, curtain: { ...draft.style.heroBg.curtain, ...patch } },
+                })
+              }
+            />
+            <button
+              type="button"
+              onClick={() =>
+                setStyle({ heroBg: { ...draft.style.heroBg, curtain: siteStyleDefaults.heroBg.curtain } })
+              }
+              className={resetButton}
+            >
+              Reset hero motion
+            </button>
           </Section>
 
           <Section
