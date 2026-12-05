@@ -19,3 +19,24 @@
     );
   }
 }
+
+/* Size of the column text. Normal has no rule: it is the original look (Tailwind text-xs, text-sm, text-base).
+   The rules only change the font size, so every text keeps the line spacing of its own class. */
+.ft[data-size="small"] .text-xs {
+  font-size: 0.6875rem;
+}
+.ft[data-size="small"] .text-sm {
+  font-size: 0.8125rem;
+}
+.ft[data-size="small"] .text-base {
+  font-size: 0.9375rem;
+}
+.ft[data-size="large"] .text-xs {
+  font-size: 0.875rem;
+}
+.ft[data-size="large"] .text-sm {
+  font-size: 1rem;
+}
+.ft[data-size="large"] .text-base {
+  font-size: 1.1875rem;
+}

@@ -159,6 +159,7 @@ export function SiteFooter({
           {above && bigName}
           <div
             data-color={layout.text.color}
+            data-size={layout.text.size}
             className={`ft ${
               full ? "flex flex-col gap-12 sm:flex-row sm:justify-between" : "grid gap-12 sm:grid-cols-3"
             }`}
