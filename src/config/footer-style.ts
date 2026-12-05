@@ -1,6 +1,7 @@
 // Layout of the footer (Customize studio, page "Bars & footer"). Plain data. Stored inside profiles.site_style.
 import { bigNameDefaults, readBigName, type BigNameStyle } from "@/config/footer-bigname";
 import { footerCurtainDefaults, readCurtain, type FooterCurtain } from "@/config/footer-curtain";
+import { footerLinksDefaults, readFooterLinks, type FooterLinks } from "@/config/footer-links";
 import { readChoice } from "@/config/layout";
 import {
   topBarItems,
@@ -121,6 +122,7 @@ export type FooterStyle = {
   band: FooterBand;
   curtain: FooterCurtain;
   bigName: BigNameStyle;
+  links: FooterLinks;
 };
 
 export const footerDefaults: FooterStyle = {
@@ -134,6 +136,7 @@ export const footerDefaults: FooterStyle = {
   band: footerBandDefaults,
   curtain: footerCurtainDefaults,
   bigName: bigNameDefaults,
+  links: footerLinksDefaults,
 };
 
 function shiftValue(v: unknown): number {
@@ -209,5 +212,6 @@ export function readFooter(raw: unknown): FooterStyle {
     band: readBand(r.band),
     curtain: readCurtain(r.curtain),
     bigName: readBigName(r.bigName),
+    links: readFooterLinks(r.links),
   };
 }

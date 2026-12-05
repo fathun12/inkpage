@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 const message =
   "I'd rather not be contacted on WhatsApp. Please reach me by email or through one of the other links.";
 
-type Props = { number: string | null; className?: string };
+type Props = { number: string | null; className?: string; label?: ReactNode };
 
 // With a number: a normal link to WhatsApp. Without one: the line still shows,
 // and a click opens a small note that the owner prefers other ways of contact.
-export function WhatsAppLink({ number, className = "" }: Props) {
+export function WhatsAppLink({ number, className = "", label = "WhatsApp" }: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   const tipId = useId();
@@ -33,7 +33,7 @@ export function WhatsAppLink({ number, className = "" }: Props) {
   if (number) {
     return (
       <a href={`https://wa.me/${number}`} target="_blank" rel="noopener noreferrer" className={className}>
-        WhatsApp <span aria-hidden>↗</span>
+        {label} <span aria-hidden>↗</span>
       </a>
     );
   }
@@ -47,7 +47,7 @@ export function WhatsAppLink({ number, className = "" }: Props) {
         aria-describedby={open ? tipId : undefined}
         className={`${className} cursor-pointer text-left`}
       >
-        WhatsApp
+        {label}
       </button>
       {open && (
         <span

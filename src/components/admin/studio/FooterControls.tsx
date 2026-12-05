@@ -33,6 +33,7 @@ import {
 } from "@/config/topbar-style";
 import { BigNameControls } from "./footer/BigNameControls";
 import { CurtainControls } from "./footer/CurtainControls";
+import { LinkControls } from "./footer/LinkControls";
 import { Pills } from "./footer/Pills";
 
 type Props = { value: FooterStyle; onChange: (patch: Partial<FooterStyle>) => void };
@@ -174,6 +175,11 @@ export function FooterControls({ value, onChange }: Props) {
           onChange={(patch) => onChange({ bigName: { ...value.bigName, ...patch } })}
         />
       </div>
+
+      <LinkControls
+        value={value.links}
+        onChange={(patch) => onChange({ links: { ...value.links, ...patch } })}
+      />
     </>
   );
 }

@@ -13,6 +13,7 @@ import { siteConfig } from "@/config/site";
 import type { SocialItem } from "@/types/block";
 import { NewsTicker, type NewsProps } from "./NewsBar";
 import { BigName } from "./footer/BigName";
+import { LinkText, linkClass } from "./footer/link-effects";
 import { Reveal } from "./Reveal";
 import { ThemeSwitch, type Mode } from "./ThemeSwitch";
 import { WhatsAppLink } from "./WhatsAppLink";
@@ -36,7 +37,6 @@ type Props = {
 };
 
 const heading = "text-sm font-semibold opacity-80";
-const link = "site-ul text-sm";
 
 const boxAlign: Record<FooterAlign, string> = {
   left: "items-start text-left",
@@ -75,6 +75,9 @@ export function SiteFooter({
   const wrap = full ? "w-full" : "mx-auto max-w-5xl";
   const band = layout.band;
   const bandWrap = band.mode === "follow" ? wrap : band.mode === "full" ? "w-full" : "mx-auto max-w-5xl";
+  // Hover effect of the links in Explore and Connect (Customize, Footer, Link hover).
+  const effect = layout.links.effect;
+  const link = `${linkClass(effect)} text-sm`;
 
   const blocks: Record<FooterBlock, ReactNode | null> = {
     note: hasNote ? (
@@ -92,7 +95,7 @@ export function SiteFooter({
           {nav.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className={link}>
-                {item.label}
+                <LinkText effect={effect} text={item.label} />
               </Link>
             </li>
           ))}
@@ -106,17 +109,17 @@ export function SiteFooter({
           {contactEmail && (
             <li>
               <a href={`mailto:${contactEmail}`} className={`${link} break-all`}>
-                {contactEmail}
+                <LinkText effect={effect} text={contactEmail} />
               </a>
             </li>
           )}
           <li>
-            <WhatsAppLink number={whatsapp} className={link} />
+            <WhatsAppLink number={whatsapp} className={link} label={<LinkText effect={effect} text="WhatsApp" />} />
           </li>
           {socials.map((item) => (
             <li key={item.url}>
               <a href={item.url} target="_blank" rel="noopener noreferrer" className={link}>
-                {item.label} <span aria-hidden>↗</span>
+                <LinkText effect={effect} text={item.label} /> <span aria-hidden>↗</span>
               </a>
             </li>
           ))}

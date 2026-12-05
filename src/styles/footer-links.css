@@ -1,0 +1,63 @@
+/* Hover effects of the footer links (Explore and Connect): Scramble text and Swap text.
+   The underline sweep is .site-ul in site.css. Colors only through --c-* variables. */
+
+/* Scramble: the real text stays in the page (readable, keeps the width); the shuffling copy sits on top of it. */
+.fl-scr {
+  position: relative;
+  display: inline-block;
+}
+.fl-scr-fx {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.fl-scr[data-run] .fl-scr-real {
+  visibility: hidden;
+}
+.fl-scr[data-run] .fl-scr-fx {
+  visibility: visible;
+}
+
+/* Bright contrasting color while the link is hovered or focused (Scramble only). One line to change. */
+.fl-hot {
+  --fl-hot: var(--c-accent);
+  transition: color 200ms ease;
+}
+.fl-hot:hover,
+.fl-hot:focus-visible {
+  color: var(--fl-hot);
+}
+
+/* Swap: two copies of the text, one above the other, inside a box that hides the one outside. */
+.fl-swap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.fl-swap-a,
+.fl-swap-b {
+  display: block;
+  transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.fl-swap-b {
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+.fl:hover .fl-swap-a,
+.fl:focus-visible .fl-swap-a {
+  transform: translateY(-105%);
+}
+.fl:hover .fl-swap-b,
+.fl:focus-visible .fl-swap-b {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-swap-a,
+  .fl-swap-b,
+  .fl-hot {
+    transition-duration: 0.01ms;
+  }
+}
