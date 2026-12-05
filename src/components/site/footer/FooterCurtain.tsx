@@ -42,7 +42,7 @@ export function FooterCurtain({ settings, footer, children }: Props) {
     const reset = () => {
       el.removeAttribute("data-curtain");
       el.removeAttribute("data-round");
-      for (const name of ["--fc-h", "--fc-bottom", "--fc-r", "--fc-open"]) el.style.removeProperty(name);
+      for (const name of ["--fc-h", "--fc-bottom", "--fc-room", "--fc-r", "--fc-open"]) el.style.removeProperty(name);
     };
     if (mode !== "pinned") {
       reset();
@@ -101,6 +101,8 @@ export function FooterCurtain({ settings, footer, children }: Props) {
       const h = footEl.getBoundingClientRect().height;
       if (h > 0) {
         height = h;
+        // The bar room, for the CSS (the footer is one screen minus this) and for the big name (its size limit).
+        el.style.setProperty("--fc-room", `${HEADER_ROOM}px`);
         el.style.setProperty("--fc-h", `${h}px`);
         el.style.setProperty("--fc-r", `${radius}px`);
         el.style.setProperty("--fc-bottom", `${Math.min(0, window.innerHeight - HEADER_ROOM - h).toFixed(1)}px`);

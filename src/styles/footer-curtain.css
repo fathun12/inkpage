@@ -66,3 +66,27 @@
   bottom: var(--fc-bottom, 0px);
   z-index: 0;
 }
+
+/* Pinned: the footer is at least one screen tall (minus the bar), so everything shows at once: the columns on top,
+   the big name at the bottom against the black band, and the band last. Nothing needs to scroll on after the curtain
+   is open. A footer that cannot fit (very short screen) grows and keeps the scroll-on behavior above.
+   The classes sf, sf-top, sf-wrap are in SiteFooter.tsx; bn-slot is the box of the big name under the columns. */
+.footer-curtain[data-curtain="on"] .sf {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--fc-room, 64px));
+}
+.footer-curtain[data-curtain="on"] .sf-top {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+.footer-curtain[data-curtain="on"] .sf-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+}
+.footer-curtain[data-curtain="on"] .bn-slot {
+  margin-top: auto;
+}

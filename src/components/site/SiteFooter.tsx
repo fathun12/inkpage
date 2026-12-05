@@ -141,10 +141,10 @@ export function SiteFooter({
   const bigName = <BigName text={brand} above={above} align={layout.brandAlign} look={layout.bigName} />;
 
   return (
-    <footer>
+    <footer className="sf">
       {/* Upper part: the Tertiary color. */}
-      <div className="bg-tertiary px-5 pt-14 text-tertiary-ink sm:px-8 sm:pt-20">
-        <div className={wrap}>
+      <div className="sf-top bg-tertiary px-5 pt-14 text-tertiary-ink sm:px-8 sm:pt-20">
+        <div className={`${wrap} sf-wrap`}>
           {above && bigName}
           <div
             data-color={layout.text.color}

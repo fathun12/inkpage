@@ -21,6 +21,11 @@ const textAlign: Record<FooterAlign, string> = { left: "text-left", center: "tex
 const GATE = 0.2;
 // Reveal Follows the scroll: seconds the shown value needs to catch up with the scroll (same idea as SmoothScroll).
 const TAU = 0.16;
+// Room above the letters, in em: a letter that bounces past its place (letter by letter) is not cut at the top.
+// The box grows up by this much and the margins take it back, so the name stays where it was.
+const OVER = 0.12;
+// With the Pinned curtain the name never gets smaller than this (px), even on a very short screen.
+const MIN_SIZE = 48;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -39,29 +44,79 @@ export function BigName({ text, above, align, look }: Props) {
     if (!boxEl || !lineEl) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const cleanups: Array<() => void> = [];
+    const curtainEl = boxEl.closest<HTMLElement>(".footer-curtain");
+    const topEl = boxEl.closest<HTMLElement>(".sf-top");
+    const colsEl = topEl?.querySelector<HTMLElement>(".ft") ?? null;
+    const bandEl = boxEl.closest("footer")?.lastElementChild ?? null;
+
+    // Pinned curtain, name under the columns: the biggest size (px) at which the whole footer (columns, name, band)
+    // still fits one screen under the bar. null = no limit (Standard, or the name is above the columns).
+    const sizeLimit = (): number | null => {
+      if (above || !curtainEl || curtainEl.getAttribute("data-curtain") !== "on" || !topEl || !colsEl || !bandEl) {
+        return null;
+      }
+      const room = parseFloat(getComputedStyle(curtainEl).getPropertyValue("--fc-room")) || 64;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const gap = rem * (matchMedia("(min-width: 640px)").matches ? 6 : 4);
+      const pad = parseFloat(getComputedStyle(topEl).paddingTop) || 0;
+      const left =
+        window.innerHeight -
+        room -
+        bandEl.getBoundingClientRect().height -
+        pad -
+        colsEl.getBoundingClientRect().height -
+        gap -
+        1;
+      return Math.max(MIN_SIZE, Math.floor((left / cut) * 100) / 100);
+    };
 
     // Edge to edge: the size is found so the name is as wide as the screen, and the box leaves its margins.
+    // With the Pinned curtain it is also kept small enough for the footer to fit one screen (then it is centered).
+    let lastW = 0;
+    let lastH = 0;
     const fit = () => {
+      lastW = document.documentElement.clientWidth;
+      lastH = window.innerHeight;
       if (look.fit !== "edge") {
-        for (const name of ["font-size", "margin-left", "width"]) boxEl.style.removeProperty(name);
+        for (const name of ["font-size", "margin-left", "width", "text-align"]) boxEl.style.removeProperty(name);
         return;
       }
-      const full = document.documentElement.clientWidth;
-      boxEl.style.width = `${full}px`;
+      boxEl.style.width = `${lastW}px`;
       boxEl.style.marginLeft = "0px";
+      boxEl.style.textAlign = "";
       boxEl.style.fontSize = "100px";
       const natural = lineEl.getBoundingClientRect().width;
       if (natural <= 0) return;
-      boxEl.style.fontSize = `${Math.floor((100 * full * 100) / natural) / 100}px`;
+      let size = Math.floor((100 * lastW * 100) / natural) / 100;
+      const limit = sizeLimit();
+      if (limit !== null && limit < size) {
+        size = limit;
+        boxEl.style.textAlign = "center";
+      }
+      boxEl.style.fontSize = `${size}px`;
       boxEl.style.marginLeft = `${-boxEl.getBoundingClientRect().left}px`;
     };
+    // The bar of a phone shows and hides while scrolling and fires resize: a small change of height is not a new fit.
+    const onResize = () => {
+      if (document.documentElement.clientWidth === lastW && Math.abs(window.innerHeight - lastH) < 120) return;
+      fit();
+    };
     fit();
-    window.addEventListener("resize", fit);
+    window.addEventListener("resize", onResize);
     document.fonts?.addEventListener("loadingdone", fit);
     void document.fonts?.ready.then(fit);
+    // The columns or the band change size (a font loads, a text is edited): the room for the name changes.
+    const sizeWatch = new ResizeObserver(() => fit());
+    if (colsEl) sizeWatch.observe(colsEl);
+    if (bandEl) sizeWatch.observe(bandEl);
+    // FooterCurtain turns the curtain on after this effect has run: fit again when it does.
+    const curtainWatch = new MutationObserver(() => fit());
+    if (curtainEl) curtainWatch.observe(curtainEl, { attributes: true, attributeFilter: ["data-curtain"] });
     cleanups.push(() => {
-      window.removeEventListener("resize", fit);
+      window.removeEventListener("resize", onResize);
       document.fonts?.removeEventListener("loadingdone", fit);
+      sizeWatch.disconnect();
+      curtainWatch.disconnect();
     });
 
     // How much of the name is lit, 0 to 1. With the Pinned curtain the footer stands still and the page uncovers
@@ -129,10 +184,10 @@ export function BigName({ text, above, align, look }: Props) {
     return () => {
       for (const stop of cleanups) stop();
     };
-  }, [look.fit, look.font, look.reveal, look.split, text]);
+  }, [above, cut, look.fit, look.font, look.reveal, look.split, text]);
 
   return (
-    <Reveal variant="still">
+    <Reveal variant="still" className={above ? undefined : "bn-slot"}>
       <div
         ref={box}
         aria-hidden
@@ -142,10 +197,9 @@ export function BigName({ text, above, align, look }: Props) {
         data-font={look.font}
         data-color={look.color}
         data-fit={look.fit}
-        className={`bn select-none overflow-hidden whitespace-nowrap text-[clamp(4rem,19vw,15rem)] ${textAlign[align]} ${
-          above ? "mb-14 sm:mb-20" : "mt-16 sm:mt-24"
-        }`}
-        style={{ height: `${cut}em`, "--bn-n": letters.length } as CSSProperties}
+        data-place={above ? "above" : "below"}
+        className={`bn select-none overflow-hidden whitespace-nowrap text-[clamp(4rem,19vw,15rem)] ${textAlign[align]}`}
+        style={{ "--bn-n": letters.length, "--bn-cut": `${cut}em`, "--bn-o": `${OVER}em` } as CSSProperties}
       >
         <span className="bn-line block font-voice leading-none">
           <span ref={line} className="bn-text inline-block">
