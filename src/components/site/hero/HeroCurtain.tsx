@@ -18,7 +18,8 @@ const STEP = 0.5;
 const IDLE_MS = 160;
 
 // Standard: the wrappers have no box, nothing changes. Pinned: the hero is fixed behind the page (hero-curtain.css)
-// and the page slides over it. This component measures the hero (--hc-h) so the page starts right under it.
+// and the page slides over it. This component sets --hc-h (the room under the hero) and --hc-shift (the hero rises
+// with the end of the page, so it never covers the footer).
 // Corners (Jelly): scrolling up while the top edge of the page is on screen sets data-round="on"; scrolling down or
 // stopping removes it (the CSS animates between two states).
 export function HeroCurtain({ settings, hero, children }: Props) {
@@ -27,21 +28,40 @@ export function HeroCurtain({ settings, hero, children }: Props) {
   const page = useRef<HTMLDivElement>(null);
   const { mode, round, radius } = settings;
 
-  // The height of the hero, for the room it leaves at the top of the page.
+  // The height of the hero, and where the end of the page is.
   useEffect(() => {
     const el = root.current;
     const box = heroBox.current;
     if (!el || !box || mode !== "pinned") return;
+    let frame = 0;
     const measure = () => {
       const h = box.getBoundingClientRect().height;
       if (h > 0) el.style.setProperty("--hc-h", `${h}px`);
     };
+    const follow = () => {
+      frame = 0;
+      const shift = Math.min(0, el.getBoundingClientRect().bottom - window.innerHeight);
+      el.style.setProperty("--hc-shift", `${shift.toFixed(1)}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(follow);
+    };
     measure();
-    const watch = new ResizeObserver(measure);
+    follow();
+    const watch = new ResizeObserver(() => {
+      measure();
+      schedule();
+    });
     watch.observe(box);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
+      cancelAnimationFrame(frame);
       watch.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
       el.style.removeProperty("--hc-h");
+      el.style.removeProperty("--hc-shift");
     };
   }, [mode]);
 

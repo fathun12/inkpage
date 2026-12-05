@@ -8,16 +8,15 @@
 }
 
 /* Pinned: the hero is FIXED at the top of the screen, behind the page; the page slides up over it.
-   (Sticky is not used: Chrome and Edge cut an animated canvas inside a sticky box that the page covers,
-   the same problem as the footer, see footer-curtain.css.)
-   --hc-h = height of the hero, set by HeroCurtain.tsx. It is the room kept free at the top of the page.
-   --hc-r = size of the top corners of the page. data-round="on" is set while scrolling up.
-   clip-path on the wrapper keeps the fixed hero inside the wrapper, so it never shows behind the footer. */
+   (Sticky is not used: Chrome and Edge cut an animated canvas inside a sticky box that the page covers.)
+   --hc-h     = height of the hero, set by HeroCurtain.tsx: the room kept free at the top of the page.
+   --hc-shift = 0, then negative when the end of the page rises into the screen (the footer opens): the hero rises
+                with it, so it never covers the footer. No clip-path is used, it cut the bottom of the hero.
+   --hc-r     = size of the top corners of the page. data-round="on" is set while scrolling up. */
 .hero-curtain[data-hc="pinned"] {
   display: block;
   position: relative;
   padding-top: var(--hc-h, var(--site-vh, 100svh));
-  clip-path: inset(0);
 }
 .hero-curtain[data-hc="pinned"] > .hero-curtain-hero {
   display: block;
@@ -26,6 +25,7 @@
   left: 0;
   right: 0;
   z-index: 0;
+  translate: 0 var(--hc-shift, 0px);
 }
 .hero-curtain[data-hc="pinned"] > .hero-curtain-page {
   display: block;
