@@ -18,19 +18,18 @@ export const footerCurtainModeHints: Record<FooterCurtainMode, string> = {
 };
 
 // The lower corners of the page above the footer.
-export const footerCurtainRounds = ["off", "roll", "stay"] as const;
+export const footerCurtainRounds = ["off", "jelly"] as const;
 export type FooterCurtainRound = (typeof footerCurtainRounds)[number];
 
 export const footerCurtainRoundLabels: Record<FooterCurtainRound, string> = {
   off: "Straight",
-  roll: "Roll",
-  stay: "Stay round",
+  jelly: "Jelly",
 };
 
 export const footerCurtainRoundHints: Record<FooterCurtainRound, string> = {
   off: "The edge of the page stays straight.",
-  roll: "The corners round while the footer opens or closes, and are straight again when it is fully shut or fully open.",
-  stay: "The corners round as soon as the footer starts to open, and stay round while it is open.",
+  jelly:
+    "Scrolling down (the footer opens): the corners round with a soft jelly bounce. Scrolling up, or when you stop: they go straight again.",
 };
 
 // Size of the rounded corners, in px.
@@ -44,7 +43,7 @@ export type FooterCurtain = {
 
 export const footerCurtainDefaults: FooterCurtain = {
   mode: "standard",
-  round: "roll",
+  round: "jelly",
   radius: 32,
 };
 

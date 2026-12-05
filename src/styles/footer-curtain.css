@@ -29,8 +29,35 @@
   /* "clip" (not "hidden") so sticky inside the page keeps working, and the corners cut what is inside. */
   overflow: clip;
   background: var(--c-bg);
+  /* Straight (the resting state). Scrolling up or stopping lands here: quick and smooth, no bounce. */
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  transition:
+    border-bottom-left-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-bottom-right-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Round: FooterCurtain.tsx sets data-round="on" while scrolling down with the footer showing.
+   Jelly: the corners overshoot the size, then settle. The CSS does the motion, so it is cheap on a phone. */
+.footer-curtain[data-curtain="on"][data-round="on"] > .footer-curtain-page {
   border-bottom-left-radius: var(--fc-r, 0px);
   border-bottom-right-radius: var(--fc-r, 0px);
+  transition:
+    border-bottom-left-radius 0.7s cubic-bezier(0.34, 1.7, 0.5, 1),
+    border-bottom-right-radius 0.7s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .footer-curtain[data-curtain="on"][data-round="on"] > .footer-curtain-page {
+    transition-timing-function: linear(0, 0.42 7%, 0.93 17%, 1.14 28%, 1.12 36%, 0.97 48%, 1.03 60%, 0.995 74%, 1);
+    transition-duration: 0.8s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-curtain[data-curtain="on"] > .footer-curtain-page {
+    transition: none;
+  }
 }
 
 .footer-curtain[data-curtain="on"] > .footer-curtain-foot {
