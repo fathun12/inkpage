@@ -10,4 +10,6 @@ type Entry = { label: string; load: () => Promise<{ default: ComponentType<BgPro
 // It is loaded only when it is chosen, so visitors never download the others.
 // New animation: its file here, and one line below, for example
 //   waves: { label: "Waves", load: () => import("./Waves") },
-export const animations: Record<string, Entry> = {};
+export const animations: Record<string, Entry> = {
+  waves: { label: "Waves", load: () => import("./Waves") },
+};
