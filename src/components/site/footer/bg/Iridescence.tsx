@@ -535,6 +535,6 @@ const Iridescence = ({
 
 // The footer uses this one: a white rainbow laid over the color of the footer, half see-through.
 // To change the look, change the numbers on the line below (all options of Iridescence are listed at the top of this file).
-export default function IridescenceBackground({ run }: BgProps) {
-  return <Iridescence color="#ffffff" brightness={1.4} opacity={0.85} paused={!run} />;
+export default function IridescenceBackground({ run, quality = 1 }: BgProps) {
+  return <Iridescence color="#ffffff" brightness={1.4} opacity={0.85} paused={!run} resolution={quality} />;
 }

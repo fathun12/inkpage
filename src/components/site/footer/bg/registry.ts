@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 
 // What an animation gets. run = false: pause (outside the screen, or the curtain is shut).
-export type BgProps = { run: boolean };
+export type BgProps = { run: boolean; quality?: number };
 
 type Entry = { label: string; load: () => Promise<{ default: ComponentType<BgProps> }> };
 
