@@ -33,6 +33,7 @@ const stackedTitle: Record<ShowcaseSize, string> = {
 // shape of the file).
 export function ShowcaseCard({
   block,
+  first = false,
   layout = "row",
   size = "large",
   mediaHeight = 0,
@@ -66,7 +67,7 @@ export function ShowcaseCard({
       <div className="flex flex-col gap-6">
         {main && (
           <Reveal variant="still">
-            <ItemMedia file={main} eager={false} height={height} />
+            <ItemMedia file={main} eager={first} height={height} />
           </Reveal>
         )}
         <Reveal delay={100} className="flex flex-col">
@@ -84,7 +85,7 @@ export function ShowcaseCard({
       <div className={main ? `grid gap-8 ${rowGrid[size]}` : "grid"}>
         {main && (
           <Reveal variant="still" className="self-start">
-            <ItemMedia file={main} eager={false} height={height} />
+            <ItemMedia file={main} eager={first} height={height} />
           </Reveal>
         )}
         <Reveal delay={100} className="flex flex-col justify-center">
