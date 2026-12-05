@@ -169,7 +169,6 @@ export function SiteFooter({
       {/* Upper part: the Tertiary color. */}
       <div
         data-bg={layout.bg.source}
-        data-mode={layout.bg.mode}
         className={`sf-top relative isolate px-5 pt-14 sm:px-8 sm:pt-20 ${
           layout.bg.source === "secondary" ? "bg-band text-band-ink" : "bg-tertiary text-tertiary-ink"
         }`}

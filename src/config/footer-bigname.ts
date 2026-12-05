@@ -109,7 +109,7 @@ export const bigNameColorHints: Record<BigNameColor, string> = {
   shade:
     "A darker version of the footer background, found by itself (pink gives dark pink). On a dark footer it turns lighter so it stays readable. Old browsers keep the footer text color.",
   tonal:
-    "The footer color itself, only a little darker (a light footer) or a little lighter (a dark footer), found by itself. Quiet, like a watermark. Old browsers keep the footer text color.",
+    "The footer color itself, only a little lighter on a dark footer and a little darker on a light one, found by itself. Quiet, like a watermark. Old browsers keep the footer text color.",
 };
 
 export type BigNameStyle = {

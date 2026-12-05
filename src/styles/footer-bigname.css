@@ -49,11 +49,19 @@
   }
 }
 
-/* Color "Tone on tone" (like a watermark): the footer color itself, only a little darker (light background) or a
-   little lighter (dark background). Same light or dark test as "Darker shade". */
+/* Color "Tone on tone" (like Mobbin): the footer color itself, only a little lighter on a dark background and a
+   little darker on a light one. Same light or dark test as "Darker shade" (s = 1 light, 0 dark).
+   Dark: l + 0.04 (#1c1c1c gives about #262626), never under 0.17 so it still shows on pure black (about #101010).
+   Light: l - 0.045 (pink stays pink, a little deeper). Change these numbers for more or less contrast. */
 @supports (color: oklch(from red l c h)) and (width: round(down, 5px, 2px)) {
   .bn[data-color="tonal"] .bn-line {
-    color: oklch(from var(--bn-base) calc(l + 0.07 - 0.15 * min(1, round(down, l * 2, 1))) c h);
+    color: oklch(
+      from var(--bn-base)
+        calc(
+          (l - 0.045) * min(1, round(down, l * 2, 1)) + max(l + 0.04, 0.17) * (1 - min(1, round(down, l * 2, 1)))
+        )
+        c h
+    );
   }
 }
 
