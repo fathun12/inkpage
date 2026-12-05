@@ -29,7 +29,7 @@
   /* "clip" (not "hidden") so sticky inside the page keeps working, and the corners cut what is inside. */
   overflow: clip;
   background: var(--c-bg);
-  /* Straight (the resting state). Scrolling up or stopping lands here: quick and smooth, no bounce. */
+  /* Straight (the resting state). Scrolling down or stopping lands here: quick and smooth, no bounce. */
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   transition:
@@ -37,7 +37,7 @@
     border-bottom-right-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Round: FooterCurtain.tsx sets data-round="on" while scrolling down with the footer showing.
+/* Round: FooterCurtain.tsx sets data-round="on" while scrolling up with the footer showing.
    Jelly: the corners overshoot the size, then settle. The CSS does the motion, so it is cheap on a phone. */
 .footer-curtain[data-curtain="on"][data-round="on"] > .footer-curtain-page {
   border-bottom-left-radius: var(--fc-r, 0px);

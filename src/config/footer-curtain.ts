@@ -29,7 +29,7 @@ export const footerCurtainRoundLabels: Record<FooterCurtainRound, string> = {
 export const footerCurtainRoundHints: Record<FooterCurtainRound, string> = {
   off: "The edge of the page stays straight.",
   jelly:
-    "Scrolling down (the footer opens): the corners round with a soft jelly bounce. Scrolling up, or when you stop: they go straight again.",
+    "Scrolling up (the footer closes): the corners round with a soft jelly bounce. Scrolling down, or when you stop: they go straight again.",
 };
 
 // Size of the rounded corners, in px.

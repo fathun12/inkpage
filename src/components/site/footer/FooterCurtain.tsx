@@ -24,8 +24,8 @@ const IDLE_MS = 160;
 
 // Wraps the page and the footer. Standard: the wrappers have no box, nothing changes. Pinned: the footer stays at the
 // bottom of the screen behind the page (sticky), and the page slides up to open it.
-// Corners (Jelly): scrolling down while the footer opens turns data-round="on" (the CSS rounds the corners with a jelly
-// bounce). Scrolling up, or stopping, removes it at once (the CSS straightens them). The radius is never tied to the
+// Corners (Jelly): scrolling up while the footer closes turns data-round="on" (the CSS rounds the corners with a jelly
+// bounce). Scrolling down, or stopping, removes it at once (the CSS straightens them). The radius is never tied to the
 // position of the footer: only two states, and the CSS animates between them.
 export function FooterCurtain({ settings, footer, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
@@ -80,13 +80,13 @@ export function FooterCurtain({ settings, footer, children }: Props) {
         setRound(false);
         return;
       }
-      if (dy > STEP && open > 0) {
-        // Down, and the footer is showing: round now, and straighten when the scrolling stops.
+      if (dy < -STEP && open > 0) {
+        // Up (the footer closes) and it is showing: round now, and straighten when the scrolling stops.
         setRound(true);
         window.clearTimeout(idle);
         idle = window.setTimeout(() => setRound(false), IDLE_MS);
-      } else if (dy < -STEP || open <= 0) {
-        // Up (or the footer is shut): straight at once.
+      } else if (dy > STEP || open <= 0) {
+        // Down (the footer opens) or the footer is shut: straight at once.
         window.clearTimeout(idle);
         setRound(false);
       }
