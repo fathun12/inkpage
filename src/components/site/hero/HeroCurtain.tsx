@@ -36,12 +36,20 @@ export function HeroCurtain({ settings, hero, children }: Props) {
     if (!el || !box || mode !== "pinned") return;
     let frame = 0;
     let lastShift = 0;
+    let lastCovered = false;
     const measure = () => {
       const h = box.getBoundingClientRect().height;
       if (h > 0) el.style.setProperty("--hc-h", `${h}px`);
     };
     const follow = () => {
       frame = 0;
+      // The page fully covers the hero: the hero is switched off (hero-curtain.css), so the animation stops drawing.
+      const covered = (page.current?.getBoundingClientRect().top ?? 1) <= 0;
+      if (covered !== lastCovered) {
+        lastCovered = covered;
+        if (covered) el.setAttribute("data-covered", "on");
+        else el.removeAttribute("data-covered");
+      }
       const raw = el.getBoundingClientRect().bottom - window.innerHeight;
       const shift = Math.min(0, Math.round(raw * 2) / 2);
       if (shift === lastShift) return;
@@ -66,6 +74,7 @@ export function HeroCurtain({ settings, hero, children }: Props) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       el.style.removeProperty("--hc-h");
+      el.removeAttribute("data-covered");
       box.style.removeProperty("--hc-shift");
     };
   }, [mode]);

@@ -60,3 +60,9 @@
     transition: none;
   }
 }
+
+/* The page covers the hero completely: nothing is drawn, so the animation (which watches itself with an
+   IntersectionObserver) stops. Set by HeroCurtain.tsx. */
+.hero-curtain[data-hc="pinned"][data-covered="on"] > .hero-curtain-hero {
+  display: none;
+}
