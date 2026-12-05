@@ -68,6 +68,13 @@
   z-index: 0;
 }
 
+/* Animated or Media background: Chrome and Edge skip drawing the part of the footer they think the page covers,
+   and with the curtain they place that part wrongly (at the bottom of the footer), so the animation looked buried
+   under a flat block. A page that is not fully opaque is never treated as a cover. 0.999 looks the same. */
+.footer-curtain[data-curtain="on"]:has(.fb-layer) > .footer-curtain-page {
+  opacity: 0.999;
+}
+
 /* Pinned: less room above the columns, Explore in groups (Pages, Writing, Product) side by side, and the big name
    close to the columns, so the name can be as large as the screen allows. Standard is not touched (the selector
    needs data-curtain="on"). */
