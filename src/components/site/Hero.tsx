@@ -37,6 +37,13 @@ function responsive(src: string): { srcSet?: string; sizes?: string } {
 // Full width media (video, GIF or photo) that can slide, with one small caption.
 export function Hero({ slides, name, caption, seconds, autoplay, gray, credits = {}, children }: Props) {
   const [index, setIndex] = useState(0);
+  const [warm, setWarm] = useState(false);
+
+  // After the first slide has had its time, the NEXT slide may start to download. Not before: it must not slow the first one.
+  useEffect(() => {
+    const id = window.setTimeout(() => setWarm(true), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
   const count = slides.length;
 
   useEffect(() => {
@@ -67,7 +74,12 @@ export function Hero({ slides, name, caption, seconds, autoplay, gray, credits =
           {slides.map((src, i) => (
             <div key={src} className="site-hero-slide">
               {mediaKind(src) === "video" ? (
-                <LazyVideo src={src} eager={i === 0} className={media} />
+                <LazyVideo
+                  src={src}
+                  eager={i === 0}
+                  wait={i !== at && !(warm && i === (at + 1) % count)}
+                  className={media}
+                />
               ) : (
                 <Img
                   src={src}
