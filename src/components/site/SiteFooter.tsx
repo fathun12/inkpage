@@ -12,6 +12,7 @@ import {
 import { siteConfig } from "@/config/site";
 import type { SocialItem } from "@/types/block";
 import { NewsTicker, type NewsProps } from "./NewsBar";
+import { BigName } from "./footer/BigName";
 import { Reveal } from "./Reveal";
 import { ThemeSwitch, type Mode } from "./ThemeSwitch";
 import { WhatsAppLink } from "./WhatsAppLink";
@@ -42,7 +43,7 @@ const boxAlign: Record<FooterAlign, string> = {
   center: "items-center text-center",
   right: "items-end text-right",
 };
-const textAlign: Record<FooterAlign, string> = { left: "text-left", center: "text-center", right: "text-right" };
+
 const slotStart: Record<FooterSlot, string> = {
   left: "sm:col-start-1",
   middle: "sm:col-start-2",
@@ -132,19 +133,8 @@ export function SiteFooter({
     .filter((c) => c.ids.length > 0);
 
   const above = layout.brandSpot === "above";
-  // The name, very large. Below the columns it is cut off by the band. Decorative.
-  const bigName = (
-    <Reveal variant="still">
-      <div
-        aria-hidden
-        className={`select-none overflow-hidden whitespace-nowrap text-[clamp(4rem,19vw,15rem)] ${textAlign[layout.brandAlign]} ${
-          above ? "mb-14 h-[0.85em] sm:mb-20" : "mt-16 h-[0.74em] sm:mt-24"
-        }`}
-      >
-        <span className="site-footer-name block font-voice leading-none">{brand}</span>
-      </div>
-    </Reveal>
-  );
+  // The name, very large (the username). Below the columns it is cut off by the band. Decorative.
+  const bigName = <BigName text={brand} above={above} align={layout.brandAlign} look={layout.bigName} />;
 
   return (
     <footer>

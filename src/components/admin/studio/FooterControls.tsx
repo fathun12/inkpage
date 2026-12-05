@@ -31,6 +31,7 @@ import {
   topBarRanges,
   type TopBarItem,
 } from "@/config/topbar-style";
+import { BigNameControls } from "./footer/BigNameControls";
 import { CurtainControls } from "./footer/CurtainControls";
 import { Pills } from "./footer/Pills";
 
@@ -168,6 +169,10 @@ export function FooterControls({ value, onChange }: Props) {
             onPick={(a) => onChange({ brandAlign: a })}
           />
         </div>
+        <BigNameControls
+          value={value.bigName}
+          onChange={(patch) => onChange({ bigName: { ...value.bigName, ...patch } })}
+        />
       </div>
     </>
   );

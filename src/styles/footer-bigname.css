@@ -1,0 +1,86 @@
+/* The big name of the footer. Used by components/site/footer/BigName.tsx. Plain CSS (no Tailwind).
+   BigName.tsx sets data-bn="out" or "in" (reveal Once) and --bn-p, 0 to 1 (reveal Follows the scroll).
+   The hidden states only apply when scripting is on, so without JavaScript the name is simply shown. */
+
+/* What the color "Darker shade" starts from. Footer backgrounds (Phase 64d) can set this to their own color. */
+.bn {
+  --bn-base: var(--c-tertiary);
+}
+
+/* Fonts. Serif (the original) needs no rule: it is the font-voice class of the markup. */
+.bn[data-font="anton"] .bn-line {
+  font-family: var(--nf-f-anton), var(--font-voice), sans-serif;
+}
+.bn[data-font="archivo"] .bn-line {
+  font-family: var(--nf-f-archivo-black), var(--font-voice), sans-serif;
+}
+
+/* Color "Darker shade": a light background gives a dark version of itself, a dark one a light version.
+   s = 1 for a light background (lightness 0.5 or more), 0 for a dark one. */
+@supports (color: oklch(from red l c h)) and (width: round(down, 5px, 2px)) {
+  .bn[data-color="shade"] .bn-line {
+    color: oklch(
+      from var(--bn-base)
+        calc(
+          l * 0.42 * min(1, round(down, l * 2, 1)) + (l + (1 - l) * 0.55) * (1 - min(1, round(down, l * 2, 1)))
+        )
+        c h
+    );
+  }
+}
+
+/* Reveal Once, Whole name: the same motion as before. */
+.bn[data-reveal-by="once"][data-split="word"] .bn-text {
+  transition:
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms,
+    opacity 700ms var(--ease-out) 150ms;
+}
+/* Reveal Once, Letter by letter: one after another, with a soft bounce (the curve goes a little past the end). */
+.bn[data-reveal-by="once"][data-split="letters"] .bn-letter {
+  transition:
+    transform 1000ms cubic-bezier(0.34, 1.28, 0.64, 1) calc(var(--i) * 55ms),
+    opacity 600ms var(--ease-out) calc(var(--i) * 55ms);
+}
+
+@media (scripting: enabled) {
+  [data-motion="full"] .bn[data-reveal-by="once"][data-split="word"][data-bn="out"] .bn-text {
+    transform: translateY(100%);
+  }
+  [data-motion="subtle"] .bn[data-reveal-by="once"][data-split="word"][data-bn="out"] .bn-text {
+    opacity: 0;
+  }
+  [data-motion="full"] .bn[data-reveal-by="once"][data-split="letters"][data-bn="out"] .bn-letter {
+    transform: translateY(105%);
+  }
+  [data-motion="subtle"] .bn[data-reveal-by="once"][data-split="letters"][data-bn="out"] .bn-letter {
+    opacity: 0;
+  }
+
+  /* Reveal Follows the scroll: --bn-p goes from 0 (hidden) to 1 (shown). For letters every letter takes its own
+     part of that way, from the first to the last. */
+  [data-motion="full"] .bn[data-reveal-by="scroll"][data-split="word"] .bn-text {
+    transform: translateY(calc((1 - var(--bn-p, 0)) * 105%));
+  }
+  [data-motion="subtle"] .bn[data-reveal-by="scroll"][data-split="word"] .bn-text {
+    opacity: var(--bn-p, 0);
+  }
+  .bn[data-reveal-by="scroll"][data-split="letters"] .bn-letter {
+    --lp: clamp(0, calc((var(--bn-p, 0) - var(--i) / var(--bn-n) * 0.6) / 0.4), 1);
+  }
+  [data-motion="full"] .bn[data-reveal-by="scroll"][data-split="letters"] .bn-letter {
+    transform: translateY(calc((1 - var(--lp)) * 105%));
+  }
+  [data-motion="subtle"] .bn[data-reveal-by="scroll"][data-split="letters"] .bn-letter {
+    opacity: var(--lp);
+  }
+}
+
+/* Reduce motion: always shown, nothing moves. (Motion Off has no hidden state above, so it is shown too.) */
+@media (prefers-reduced-motion: reduce) {
+  .bn .bn-text,
+  .bn .bn-letter {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}

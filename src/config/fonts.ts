@@ -1,4 +1,6 @@
 import {
+  Anton,
+  Archivo_Black,
   Bricolage_Grotesque,
   DM_Mono,
   DM_Serif_Display,
@@ -89,6 +91,23 @@ const spaceMono = Space_Mono({
   preload: false,
 });
 
+// Only for the big name of the footer (see config/footer-bigname.ts). Not in the font list of Customize.
+const anton = Anton({
+  subsets: ["latin"],
+  variable: "--nf-f-anton",
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+
+const archivoBlack = Archivo_Black({
+  subsets: ["latin"],
+  variable: "--nf-f-archivo-black",
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+
 export const fontVariables = [
   fontBody.variable,
   fontVoice.variable,
@@ -100,4 +119,6 @@ export const fontVariables = [
   dmSerifDisplay.variable,
   newsreader.variable,
   spaceMono.variable,
+  anton.variable,
+  archivoBlack.variable,
 ].join(" ");
