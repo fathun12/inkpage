@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
 import { Img } from "@/components/ui/Img";
 import { LazyVideo } from "@/components/ui/LazyVideo";
 import { creditOf, mediaKind } from "@/lib/site-view";
@@ -43,6 +44,14 @@ export function Hero({ slides, name, caption, seconds, autoplay, gray, credits =
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), seconds * 1000);
     return () => window.clearInterval(id);
   }, [autoplay, count, seconds]);
+
+  // Starts downloading the first photo together with the page, before the browser reaches the picture itself.
+  // Same address, copies and sizes as the picture below, so the browser downloads it only once.
+  const first = slides[0];
+  if (first && mediaKind(first) !== "video") {
+    const copies = responsive(first);
+    preload(first, { as: "image", fetchPriority: "high", imageSrcSet: copies.srcSet, imageSizes: copies.sizes });
+  }
 
   const at = count > 0 ? index % count : 0;
   const media = `site-hero-media absolute inset-0 size-full object-cover ${gray ? "grayscale" : ""}`;
