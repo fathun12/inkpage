@@ -11,6 +11,6 @@ const widths = [256, 384, 640, 828, 1200, 1920];
 export function storageImage(src: string, sizes: string): { srcSet?: string; sizes?: string } {
   if (!stillOnStorage.test(src)) return {};
   const url = encodeURIComponent(src);
-  const srcSet = widths.map((w) => `/_next/image?url=${url}&w=${w}&q=80 ${w}w`).join(", ");
+  const srcSet = widths.map((w) => `/_next/image?url=${url}&w=${w}&q=90 ${w}w`).join(", ");
   return { srcSet, sizes };
 }
