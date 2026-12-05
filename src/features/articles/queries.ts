@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { articleState, isUuid, readDoc } from "@/lib/article-doc";
 import { createClient } from "@/lib/supabase/server";
 import type { Article, ArticleSummary, OwnArticle, OwnArticleSummary } from "@/types/article";
@@ -41,7 +42,7 @@ export async function getOwnArticle(userId: string, id: string): Promise<OwnArti
 }
 
 // Public: published articles whose time has come. A failure gives an empty list, so Writing never breaks.
-export async function getPublicArticles(userId: string): Promise<ArticleSummary[]> {
+export const getPublicArticles = cache(async (userId: string): Promise<ArticleSummary[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("articles")
@@ -55,7 +56,7 @@ export async function getPublicArticles(userId: string): Promise<ArticleSummary[
     return [];
   }
   return ((data ?? []) as unknown as ArticleSummary[]).filter((a) => a.slug);
-}
+});
 
 export async function getPublicArticle(userId: string, slug: string): Promise<Article | null> {
   const supabase = await createClient();
