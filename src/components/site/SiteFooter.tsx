@@ -17,6 +17,7 @@ import { LinkText, linkClass } from "./footer/link-effects";
 import { Reveal } from "./Reveal";
 import { ThemeSwitch, type Mode } from "./ThemeSwitch";
 import { WhatsAppLink } from "./WhatsAppLink";
+import "@/styles/footer-text.css";
 
 type NavItem = { label: string; href: string };
 type Props = {
@@ -146,9 +147,10 @@ export function SiteFooter({
         <div className={wrap}>
           {above && bigName}
           <div
-            className={
+            data-color={layout.text.color}
+            className={`ft ${
               full ? "flex flex-col gap-12 sm:flex-row sm:justify-between" : "grid gap-12 sm:grid-cols-3"
-            }
+            }`}
           >
             {columns.map((column, ci) => (
               <div

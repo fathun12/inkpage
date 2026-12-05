@@ -34,6 +34,7 @@ import {
 import { BigNameControls } from "./footer/BigNameControls";
 import { CurtainControls } from "./footer/CurtainControls";
 import { LinkControls } from "./footer/LinkControls";
+import { TextControls } from "./footer/TextControls";
 import { Pills } from "./footer/Pills";
 
 type Props = { value: FooterStyle; onChange: (patch: Partial<FooterStyle>) => void };
@@ -146,6 +147,11 @@ export function FooterControls({ value, onChange }: Props) {
           </div>
         ))}
       </div>
+
+      <TextControls
+        value={value.text}
+        onChange={(patch) => onChange({ text: { ...value.text, ...patch } })}
+      />
 
       <div className="flex flex-col gap-3 border-t border-line pt-4">
         <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">The big name</span>

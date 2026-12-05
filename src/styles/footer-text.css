@@ -1,0 +1,21 @@
+/* Color of the text in the footer columns (Note, Explore, Connect). Used by SiteFooter.tsx (class .ft).
+   Colors only through --c-* variables. Without support (old browsers) the footer text color stays. */
+
+/* What the color "Darker shade" starts from. Footer backgrounds (Phase 64d) can set this to their own color.
+   Keep it equal to --bn-base in footer-bigname.css so the columns and the big name share one shade. */
+.ft {
+  --ft-base: var(--c-tertiary);
+}
+
+/* The same rule as the big name: a light background gives a dark version of itself, a dark one a light version. */
+@supports (color: oklch(from red l c h)) and (width: round(down, 5px, 2px)) {
+  .ft[data-color="shade"] {
+    color: oklch(
+      from var(--ft-base)
+        calc(
+          l * 0.42 * min(1, round(down, l * 2, 1)) + (l + (1 - l) * 0.55) * (1 - min(1, round(down, l * 2, 1)))
+        )
+        c h
+    );
+  }
+}

@@ -2,6 +2,7 @@
 import { bigNameDefaults, readBigName, type BigNameStyle } from "@/config/footer-bigname";
 import { footerCurtainDefaults, readCurtain, type FooterCurtain } from "@/config/footer-curtain";
 import { footerLinksDefaults, readFooterLinks, type FooterLinks } from "@/config/footer-links";
+import { footerTextDefaults, readFooterText, type FooterText } from "@/config/footer-text";
 import { readChoice } from "@/config/layout";
 import {
   topBarItems,
@@ -123,6 +124,7 @@ export type FooterStyle = {
   curtain: FooterCurtain;
   bigName: BigNameStyle;
   links: FooterLinks;
+  text: FooterText;
 };
 
 export const footerDefaults: FooterStyle = {
@@ -137,6 +139,7 @@ export const footerDefaults: FooterStyle = {
   curtain: footerCurtainDefaults,
   bigName: bigNameDefaults,
   links: footerLinksDefaults,
+  text: footerTextDefaults,
 };
 
 function shiftValue(v: unknown): number {
@@ -213,5 +216,6 @@ export function readFooter(raw: unknown): FooterStyle {
     curtain: readCurtain(r.curtain),
     bigName: readBigName(r.bigName),
     links: readFooterLinks(r.links),
+    text: readFooterText(r.text),
   };
 }
