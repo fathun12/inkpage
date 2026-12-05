@@ -7,16 +7,24 @@
   display: contents;
 }
 
-/* Pinned: the hero is sticky at the top, behind the page; the page slides up over it.
-   --hc-r = size of the top corners of the page. data-round="on" is set while scrolling up. */
+/* Pinned: the hero is FIXED at the top of the screen, behind the page; the page slides up over it.
+   (Sticky is not used: Chrome and Edge cut an animated canvas inside a sticky box that the page covers,
+   the same problem as the footer, see footer-curtain.css.)
+   --hc-h = height of the hero, set by HeroCurtain.tsx. It is the room kept free at the top of the page.
+   --hc-r = size of the top corners of the page. data-round="on" is set while scrolling up.
+   clip-path on the wrapper keeps the fixed hero inside the wrapper, so it never shows behind the footer. */
 .hero-curtain[data-hc="pinned"] {
   display: block;
   position: relative;
+  padding-top: var(--hc-h, var(--site-vh, 100svh));
+  clip-path: inset(0);
 }
 .hero-curtain[data-hc="pinned"] > .hero-curtain-hero {
   display: block;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 0;
 }
 .hero-curtain[data-hc="pinned"] > .hero-curtain-page {
@@ -26,6 +34,8 @@
   /* "clip" (not "hidden") so sticky inside the page keeps working, and the corners cut what is inside. */
   overflow: clip;
   background: var(--c-bg);
+  /* A page that is not fully opaque is never treated as a cover (same fix as the footer). Looks the same. */
+  opacity: 0.999;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   transition:
@@ -49,11 +59,4 @@
   .hero-curtain[data-hc="pinned"] > .hero-curtain-page {
     transition: none;
   }
-}
-
-/* Animated hero: Chrome and Edge skip drawing the part of the hero they think the page covers, and place that part
-   wrongly (a black band). A page that is not fully opaque is never treated as a cover. 0.999 looks the same.
-   Same fix as the footer (footer-curtain.css). Not tied to a class name, so it holds for every animation. */
-.hero-curtain[data-hc="pinned"] > .hero-curtain-page {
-  opacity: 0.999;
 }

@@ -17,14 +17,35 @@ const STEP = 0.5;
 // Scrolling up stopped: this long (ms) after the last step, the corners go straight again.
 const IDLE_MS = 160;
 
-// Standard: the wrappers have no box, nothing changes. Pinned: the hero is sticky and the page slides over it
-// (hero-curtain.css, no JS needed for that). Corners (Jelly): scrolling up while the top edge of the page is on
-// screen sets data-round="on"; scrolling down or stopping removes it (the CSS animates between two states).
+// Standard: the wrappers have no box, nothing changes. Pinned: the hero is fixed behind the page (hero-curtain.css)
+// and the page slides over it. This component measures the hero (--hc-h) so the page starts right under it.
+// Corners (Jelly): scrolling up while the top edge of the page is on screen sets data-round="on"; scrolling down or
+// stopping removes it (the CSS animates between two states).
 export function HeroCurtain({ settings, hero, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const heroBox = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const { mode, round, radius } = settings;
 
+  // The height of the hero, for the room it leaves at the top of the page.
+  useEffect(() => {
+    const el = root.current;
+    const box = heroBox.current;
+    if (!el || !box || mode !== "pinned") return;
+    const measure = () => {
+      const h = box.getBoundingClientRect().height;
+      if (h > 0) el.style.setProperty("--hc-h", `${h}px`);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    return () => {
+      watch.disconnect();
+      el.style.removeProperty("--hc-h");
+    };
+  }, [mode]);
+
+  // The corners of the page.
   useEffect(() => {
     const el = root.current;
     const pageEl = page.current;
@@ -80,7 +101,9 @@ export function HeroCurtain({ settings, hero, children }: Props) {
 
   return (
     <div ref={root} className="hero-curtain" data-hc={mode} style={{ "--hc-r": `${radius}px` } as CSSProperties}>
-      <div className="hero-curtain-hero">{hero}</div>
+      <div ref={heroBox} className="hero-curtain-hero">
+        {hero}
+      </div>
       <div ref={page} className="hero-curtain-page">
         {children}
       </div>
