@@ -1,4 +1,5 @@
 import { PanelBlock } from "@/components/admin/panel/PanelBlock";
+import { ChildPanels, type ChildDef } from "@/components/admin/panel/ChildPanels";
 import { CardMediaFields } from "@/components/admin/CardMediaFields";
 import { PageSelect } from "@/components/admin/PageSelect";
 import { Field, Input, Textarea } from "@/components/ui/Field";
@@ -25,8 +26,11 @@ function Check({ name, value, label }: { name: string; value?: string; label: st
   );
 }
 
-// The inputs of one block, for adding (block = null) and for editing. The same fields, in levels:
-// Text, Link, Media, Options. A level that the type does not use is not drawn.
+// The inputs of one block, for adding (block = null) and for editing.
+// The main panel holds Text, Link and Options. Media (link and project) and Schedule have a panel of their own,
+// opened by a pill above Options. The panels stay inside the form, so one Save sends everything.
+// Fields that are required stay in the main panel: a required input in a closed panel would make the browser
+// refuse the Save without a message.
 export function BlockFields({ type, block, gifFree }: Props) {
   const uid = block?.id ?? `new-${type}`;
   const editing = block !== null;
@@ -39,6 +43,64 @@ export function BlockFields({ type, block, gifFree }: Props) {
   const media = hasImage && block ? readMedia(block.data.media) : null;
   // Replacing this card's own GIF is always fine; a new GIF needs a free slot on the page.
   const allowGif = media?.kind === "gif" || gifFree;
+
+  const items: ChildDef[] = [];
+
+  if (hasImage) {
+    items.push({
+      id: "media",
+      label: "Media",
+      title: "Media",
+      icon: "image",
+      count: (block?.image_url ? 1 : 0) + (media ? 1 : 0),
+      children: (
+        <PanelBlock kind="media">
+          <Field
+            label={type === "project" ? "Cover image" : "Photo"}
+            htmlFor={`${uid}-image`}
+            hint={`${block?.image_url ? "Choose a file to replace it. " : "Optional. "}${imageHint}`}
+          >
+            <ImageInput
+              id={`${uid}-image`}
+              name="image"
+              kind={type === "project" ? "cover" : "photo"}
+              accept={mediaConfig.accept}
+            />
+          </Field>
+          {block?.image_url && <Check name="remove_image" label="Remove the current image" />}
+          <CardMediaFields id={`${uid}-media`} media={media} allowGif={allowGif} />
+        </PanelBlock>
+      ),
+    });
+  }
+
+  items.push({
+    id: "schedule",
+    label: "Schedule",
+    title: "Schedule",
+    icon: "eye",
+    count: (block?.publish_at ? 1 : 0) + (block?.expire_at ? 1 : 0),
+    children: (
+      <PanelBlock kind="options" hint={`Optional. Time in ${siteConfig.timezoneLabel}.`}>
+        <Field label="Show from" htmlFor={`${uid}-pub`}>
+          <Input
+            id={`${uid}-pub`}
+            name="publish_at"
+            type="datetime-local"
+            defaultValue={isoToLocalInput(block?.publish_at ?? null)}
+          />
+        </Field>
+        <Field label="Hide after" htmlFor={`${uid}-exp`}>
+          <Input
+            id={`${uid}-exp`}
+            name="expire_at"
+            type="datetime-local"
+            defaultValue={isoToLocalInput(block?.expire_at ?? null)}
+          />
+        </Field>
+      </PanelBlock>
+    ),
+  });
 
   return (
     <>
@@ -118,82 +180,46 @@ export function BlockFields({ type, block, gifFree }: Props) {
         </PanelBlock>
       )}
 
-      {(hasImage || type === "gallery") && (
+      {type === "gallery" && (
         <PanelBlock kind="media">
-          {hasImage && (
-            <>
-              <Field
-                label={type === "project" ? "Cover image" : "Photo"}
-                htmlFor={`${uid}-image`}
-                hint={`${block?.image_url ? "Choose a file to replace it. " : "Optional. "}${imageHint}`}
-              >
-                <ImageInput
-                  id={`${uid}-image`}
-                  name="image"
-                  kind={type === "project" ? "cover" : "photo"}
-                  accept={mediaConfig.accept}
-                />
-              </Field>
-              {block?.image_url && <Check name="remove_image" label="Remove the current image" />}
-              <CardMediaFields id={`${uid}-media`} media={media} allowGif={allowGif} />
-            </>
+          {images.length > 0 && (
+            <ul className="grid grid-cols-3 gap-2">
+              {images.map((src) => (
+                <li key={src} className="flex flex-col gap-1">
+                  <Img src={src} className="ink-border aspect-square w-full rounded-sm object-cover" />
+                  <Check name="remove_images" value={src} label="Remove" />
+                </li>
+              ))}
+            </ul>
           )}
-          {type === "gallery" && (
-            <>
-              {images.length > 0 && (
-                <ul className="grid grid-cols-3 gap-2">
-                  {images.map((src) => (
-                    <li key={src} className="flex flex-col gap-1">
-                      <Img src={src} className="ink-border aspect-square w-full rounded-sm object-cover" />
-                      <Check name="remove_images" value={src} label="Remove" />
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Field
-                label={editing ? "Add images" : "Images"}
-                htmlFor={`${uid}-images`}
-                hint={
-                  editing
-                    ? `${images.length} of ${mediaConfig.maxGallery} used. ${imageHint}`
-                    : `Up to ${mediaConfig.maxGallery} images. ${imageHint}`
-                }
-              >
-                <ImageInput
-                  id={`${uid}-images`}
-                  name="images"
-                  kind="gallery"
-                  accept={mediaConfig.accept}
-                  multiple
-                  required={!editing}
-                />
-              </Field>
-            </>
-          )}
+          <Field
+            label={editing ? "Add images" : "Images"}
+            htmlFor={`${uid}-images`}
+            hint={
+              editing
+                ? `${images.length} of ${mediaConfig.maxGallery} used. ${imageHint}`
+                : `Up to ${mediaConfig.maxGallery} images. ${imageHint}`
+            }
+          >
+            <ImageInput
+              id={`${uid}-images`}
+              name="images"
+              kind="gallery"
+              accept={mediaConfig.accept}
+              multiple
+              required={!editing}
+            />
+          </Field>
         </PanelBlock>
       )}
 
-      <PanelBlock kind="options">
-        {showsPage && <PageSelect id={`${uid}-page`} value={block ? resolvePage(block.page) : undefined} />}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Show from" htmlFor={`${uid}-pub`} hint={`Optional. Time in ${siteConfig.timezoneLabel}.`}>
-            <Input
-              id={`${uid}-pub`}
-              name="publish_at"
-              type="datetime-local"
-              defaultValue={isoToLocalInput(block?.publish_at ?? null)}
-            />
-          </Field>
-          <Field label="Hide after" htmlFor={`${uid}-exp`} hint="Optional.">
-            <Input
-              id={`${uid}-exp`}
-              name="expire_at"
-              type="datetime-local"
-              defaultValue={isoToLocalInput(block?.expire_at ?? null)}
-            />
-          </Field>
-        </div>
-      </PanelBlock>
+      <ChildPanels label="Add to this block" items={items} />
+
+      {showsPage && (
+        <PanelBlock kind="options">
+          <PageSelect id={`${uid}-page`} value={block ? resolvePage(block.page) : undefined} />
+        </PanelBlock>
+      )}
     </>
   );
 }
