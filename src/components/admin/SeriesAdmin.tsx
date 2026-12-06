@@ -1,16 +1,17 @@
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { seriesLimits } from "@/config/article";
-import type { FormAction } from "@/types/form";
+import { DeleteBlock } from "@/components/admin/links/DeleteBlock";
+import type { ResultAction } from "@/types/form";
 import type { OwnSeries } from "@/types/series";
 import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
-import { DangerBlock } from "./panel/DangerBlock";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 
-type Item = OwnSeries & { update: FormAction; remove: FormAction };
-type Props = { items: Item[]; create: FormAction; base: string; editId: string | null; adding: boolean; stamp: string };
+type Item = OwnSeries & { update: ResultAction; remove: ResultAction };
+type Props = { items: Item[]; create: ResultAction; base: string; editId: string | null; adding: boolean };
 
-export function SeriesAdmin({ items, create, base, editId, adding, stamp }: Props) {
+export function SeriesAdmin({ items, create, base, editId, adding }: Props) {
   const rows: ItemRow[] = items.map((s) => ({
     id: s.id,
     title: s.title,
@@ -22,18 +23,19 @@ export function SeriesAdmin({ items, create, base, editId, adding, stamp }: Prop
 
   const panel = editing ? (
     <PanelForm
-      key={`e-${editing.id}-${stamp}`}
-      action={editing.update}
+      key={`e-${editing.id}`}
+      resultAction={editing.update}
+      resetKey={fingerprint([editing.title, editing.slug, editing.description])}
       title={editing.title}
       saveLabel="Save"
       closeHref={base}
       footer={
-        <DangerBlock
-          action={editing.remove}
-          summary="Delete this series"
-          button="Delete series"
-          note="The articles are kept. They only leave the series."
-        />
+        <PanelBlock
+          kind="danger"
+          hint="Press and hold the button to delete this series. The articles are kept. They only leave the series."
+        >
+          <DeleteBlock action={editing.remove} id={editing.id} doneHref={base} />
+        </PanelBlock>
       }
     >
       <PanelBlock kind="text">
@@ -61,7 +63,14 @@ export function SeriesAdmin({ items, create, base, editId, adding, stamp }: Prop
       </PanelBlock>
     </PanelForm>
   ) : adding ? (
-    <PanelForm key={`n-${stamp}`} action={create} title="New series" saveLabel="Create series" closeHref={base}>
+    <PanelForm
+      key="new"
+      resultAction={create}
+      doneHref={base}
+      title="New series"
+      saveLabel="Create series"
+      closeHref={base}
+    >
       <PanelBlock kind="text">
         <Field label="Title" htmlFor="new-series-title" hint="The big theme. The address is made from it.">
           <Input id="new-series-title" name="title" maxLength={seriesLimits.title} required />

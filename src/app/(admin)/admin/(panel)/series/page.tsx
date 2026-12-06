@@ -4,7 +4,7 @@ import { FlashNotice } from "@/components/ui/FlashNotice";
 import { routes } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
 import { getProfileById } from "@/features/profile/queries";
-import { createSeriesAction, deleteSeriesAction, updateSeriesAction } from "@/features/series/actions";
+import { createSeriesResult, deleteSeriesResult, updateSeriesResult } from "@/features/series/actions";
 import { getOwnSeries } from "@/features/series/queries";
 import { savedText } from "@/lib/flash";
 
@@ -30,15 +30,14 @@ export default async function SeriesPage({ searchParams }: Props) {
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
       <SeriesAdmin
-        create={createSeriesAction}
+        create={createSeriesResult}
         base={routes.series}
         editId={first(sp.edit) ?? null}
         adding={sp.new !== undefined}
-        stamp={t ?? "0"}
         items={series.map((s) => ({
           ...s,
-          update: updateSeriesAction.bind(null, s.id),
-          remove: deleteSeriesAction.bind(null, s.id),
+          update: updateSeriesResult.bind(null, s.id),
+          remove: deleteSeriesResult.bind(null, s.id),
         }))}
       />
     </div>

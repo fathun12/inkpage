@@ -2,17 +2,23 @@ import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
 import { ImageInput } from "@/components/ui/ImageInput";
 import { mediaConfig } from "@/config/media";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { Profile } from "@/types/profile";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 
-type Props = { action: FormAction; profile: Profile };
+type Props = { action: ResultAction; profile: Profile };
 
 // Profile only: name, bio and avatar. Looks of the page live in the Customize studio.
 export function ProfileForm({ action, profile }: Props) {
   return (
-    <PanelForm action={action} title="Profile" saveLabel="Save changes">
+    <PanelForm
+      resultAction={action}
+      resetKey={fingerprint([profile.display_name, profile.bio, profile.avatar_url])}
+      title="Profile"
+      saveLabel="Save changes"
+    >
       <PanelBlock kind="text">
         <Field label="Username" htmlFor="username" hint="Your page address. It cannot be changed here.">
           <Input id="username" defaultValue={profile.username} readOnly />

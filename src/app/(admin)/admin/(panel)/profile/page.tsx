@@ -4,7 +4,7 @@ import { ProfileForm } from "@/components/admin/ProfileForm";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { routes } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
-import { updateProfileAction } from "@/features/profile/actions";
+import { updateProfileResult } from "@/features/profile/actions";
 import { getProfileById } from "@/features/profile/queries";
 import { savedText } from "@/lib/flash";
 
@@ -22,7 +22,7 @@ export default async function ProfilePage({ searchParams }: Props) {
     <div className="flex max-w-xl flex-col gap-6">
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
-      <ProfileForm action={updateProfileAction} profile={profile} />
+      <ProfileForm action={updateProfileResult} profile={profile} />
     </div>
   );
 }
