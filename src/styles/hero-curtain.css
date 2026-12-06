@@ -1,10 +1,14 @@
 /* Hero curtain. Used by components/site/hero/HeroCurtain.tsx. Plain CSS. Colors only from the site variables. */
 
-/* Standard: the wrappers have no box, the page looks exactly as before. */
+/* Standard: the wrappers have no box and the ears are not drawn, the page looks exactly as before. */
 .hero-curtain,
 .hero-curtain-hero,
+.hero-curtain-sheet,
 .hero-curtain-page {
   display: contents;
+}
+.hc-ear {
+  display: none;
 }
 
 /* Pinned: the hero is FIXED at the top of the screen, behind the page; the page slides up over it.
@@ -12,7 +16,7 @@
    --hc-h     = height of the hero, set by HeroCurtain.tsx: the room kept free at the top of the page.
    --hc-shift = 0, then negative when the end of the page rises into the screen (the footer opens): the hero rises
                 with it, so it never covers the footer. No clip-path is used, it cut the bottom of the hero.
-   --hc-r     = size of the top corners of the page. data-round="on" is set while scrolling up. */
+   --hc-r     = size of the two horns at the top corners of the page. data-round="on" is set while scrolling up. */
 .hero-curtain[data-hc="pinned"] {
   display: block;
   position: relative;
@@ -27,36 +31,61 @@
   z-index: 0;
   translate: 0 var(--hc-shift, 0px);
 }
-.hero-curtain[data-hc="pinned"] > .hero-curtain-page {
+
+/* The sheet holds the page and its two horns. It is NOT clipped, so the horns can rise above the page. */
+.hero-curtain[data-hc="pinned"] > .hero-curtain-sheet {
   display: block;
   position: relative;
   z-index: 1;
-  /* "clip" (not "hidden") so sticky inside the page keeps working, and the corners cut what is inside. */
+}
+.hero-curtain[data-hc="pinned"] .hero-curtain-page {
+  display: block;
+  position: relative;
+  /* "clip" (not "hidden") so sticky inside the page keeps working. */
   overflow: clip;
   background: var(--c-bg);
   /* A page that is not fully opaque is never treated as a cover (same fix as the footer). Looks the same. */
   opacity: 0.999;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  transition:
-    border-top-left-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-top-right-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hero-curtain[data-hc="pinned"][data-round="on"] > .hero-curtain-page {
-  border-top-left-radius: var(--hc-r, 0px);
-  border-top-right-radius: var(--hc-r, 0px);
-  transition:
-    border-top-left-radius 0.7s cubic-bezier(0.34, 1.7, 0.5, 1),
-    border-top-right-radius 0.7s cubic-bezier(0.34, 1.7, 0.5, 1);
+
+/* The horns: a concave corner (like a quarter pipe). Each is a square of --hc-r with the color of the page and a
+   quarter circle cut out of its upper inner corner, so the edge of the page is straight in the middle and RISES to a
+   point at both screen edges, as if the page were pulled down and the ends stayed behind.
+   It sits 1px inside the page, so no hairline shows between them. It grows from the corner of the page. */
+.hero-curtain[data-hc="pinned"] .hc-ear {
+  display: block;
+  position: absolute;
+  bottom: calc(100% - 1px);
+  z-index: 1;
+  width: var(--hc-r, 32px);
+  height: var(--hc-r, 32px);
+  pointer-events: none;
+  opacity: 0.999;
+  scale: 0;
+  transition: scale 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-curtain[data-hc="pinned"] .hc-ear-l {
+  left: 0;
+  transform-origin: 0 100%;
+  background: radial-gradient(circle farthest-side at 100% 0, transparent calc(100% - 0.5px), var(--c-bg) 100%);
+}
+.hero-curtain[data-hc="pinned"] .hc-ear-r {
+  right: 0;
+  transform-origin: 100% 100%;
+  background: radial-gradient(circle farthest-side at 0 0, transparent calc(100% - 0.5px), var(--c-bg) 100%);
+}
+.hero-curtain[data-hc="pinned"][data-round="on"] .hc-ear {
+  scale: 1;
+  transition: scale 0.7s cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 @supports (transition-timing-function: linear(0, 1)) {
-  .hero-curtain[data-hc="pinned"][data-round="on"] > .hero-curtain-page {
+  .hero-curtain[data-hc="pinned"][data-round="on"] .hc-ear {
     transition-timing-function: linear(0, 0.42 7%, 0.93 17%, 1.14 28%, 1.12 36%, 0.97 48%, 1.03 60%, 0.995 74%, 1);
     transition-duration: 0.8s;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-curtain[data-hc="pinned"] > .hero-curtain-page {
+  .hero-curtain[data-hc="pinned"] .hc-ear {
     transition: none;
   }
 }

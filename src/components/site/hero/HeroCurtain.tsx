@@ -138,8 +138,12 @@ export function HeroCurtain({ settings, hero, children }: Props) {
       <div ref={heroBox} className="hero-curtain-hero">
         {hero}
       </div>
-      <div ref={page} className="hero-curtain-page">
-        {children}
+      <div className="hero-curtain-sheet">
+        <span className="hc-ear hc-ear-l" aria-hidden="true" />
+        <span className="hc-ear hc-ear-r" aria-hidden="true" />
+        <div ref={page} className="hero-curtain-page">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ export const heroCurtainRoundLabels: Record<HeroCurtainRound, string> = {
 export const heroCurtainRoundHints: Record<HeroCurtainRound, string> = {
   off: "The edge of the page stays straight.",
   jelly:
-    "Scrolling up: the corners round with a soft jelly bounce. Scrolling down, or when you stop: they go straight.",
+    "Scrolling up: the two ends of the page's top edge are pulled up into curved horns with a soft jelly bounce. Scrolling down, or when you stop: they sink back and the edge is straight.",
 };
 
 export const heroCurtainRadius = { min: 8, max: 64, step: 4 } as const;
