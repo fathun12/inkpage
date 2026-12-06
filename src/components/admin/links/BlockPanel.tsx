@@ -1,49 +1,63 @@
+import Link from "next/link";
+import { Fragment } from "react";
 import { PanelBlock, PanelFrame } from "@/components/admin/panel/PanelBlock";
 import { PanelForm } from "@/components/admin/panel/PanelForm";
-import { SubmitButton } from "@/components/ui/SubmitButton";
 import { blockKinds, type BlockKind } from "@/config/block-kinds";
 import { routes } from "@/config/site";
 import type { BlockView } from "@/types/block";
-import type { FormAction } from "@/types/form";
-import Link from "next/link";
+import type { ResultAction } from "@/types/form";
 import { BlockFields } from "./BlockFields";
+import { DeleteBlock } from "./DeleteBlock";
 
-type Actions = { create: FormAction; update: FormAction; remove: FormAction };
+type Actions = { create: ResultAction; update: ResultAction; remove: ResultAction };
 
-// The panel at the right that opens when you pick a pill. One Save, in its header.
+// A short fingerprint of what is saved in a block. When it changes (after a good Save) the inputs are made
+// again with the saved values, and a file picked before is gone. While it stays the same, what you typed stays.
+function revOf(block: BlockView): string {
+  const text = JSON.stringify([
+    block.title,
+    block.url,
+    block.body,
+    block.image_url,
+    block.page,
+    block.publish_at,
+    block.expire_at,
+    block.data,
+  ]);
+  let hash = 5381;
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+  return (hash >>> 0).toString(36);
+}
+
+// The panel at the right that opens when you pick a pill. One Save, in its header. The result is a toast.
 export function EditPanel({ block, gifFree, actions }: { block: BlockView; gifFree: boolean; actions: Actions }) {
   return (
     <PanelForm
-      action={actions.update}
+      resultAction={actions.update}
       title={block.title}
       saveLabel="Save changes"
       closeHref={routes.links}
       footer={
-        <PanelBlock kind="danger">
-          <details>
-            <summary className="cursor-pointer list-none text-sm">Delete this block</summary>
-            <form action={actions.remove} className="mt-3">
-              <input type="hidden" name="id" value={block.id} />
-              <SubmitButton size="sm" variant="danger">
-                Confirm delete
-              </SubmitButton>
-            </form>
-          </details>
+        <PanelBlock kind="danger" hint="Press and hold the button to delete this block.">
+          <DeleteBlock action={actions.remove} id={block.id} doneHref={routes.links} />
         </PanelBlock>
       }
     >
-      <input type="hidden" name="id" value={block.id} />
-      <input type="hidden" name="type" value={block.type} />
-      <BlockFields type={block.type} block={block} gifFree={gifFree} />
+      <Fragment key={revOf(block)}>
+        <input type="hidden" name="id" value={block.id} />
+        <input type="hidden" name="type" value={block.type} />
+        <BlockFields type={block.type} block={block} gifFree={gifFree} />
+      </Fragment>
     </PanelForm>
   );
 }
 
-// The panel for a new block of the chosen kind.
+// The panel for a new block of the chosen kind. After a good Add it closes and the new pill shows.
 export function NewPanel({ kind, gifFree, actions }: { kind: BlockKind; gifFree: boolean; actions: Actions }) {
   return (
     <PanelForm
-      action={actions.create}
+      resultAction={actions.create}
+      doneHref={routes.links}
       title={`New ${kind.label.toLowerCase()}`}
       saveLabel={`Add ${kind.label.toLowerCase()}`}
       closeHref={routes.links}

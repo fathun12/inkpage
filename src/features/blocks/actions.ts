@@ -15,9 +15,11 @@ import { splitLines, toSocialItems } from "@/lib/social";
 import { createClient } from "@/lib/supabase/server";
 import { firstError } from "@/lib/validation";
 import type { Block, BlockData, CardMedia } from "@/types/block";
+import type { ActionResult } from "@/types/form";
 import { parseBlockForm, parseMediaSettings, type BlockInput } from "./schema";
 
 const back = routes.links;
+const linksPath = routes.links.split("?")[0];
 
 // Forms on the Pages screen send return_to=pages, so they come back there and not to Links.
 // return_to is "pages" or "pages:projects" (a tab of the Pages screen).
@@ -31,6 +33,27 @@ function backOf(formData: FormData): string {
 }
 const galleryEmpty = "A gallery needs at least one image.";
 const galleryFull = `A gallery can hold up to ${mediaConfig.maxGallery} images.`;
+
+// Every block action has one core that RETURNS the result. Two doors lead to it:
+//   the old ...Action functions turn the result into a redirect (the Pages screens still need that),
+//   the new ...Result functions return it as it is (Links shows it as a toast, nothing redirects).
+function ok(message: string): ActionResult {
+  return { ok: true, message };
+}
+
+function fail(message: string): ActionResult {
+  return { ok: false, message };
+}
+
+function redirectWith(path: string, result: ActionResult): never {
+  return result.ok ? redirectWithSaved(path, result.message) : redirectWithError(path, result.message);
+}
+
+// After a good result the Links screen must show the new data.
+function refresh(result: ActionResult): ActionResult {
+  if (result.ok) revalidatePath(linksPath);
+  return result;
+}
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -132,22 +155,21 @@ function toRow(
   };
 }
 
-export async function createBlockAction(formData: FormData): Promise<void> {
+async function createBlock(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
-  const back = backOf(formData);
   const parsed = parseBlockForm(formData);
-  if (!parsed.success) return redirectWithError(back, firstError(parsed.error));
+  if (!parsed.success) return fail(firstError(parsed.error));
   const v = parsed.data;
 
   const single = v.type === "link" || v.type === "project" ? filesFrom(formData, "image").slice(0, 1) : [];
   const multi = v.type === "gallery" ? filesFrom(formData, "images") : [];
   if (v.type === "gallery") {
-    if (multi.length === 0) return redirectWithError(back, galleryEmpty);
-    if (multi.length > mediaConfig.maxGallery) return redirectWithError(back, galleryFull);
+    if (multi.length === 0) return fail(galleryEmpty);
+    if (multi.length > mediaConfig.maxGallery) return fail(galleryFull);
   }
 
   const uploaded = await uploadImages(user.id, [...single, ...multi]);
-  if ("error" in uploaded) return redirectWithError(back, uploaded.error);
+  if ("error" in uploaded) return fail(uploaded.error);
   const imageUrl = single.length > 0 ? (uploaded.urls[0] ?? null) : null;
   const images = v.type === "gallery" ? uploaded.urls : [];
 
@@ -155,7 +177,7 @@ export async function createBlockAction(formData: FormData): Promise<void> {
   const plan = await planMedia(supabase, user.id, formData, v.type, null, null);
   if ("error" in plan) {
     await removeImages(user.id, uploaded.urls);
-    return redirectWithError(back, plan.error);
+    return fail(plan.error);
   }
   const { data: last } = await supabase
     .from("blocks")
@@ -171,19 +193,18 @@ export async function createBlockAction(formData: FormData): Promise<void> {
     .insert({ user_id: user.id, position, ...toRow(v, imageUrl, images, plan.media, null) });
   if (error) {
     await removeImages(user.id, [...uploaded.urls, ...plan.fresh]);
-    return redirectWithError(back, `Could not add the block: ${error.message}`);
+    return fail(`Could not add the block: ${error.message}`);
   }
 
-  redirectWithSaved(back, "Block added.");
+  return ok("Block added.");
 }
 
-export async function updateBlockAction(formData: FormData): Promise<void> {
+async function updateBlock(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
-  const back = backOf(formData);
   const id = field(formData, "id");
-  if (!id) return redirectWithError(back, "Missing block.");
+  if (!id) return fail("Missing block.");
   const parsed = parseBlockForm(formData);
-  if (!parsed.success) return redirectWithError(back, firstError(parsed.error));
+  if (!parsed.success) return fail(firstError(parsed.error));
   const v = parsed.data;
 
   const supabase = await createClient();
@@ -193,9 +214,9 @@ export async function updateBlockAction(formData: FormData): Promise<void> {
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
-  if (!found) return redirectWithError(back, "Block not found.");
+  if (!found) return fail("Block not found.");
   const current = found as Block;
-  if (current.type !== v.type) return redirectWithError(back, "A block's type cannot be changed.");
+  if (current.type !== v.type) return fail("A block's type cannot be changed.");
 
   const single = v.type === "link" || v.type === "project" ? filesFrom(formData, "image").slice(0, 1) : [];
   const multi = v.type === "gallery" ? filesFrom(formData, "images") : [];
@@ -216,21 +237,19 @@ export async function updateBlockAction(formData: FormData): Promise<void> {
     );
     removed.push(...images.filter((url) => drop.has(url)));
     images = images.filter((url) => !drop.has(url));
-    if (images.length + multi.length === 0) return redirectWithError(back, galleryEmpty);
-    if (images.length + multi.length > mediaConfig.maxGallery) {
-      return redirectWithError(back, galleryFull);
-    }
+    if (images.length + multi.length === 0) return fail(galleryEmpty);
+    if (images.length + multi.length > mediaConfig.maxGallery) return fail(galleryFull);
   }
 
   const uploaded = await uploadImages(user.id, [...single, ...multi]);
-  if ("error" in uploaded) return redirectWithError(back, uploaded.error);
+  if ("error" in uploaded) return fail(uploaded.error);
   if (single.length > 0) imageUrl = uploaded.urls[0] ?? null;
   if (v.type === "gallery") images = [...images, ...uploaded.urls];
 
   const plan = await planMedia(supabase, user.id, formData, v.type, current.data.media ?? null, id);
   if ("error" in plan) {
     await removeImages(user.id, uploaded.urls);
-    return redirectWithError(back, plan.error);
+    return fail(plan.error);
   }
 
   const { error } = await supabase
@@ -240,18 +259,17 @@ export async function updateBlockAction(formData: FormData): Promise<void> {
     .eq("user_id", user.id);
   if (error) {
     await removeImages(user.id, [...uploaded.urls, ...plan.fresh]);
-    return redirectWithError(back, `Could not save the block: ${error.message}`);
+    return fail(`Could not save the block: ${error.message}`);
   }
 
   await removeImages(user.id, [...removed, ...plan.removed]);
-  redirectWithSaved(back, "Block saved.");
+  return ok("Block saved.");
 }
 
-export async function deleteBlockAction(formData: FormData): Promise<void> {
+async function deleteBlock(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
-  const back = backOf(formData);
   const id = field(formData, "id");
-  if (!id) return redirectWithError(back, "Missing block.");
+  if (!id) return fail("Missing block.");
 
   const supabase = await createClient();
   const { data: found } = await supabase
@@ -262,7 +280,7 @@ export async function deleteBlockAction(formData: FormData): Promise<void> {
     .maybeSingle();
 
   const { error } = await supabase.from("blocks").delete().eq("id", id).eq("user_id", user.id);
-  if (error) return redirectWithError(back, `Could not delete the block: ${error.message}`);
+  if (error) return fail(`Could not delete the block: ${error.message}`);
 
   if (found) {
     const data = (found.data ?? {}) as BlockData;
@@ -273,12 +291,11 @@ export async function deleteBlockAction(formData: FormData): Promise<void> {
       ...(data.files ?? []).map((f) => f.url),
     ]);
   }
-  redirectWithSaved(back, "Block deleted.");
+  return ok("Block deleted.");
 }
 
-export async function reorderBlocksAction(formData: FormData): Promise<void> {
+async function reorderBlocks(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
-  const back = backOf(formData);
   const order = (field(formData, "order") ?? "").split(",").filter(Boolean);
 
   const supabase = await createClient();
@@ -289,21 +306,97 @@ export async function reorderBlocksAction(formData: FormData): Promise<void> {
     order.length === owned.size &&
     new Set(order).size === order.length &&
     order.every((id) => owned.has(id));
-  if (!valid) {
-    return redirectWithError(back, "Could not reorder: the list is out of date. Reload the page.");
-  }
+  if (!valid) return fail("Could not reorder: the list is out of date. Reload the page.");
 
   const results = await Promise.all(
     order.map((id, index) =>
       supabase.from("blocks").update({ position: index }).eq("id", id).eq("user_id", user.id),
     ),
   );
-  const failed = results.find((r) => r.error);
-  if (failed?.error) {
-    return redirectWithError(back, `Could not reorder: ${failed.error.message}`);
-  }
-  revalidatePath(back.split("?")[0]);
+  const bad = results.find((r) => r.error);
+  if (bad?.error) return fail(`Could not reorder: ${bad.error.message}`);
+  return ok("Order saved.");
 }
+
+const flagSchema = z.object({
+  id: z.string().min(1),
+  flag: z.enum(["is_visible", "is_pinned"]),
+  value: z.enum(["true", "false"]),
+});
+
+async function setBlockFlag(formData: FormData): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = flagSchema.safeParse({
+    id: field(formData, "id"),
+    flag: field(formData, "flag"),
+    value: field(formData, "value"),
+  });
+  if (!parsed.success) return fail("Could not update the block.");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("blocks")
+    .update({ [parsed.data.flag]: parsed.data.value === "true" })
+    .eq("id", parsed.data.id)
+    .eq("user_id", user.id);
+  if (error) return fail(`Could not update the block: ${error.message}`);
+
+  const on = parsed.data.value === "true";
+  const text =
+    parsed.data.flag === "is_visible"
+      ? on ? "Block is now visible." : "Block is now hidden."
+      : on ? "Block pinned." : "Block unpinned.";
+  return ok(text);
+}
+
+// ---- Old doors: redirect with a message (Pages screens) ----
+
+export async function createBlockAction(formData: FormData): Promise<void> {
+  redirectWith(backOf(formData), await createBlock(formData));
+}
+
+export async function updateBlockAction(formData: FormData): Promise<void> {
+  redirectWith(backOf(formData), await updateBlock(formData));
+}
+
+export async function deleteBlockAction(formData: FormData): Promise<void> {
+  redirectWith(backOf(formData), await deleteBlock(formData));
+}
+
+export async function reorderBlocksAction(formData: FormData): Promise<void> {
+  const result = await reorderBlocks(formData);
+  const to = backOf(formData);
+  if (!result.ok) return redirectWithError(to, result.message);
+  revalidatePath(to.split("?")[0]);
+}
+
+export async function setBlockFlagAction(formData: FormData): Promise<void> {
+  redirectWith(backOf(formData), await setBlockFlag(formData));
+}
+
+// ---- New doors: return the result, no redirect (Links) ----
+
+export async function createBlockResult(formData: FormData): Promise<ActionResult> {
+  return refresh(await createBlock(formData));
+}
+
+export async function updateBlockResult(formData: FormData): Promise<ActionResult> {
+  return refresh(await updateBlock(formData));
+}
+
+export async function deleteBlockResult(formData: FormData): Promise<ActionResult> {
+  return refresh(await deleteBlock(formData));
+}
+
+export async function reorderBlocksResult(formData: FormData): Promise<ActionResult> {
+  return refresh(await reorderBlocks(formData));
+}
+
+export async function setBlockFlagResult(formData: FormData): Promise<ActionResult> {
+  return refresh(await setBlockFlag(formData));
+}
+
+// ---- Moving one step (used by the Pages screens, still redirects) ----
 
 const moveSchema = z.object({ id: z.string().min(1), direction: z.enum(["up", "down"]) });
 
@@ -333,39 +426,7 @@ export async function moveBlockAction(formData: FormData): Promise<void> {
       supabase.from("blocks").update({ position: index }).eq("id", r.id).eq("user_id", user.id),
     ),
   );
-  const failed = results.find((r) => r.error);
-  if (failed?.error) return redirectWithError(back, `Could not move the block: ${failed.error.message}`);
+  const bad = results.find((r) => r.error);
+  if (bad?.error) return redirectWithError(back, `Could not move the block: ${bad.error.message}`);
   redirect(back);
-}
-
-const flagSchema = z.object({
-  id: z.string().min(1),
-  flag: z.enum(["is_visible", "is_pinned"]),
-  value: z.enum(["true", "false"]),
-});
-
-export async function setBlockFlagAction(formData: FormData): Promise<void> {
-  const user = await requireUser();
-  const back = backOf(formData);
-  const parsed = flagSchema.safeParse({
-    id: field(formData, "id"),
-    flag: field(formData, "flag"),
-    value: field(formData, "value"),
-  });
-  if (!parsed.success) return redirect(back);
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("blocks")
-    .update({ [parsed.data.flag]: parsed.data.value === "true" })
-    .eq("id", parsed.data.id)
-    .eq("user_id", user.id);
-  if (error) return redirectWithError(back, `Could not update the block: ${error.message}`);
-
-  const on = parsed.data.value === "true";
-  const text =
-    parsed.data.flag === "is_visible"
-      ? on ? "Block is now visible." : "Block is now hidden."
-      : on ? "Block pinned." : "Block unpinned.";
-  redirectWithSaved(back, text);
 }

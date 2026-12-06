@@ -11,11 +11,11 @@ import { routes } from "@/config/site";
 import { savedText } from "@/lib/flash";
 import { requireUser } from "@/features/auth/queries";
 import {
-  createBlockAction,
-  deleteBlockAction,
-  reorderBlocksAction,
-  setBlockFlagAction,
-  updateBlockAction,
+  createBlockResult,
+  deleteBlockResult,
+  reorderBlocksResult,
+  setBlockFlagResult,
+  updateBlockResult,
 } from "@/features/blocks/actions";
 import { getOwnBlocks } from "@/features/blocks/queries";
 
@@ -35,8 +35,7 @@ export default async function LinksPage({ searchParams }: Props) {
   const editing = edit ? (blocks.find((b) => b.id === edit) ?? null) : null;
   const adding = !editing && addRaw !== undefined;
   const kind = adding ? resolveBlockKind(addRaw) : null;
-  const stamp = t ?? "0";
-  const panelActions = { create: createBlockAction, update: updateBlockAction, remove: deleteBlockAction };
+  const panelActions = { create: createBlockResult, update: updateBlockResult, remove: deleteBlockResult };
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,14 +55,12 @@ export default async function LinksPage({ searchParams }: Props) {
           <BlockPills
             blocks={blocks}
             selectedId={editing?.id ?? null}
-            actions={{ setFlag: setBlockFlagAction, reorder: reorderBlocksAction }}
+            actions={{ setFlag: setBlockFlagResult, reorder: reorderBlocksResult }}
           />
         </PanelFrame>
 
-        {editing && (
-          <EditPanel key={`edit-${editing.id}-${stamp}`} block={editing} gifFree={gifFree} actions={panelActions} />
-        )}
-        {adding && kind && <NewPanel key={`new-${kind.type}-${stamp}`} kind={kind} gifFree={gifFree} actions={panelActions} />}
+        {editing && <EditPanel key={`edit-${editing.id}`} block={editing} gifFree={gifFree} actions={panelActions} />}
+        {adding && kind && <NewPanel key={`new-${kind.type}`} kind={kind} gifFree={gifFree} actions={panelActions} />}
         {adding && !kind && <KindPicker />}
       </div>
     </div>

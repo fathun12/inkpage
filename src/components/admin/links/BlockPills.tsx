@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { PillForm } from "@/components/admin/panel/PillForm";
+import { ResultPillForm } from "@/components/admin/panel/PillForm";
 import { SortableList } from "@/components/admin/SortableList";
 import { Img } from "@/components/ui/Img";
 import { kindLabel } from "@/config/block-kinds";
 import { routes } from "@/config/site";
 import { blockPageLabels, resolvePage } from "@/config/site-content";
 import type { BlockStatus, BlockView } from "@/types/block";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 
 type Props = {
   blocks: BlockView[];
   selectedId: string | null;
-  actions: { setFlag: FormAction; reorder: FormAction };
+  actions: { setFlag: ResultAction; reorder: ResultAction };
 };
 
 const statusLabel: Record<BlockStatus, string> = {
@@ -54,14 +54,14 @@ export function BlockPills({ blocks, selectedId, actions }: Props) {
             </span>
           </Link>
           <div className="pl-tools">
-            <PillForm
+            <ResultPillForm
               action={actions.setFlag}
               id={block.id}
               fields={{ flag: "is_visible", value: String(!block.is_visible) }}
               icon={block.is_visible ? "eye" : "eye-off"}
               label={block.is_visible ? "Hide" : "Show"}
             />
-            <PillForm
+            <ResultPillForm
               action={actions.setFlag}
               id={block.id}
               fields={{ flag: "is_pinned", value: String(!block.is_pinned) }}

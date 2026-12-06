@@ -18,11 +18,19 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState, useTransition, type ReactNode } from "react";
+import { pushToast } from "@/components/ui/toast/toast-store";
 import { cn } from "@/lib/utils";
-import type { FormAction } from "@/types/form";
+import type { FormAction, ResultAction } from "@/types/form";
 
 type Item = { id: string; node: ReactNode };
-type Props = { items: Item[]; onReorder: FormAction };
+type Props = { items: Item[]; onReorder: FormAction | ResultAction };
+
+// An action of phase B returns { ok: false, message } when it failed. The old ones return nothing.
+function failureOf(result: unknown): string | null {
+  if (typeof result !== "object" || result === null || !("ok" in result) || result.ok !== false) return null;
+  const message = "message" in result ? result.message : null;
+  return typeof message === "string" ? message : "Could not save the order.";
+}
 
 function Row({ id, children }: { id: string; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
@@ -60,12 +68,18 @@ export function SortableList({ items, onReorder }: Props) {
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
+    const before = order;
     const next = arrayMove(order, order.indexOf(String(active.id)), order.indexOf(String(over.id)));
     setOrder(next);
     const data = new FormData();
     data.set("order", next.join(","));
     startTransition(async () => {
-      await onReorder(data);
+      const failure = failureOf(await onReorder(data));
+      if (failure) {
+        // Saving failed: put the list back as it was and say why.
+        setOrder(before);
+        pushToast("error", failure);
+      }
     });
   }
 

@@ -4,11 +4,16 @@ import type { ComponentProps } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/Button";
 
-type Props = Omit<ComponentProps<typeof Button>, "type"> & { pendingLabel?: string };
+type Props = Omit<ComponentProps<typeof Button>, "type"> & {
+  pendingLabel?: string;
+  // For a form that is sent by code (phase B): the form itself does not know that it is busy.
+  busy?: boolean;
+};
 
 // Submit button that shows progress: it is disabled and changes its label while the form is being sent.
-export function SubmitButton({ children, pendingLabel = "Saving...", disabled, ...props }: Props) {
-  const { pending } = useFormStatus();
+export function SubmitButton({ children, pendingLabel = "Saving...", busy = false, disabled, ...props }: Props) {
+  const status = useFormStatus();
+  const pending = status.pending || busy;
   return (
     <Button type="submit" disabled={disabled || pending} aria-busy={pending} {...props}>
       {pending ? (
