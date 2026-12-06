@@ -6,12 +6,12 @@
 // Return true to get the next frame, false to sleep until run() is called again.
 export type Tick = (now: number, dt: number) => boolean;
 
-export const QUALITY_MIN = 0.55;
-const WARMUP = 90; // frames to ignore after the loop wakes up: the page is still starting
-const WINDOW = 45; // frames averaged for one decision
-const SLOW = 0.028; // seconds per frame that counts as slow (about 36 fps)
-const COOLDOWN = 120; // frames to wait after a step down
-const STEP = 0.8;
+export const QUALITY_MIN = 0.8;
+const WARMUP = 180; // frames to ignore after the loop wakes up: the page is still starting (about 3 s)
+const WINDOW = 60; // frames averaged for one decision
+const SLOW = 0.04; // seconds per frame that counts as slow (25 fps): only a really slow page is lowered
+const COOLDOWN = 180; // frames to wait after a step down
+const STEP = 0.9;
 
 const running = new Set<Tick>();
 const batch: Tick[] = [];

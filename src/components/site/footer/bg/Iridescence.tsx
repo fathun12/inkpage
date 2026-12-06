@@ -398,7 +398,7 @@ async function createIridescence(cx: GlContext, get: () => Settings): Promise<Gl
 
 const spec: GlSpec<Settings> = {
   create: createIridescence,
-  // The device ratio (at most 2) times the Resolution setting; the hero asks for half.
+  // The device ratio (at most 2) times the Resolution setting (1 = full sharpness).
   ratio: (s) => Math.min(window.devicePixelRatio || 1, 2) * s.resolution,
 };
 

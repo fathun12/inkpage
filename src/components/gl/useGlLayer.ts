@@ -50,6 +50,9 @@ export type GlSpec<S> = {
   ratio?: (settings: S) => number;
 };
 
+// A canvas never gets more pixels than this (a 4K screen at 200% would be 8 million). Never below 1 pixel per CSS pixel.
+const MAX_PIXELS = 6_000_000;
+
 const ATTRIBUTES: WebGLContextAttributes = {
   alpha: true,
   premultipliedAlpha: true,
@@ -90,7 +93,8 @@ export function useGlLayer<S>(settings: S, spec: GlSpec<S>) {
       const width = measure ? Math.max(1, root.clientWidth) : view.width;
       const height = measure ? Math.max(1, root.clientHeight) : view.height;
       const base = spec.ratio ? spec.ratio(get()) : Math.min(window.devicePixelRatio || 1, 2);
-      const ratio = Math.max(0.25, base * getQuality());
+      const cap = Math.max(1, Math.sqrt(MAX_PIXELS / (width * height)));
+      const ratio = Math.max(0.25, Math.min(base, cap) * getQuality());
       const cw = Math.max(1, Math.round(width * ratio));
       const ch = Math.max(1, Math.round(height * ratio));
       const same = cw === canvas.width && ch === canvas.height && width === view.width && height === view.height;

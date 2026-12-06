@@ -49,7 +49,7 @@ export function HeroBg({ bg }: { bg: BgSettings }) {
 
   return (
     <div ref={box} aria-hidden className="hero-bg">
-      {Anim && <Anim run={run} quality={0.5} />}
+      {Anim && <Anim run={run} />}
     </div>
   );
 }
