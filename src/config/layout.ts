@@ -364,19 +364,21 @@ export const projectWideViewHints: Record<ProjectWideView, string> = {
 // The Biblia section of Home (book covers from the library). Grid is the original look.
 // Mode (Centered or Full width), the grid size, the title place, the fonts and the title sizes reuse the names above.
 // No Ratio, Crop or Photo height: a cover is always shown whole.
-export const bibliaViews = ["grid", "shelf", "list"] as const;
+export const bibliaViews = ["grid", "shelf", "list", "line"] as const;
 export type BibliaView = (typeof bibliaViews)[number];
 
 export const bibliaViewLabels: Record<BibliaView, string> = {
   grid: "Grid",
   shelf: "Shelf",
   list: "List",
+  line: "One row",
 };
 
 export const bibliaViewHints: Record<BibliaView, string> = {
   grid: "Covers in a grid (the original): 2 columns on a phone, up to 6 on a wide screen.",
   shelf: "One row of covers that slides by itself and has arrows.",
   list: "One book per row: a small cover, the big title, the author and year. A quiet library list.",
+  line: "One row of covers, six on the screen, sliding by itself every 3 seconds. It holds 12 books, a different 12 on each refresh.",
 };
 
 export const bibliaSizeHints: Record<WritingSize, string> = {

@@ -240,6 +240,10 @@ export function HomeBiblia({
         <Row books={books} arrive={arrive} />
       )}
     </div>
+  ) : view === "line" ? (
+    <div className={`mx-auto ${box} px-5 pt-4 sm:px-8 site-pb`}>
+      <BibliaLine books={data.books} seconds={AUTO_SECONDS} bleed={false} />
+    </div>
   ) : view === "shelf" ? (
     <div className={`mx-auto ${box} px-5 pt-4 sm:px-8 site-pb`}>
       <Shelf books={books} seconds={seconds} />

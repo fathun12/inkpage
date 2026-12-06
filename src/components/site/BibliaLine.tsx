@@ -46,11 +46,20 @@ const tile =
   "w-[calc((100%-0.75rem)/2)] shrink-0 pt-1 sm:w-[calc((100%-1.5rem)/3)] md:w-[calc((100%-2.25rem)/4)] xl:w-[calc((100%-3.75rem)/6)]";
 
 // Full width One row: 12 books chosen at random on each page load, edge to edge, sliding by itself.
-export function BibliaLine({ books, seconds }: { books: BibliaBook[]; seconds: number }) {
+// bleed = edge to edge (Full width). bleed={false} = inside its box (Centered and Wide).
+export function BibliaLine({
+  books,
+  seconds,
+  bleed = true,
+}: {
+  books: BibliaBook[];
+  seconds: number;
+  bleed?: boolean;
+}) {
   const from = useSyncExternalStore(subscribe, getSeed, getServerSeed);
   const shown = useMemo(() => pick(books, from), [books, from]);
   return (
-    <MediaSlider count={shown.length} seconds={seconds} bleed hideWhenFits gap="gap-3">
+    <MediaSlider count={shown.length} seconds={seconds} bleed={bleed} hideWhenFits gap="gap-3">
       {shown.map((book) => (
         <li key={book.slug} className={tile}>
           <Reveal variant="still">
