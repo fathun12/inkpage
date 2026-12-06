@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { HoldToDelete } from "@/components/admin/panel/HoldToDelete";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { pushToast } from "@/components/ui/toast/toast-store";
 import { articleImages, articleLimits } from "@/config/article";
 import { mediaConfig } from "@/config/media";
 import { siteConfig } from "@/config/site";
@@ -12,7 +15,7 @@ import { slugify } from "@/lib/article-doc";
 import { prepareCover } from "@/lib/article-image";
 import { uploadToSignedPath } from "@/lib/direct-upload";
 import type { ArticleStatus, SignArticleImageAction } from "@/types/article";
-import type { FormAction } from "@/types/form";
+import type { ActionResult, ResultAction } from "@/types/form";
 import type { SeriesOption } from "@/types/series";
 
 // What the editor had when the drawer opened. It travels inside the form, so Publish saves the latest text too.
@@ -30,11 +33,17 @@ type Props = {
   signImage: SignArticleImageAction;
   username: string;
   viewHref: string | null;
-  publish: FormAction;
-  unpublish: FormAction;
-  remove: FormAction;
+  publish: ResultAction;
+  unpublish: ResultAction;
+  remove: ResultAction;
+  // Where the list of articles is (after Delete).
+  backHref: string;
+  // The server did a publish (or update) or an unpublish. The editor reads the page again.
+  onDone: (kind: "publish" | "unpublish") => void;
   onClose: () => void;
 };
+
+type Doing = "publish" | "unpublish" | "delete";
 
 export function PublishDrawer({
   snapshot,
@@ -51,9 +60,44 @@ export function PublishDrawer({
   publish,
   unpublish,
   remove,
+  backHref,
+  onDone,
   onClose,
 }: Props) {
+  const router = useRouter();
   const published = status === "published";
+  const [doing, setDoing] = useState<Doing | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  // Runs one action by code. The result is a toast, and a failure is also written in the drawer. Nothing redirects.
+  async function run(kind: Doing, action: ResultAction, data: FormData, after: () => void) {
+    if (doing) return;
+    setDoing(kind);
+    setProblem(null);
+    let result: ActionResult;
+    try {
+      result = await action(data);
+    } catch {
+      result = { ok: false, message: "Could not reach the server. Check your connection and try again." };
+    }
+    pushToast(result.ok ? "ok" : "error", result.message);
+    if (result.ok) after();
+    else setProblem(result.message);
+    setDoing(null);
+  }
+
+  function onPublish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run("publish", publish, new FormData(event.currentTarget), () => onDone("publish"));
+  }
+
+  function onUnpublish() {
+    void run("unpublish", unpublish, new FormData(), () => onDone("unpublish"));
+  }
+
+  function onDelete() {
+    void run("delete", remove, new FormData(), () => router.replace(backHref));
+  }
   const [cover, setCover] = useState<string | null>(startCover);
   const [coverStatus, setCoverStatus] = useState<{ text: string; error: boolean } | null>(null);
 
@@ -108,7 +152,7 @@ export function PublishDrawer({
         </div>
         <p className="font-display text-xl leading-snug">{snapshot.title || "Untitled"}</p>
 
-        <form action={publish} className="flex flex-col gap-6">
+        <form onSubmit={onPublish} className="flex flex-col gap-6">
           <input type="hidden" name="title" value={snapshot.title} />
           <input type="hidden" name="subtitle" value={snapshot.subtitle} />
           <input type="hidden" name="content" value={snapshot.content} />
@@ -212,11 +256,22 @@ export function PublishDrawer({
           </fieldset>
 
           <div>
-            <SubmitButton variant="accent" pendingLabel={published ? "Updating..." : "Publishing..."}>
+            <SubmitButton
+              variant="accent"
+              busy={doing === "publish"}
+              disabled={doing !== null}
+              pendingLabel={published ? "Updating..." : "Publishing..."}
+            >
               {published ? "Update" : "Publish"}
             </SubmitButton>
           </div>
         </form>
+
+        {problem && (
+          <p role="alert" className="text-sm text-accent">
+            {problem}
+          </p>
+        )}
 
         {viewHref && (
           <a href={viewHref} target="_blank" rel="noopener noreferrer" className="font-mono text-sm underline underline-offset-4">
@@ -225,22 +280,20 @@ export function PublishDrawer({
         )}
 
         {published && (
-          <form action={unpublish}>
-            <SubmitButton pendingLabel="Working...">Unpublish (back to draft)</SubmitButton>
-          </form>
+          <div>
+            <Button onClick={onUnpublish} disabled={doing !== null}>
+              {doing === "unpublish" ? "Working..." : "Unpublish (back to draft)"}
+            </Button>
+          </div>
         )}
 
-        <details className="ink-border mt-auto rounded-md">
-          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium">Delete this article</summary>
-          <form action={remove} className="flex flex-col gap-3 border-t border-line p-4">
-            <p className="text-sm text-ink-soft">This removes the article for good. It cannot be undone.</p>
-            <div>
-              <SubmitButton variant="danger" pendingLabel="Deleting...">
-                Delete permanently
-              </SubmitButton>
-            </div>
-          </form>
-        </details>
+        <div className="ink-border mt-auto flex flex-col gap-3 rounded-md p-4">
+          <p className="text-sm font-medium">Delete this article</p>
+          <p className="text-sm text-ink-soft">
+            This removes the article for good. It cannot be undone. Press and hold the button.
+          </p>
+          <HoldToDelete label="Hold to delete" busy={doing === "delete"} onHold={onDelete} />
+        </div>
       </aside>
     </div>
   );

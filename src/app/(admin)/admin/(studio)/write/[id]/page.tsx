@@ -2,11 +2,11 @@ import { notFound, redirect } from "next/navigation";
 import { ArticleEditor } from "@/components/admin/write/ArticleEditor";
 import { routes } from "@/config/site";
 import {
-  deleteArticleAction,
-  publishArticleAction,
+  deleteArticleResult,
+  publishArticleResult,
   saveArticleAction,
   signArticleImageAction,
-  unpublishArticleAction,
+  unpublishArticleResult,
 } from "@/features/articles/actions";
 import { getOwnArticle } from "@/features/articles/queries";
 import { requireUser } from "@/features/auth/queries";
@@ -60,9 +60,9 @@ export default async function WriteEditPage({ params, searchParams }: Props) {
       save={saveArticleAction.bind(null, article.id)}
       signImage={signArticleImageAction.bind(null, article.id)}
       seriesOptions={series.map((s) => ({ id: s.id, title: s.title }))}
-      publish={publishArticleAction.bind(null, article.id)}
-      unpublish={unpublishArticleAction.bind(null, article.id)}
-      remove={deleteArticleAction.bind(null, article.id)}
+      publish={publishArticleResult.bind(null, article.id)}
+      unpublish={unpublishArticleResult.bind(null, article.id)}
+      remove={deleteArticleResult.bind(null, article.id)}
       notice={notice}
     />
   );

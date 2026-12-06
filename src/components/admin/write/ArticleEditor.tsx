@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
 import Highlight from "@tiptap/extension-highlight";
 import { Mathematics } from "@tiptap/extension-mathematics";
 import { Placeholder } from "@tiptap/extension-placeholder";
@@ -12,6 +13,8 @@ import StarterKit from "@tiptap/starter-kit";
 import "katex/dist/katex.min.css";
 import { Button } from "@/components/ui/Button";
 import { FlashNotice } from "@/components/ui/FlashNotice";
+import { Toaster } from "@/components/ui/toast/Toaster";
+import "@/styles/admin-toast.css";
 import { articleConfig, articleImages, articleLimits } from "@/config/article";
 import { mediaConfig } from "@/config/media";
 import { readingMinutes, wordCount } from "@/lib/article-doc";
@@ -28,7 +31,7 @@ import type {
   SaveArticleAction,
   SignArticleImageAction,
 } from "@/types/article";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { SeriesOption } from "@/types/series";
 import { ArticleImage } from "./ArticleImage";
 import { ArticleCodeBlock } from "./ArticleCodeBlock";
@@ -59,9 +62,9 @@ type Props = {
   save: SaveArticleAction;
   signImage: SignArticleImageAction;
   seriesOptions: SeriesOption[];
-  publish: FormAction;
-  unpublish: FormAction;
-  remove: FormAction;
+  publish: ResultAction;
+  unpublish: ResultAction;
+  remove: ResultAction;
   notice: { tone: "error" | "ok"; text: string } | null;
 };
 
@@ -112,6 +115,7 @@ function AutoTextarea({ value, onChange, onEnter }: AutoProps) {
 }
 
 export function ArticleEditor({ initial, username, backHref, viewHref, previewHref, save, signImage, seriesOptions, publish, unpublish, remove, notice }: Props) {
+  const router = useRouter();
   const published = initial.status === "published";
   const [title, setTitle] = useState(initial.title);
   const [subtitle, setSubtitle] = useState(initial.subtitle);
@@ -368,6 +372,21 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
     setDrawer({ title, subtitle, content: JSON.stringify(docOf(editor)) });
   }
 
+  // The drawer finished a publish (or update) or an unpublish. The server page is read again, so the label, the
+  // address and the buttons follow the new state. What you typed stays: the editor is not made again.
+  function onDrawerDone(kind: "publish" | "unpublish") {
+    if (kind === "publish") {
+      // Publish sent the latest text too, so nothing is waiting any more.
+      if (timer.current) clearTimeout(timer.current);
+      setSaveState({ kind: "saved" });
+    } else if (saveState.kind === "dirty") {
+      // Back to a draft: unsaved text can be saved by itself again.
+      void flush();
+    }
+    setDrawer(null);
+    router.refresh();
+  }
+
   const words = editor ? wordCount(editor.getText()) : 0;
   const statusText =
     saveState.kind === "saved"
@@ -519,9 +538,15 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
           publish={publish}
           unpublish={unpublish}
           remove={remove}
+          backHref={backHref}
+          onDone={onDrawerDone}
           onClose={() => setDrawer(null)}
         />
       )}
+      {/* The studio has no AdminShell, so it has no Toaster of its own. z-50 keeps it above the drawer. */}
+      <div className="relative z-50">
+        <Toaster />
+      </div>
     </div>
   );
 }
