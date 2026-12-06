@@ -25,3 +25,13 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* Chrome and Edge do not draw the part of an animated (WebGL) hero that they think is covered by a solid box,
+   and for a canvas they put that part at the wrong end of the screen (a strip at the bottom of the hero, as tall
+   as the bar). The news bar and the header background are such boxes. A box that is not fully opaque is never
+   treated as a cover. 0.999 looks the same. Same fix as the footer curtain. */
+.site-bar-in,
+.site-header::before,
+.hb-layer {
+  opacity: 0.999;
+}
