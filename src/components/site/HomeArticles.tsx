@@ -330,6 +330,8 @@ function Lead({
     "--row-top": `calc(var(--row-base) + ${settings.top}rem)`,
     "--row-bot": `calc(var(--row-base) + ${settings.bottom}rem)`,
     "--n": String(Math.min(settings.rows, rest.length)),
+    // 0 or negative: how far the Space below of the section has gone under the section's own space (SectionBox).
+    "--row-cut": "min(0rem, calc(var(--sec-m) + var(--off-bottom, 0rem)))",
   } as CSSProperties;
   const cover = first.cover_url;
   const lead = first.subtitle ?? first.excerpt;

@@ -43,6 +43,8 @@ type Props = {
   selected?: SectionId | null;
   // Settings that belong to one section only (size, layout...). Shown at the top of that section's panel.
   extra?: Partial<Record<SectionId, ReactNode>>;
+  // Lowest Space below per section, for sections whose last row sets it (Articles Lead).
+  bottomMin?: Partial<Record<SectionId, number>>;
   onOrder: (order: SectionId[]) => void;
   onSection: (id: SectionId, patch: Partial<SectionSetting>) => void;
 };
@@ -52,23 +54,26 @@ function Space({
   label,
   value,
   hint,
+  min = sectionSpace.min,
   onChange,
 }: {
   id: string;
   label: string;
   value: number;
   hint?: string;
+  min?: number;
   onChange: (value: number) => void;
 }) {
+  const shown = Math.max(value, min);
   return (
-    <Field label={`${label}: ${value} rem`} htmlFor={id} hint={hint}>
+    <Field label={`${label}: ${shown} rem`} htmlFor={id} hint={hint}>
       <input
         id={id}
         type="range"
-        min={sectionSpace.min}
+        min={min}
         max={sectionSpace.max}
         step={sectionSpace.step}
-        value={value}
+        value={shown}
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full accent-accent"
       />
@@ -83,6 +88,7 @@ function Row({
   setting,
   selected,
   extra,
+  bottomMin,
   onSection,
   onMove,
 }: {
@@ -92,6 +98,8 @@ function Row({
   setting: SectionSetting;
   selected: boolean;
   extra?: ReactNode;
+  // Lowest value of Space below for this section (Articles Lead). Left out = the normal lowest value.
+  bottomMin?: number;
   onSection: (id: SectionId, patch: Partial<SectionSetting>) => void;
   onMove: (from: number, to: number) => void;
 }) {
@@ -154,6 +162,12 @@ function Row({
               id={`ui_sec_${id}_bottom`}
               label="Space below"
               value={setting.bottom}
+              min={bottomMin}
+              hint={
+                bottomMin === undefined
+                  ? undefined
+                  : "The lowest value puts the bottom of the section right under the text of the last row. It follows Spacing, Title size and Space below rows."
+              }
               onChange={(bottom) => onSection(id, { bottom })}
             />
             {sectionHasSurface[id] && (
@@ -222,7 +236,15 @@ function Row({
 }
 
 // The list of Home sections in the Customize studio: drag to reorder, Show tick, extra space per section.
-export function SectionControls({ order, sections, selected = null, extra = {}, onOrder, onSection }: Props) {
+export function SectionControls({
+  order,
+  sections,
+  selected = null,
+  extra = {},
+  bottomMin = {},
+  onOrder,
+  onSection,
+}: Props) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -255,6 +277,7 @@ export function SectionControls({ order, sections, selected = null, extra = {}, 
               setting={sections[id]}
               selected={selected === id}
               extra={extra[id]}
+              bottomMin={bottomMin[id]}
               onSection={onSection}
               onMove={move}
             />

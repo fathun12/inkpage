@@ -60,6 +60,12 @@
 .lm-list li:nth-child(4) { --i: 3; }
 .lm-list li:nth-child(5) { --i: 4; }
 .lm-list li:nth-child(6) { --i: 5; }
+/* The last row of every window gives up its own bottom space when Space below of the section goes lower than the
+   section's own space (--row-cut is 0 or negative, set in HomeArticles). At the lowest value the bottom of the
+   section is right under the text of the last row. Without a cut nothing changes. */
+.lm-list li:last-child > a {
+  padding-bottom: max(0rem, calc(var(--row-bot) + var(--row-cut, 0rem)));
+}
 /* The clip is a little larger than the row (negative inset) so underlines and focus rings are not cut. */
 .lm-row > a {
   clip-path: inset(-0.5rem -1rem -0.5rem -1rem);

@@ -1135,6 +1135,22 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
   // so the lowest value closes the gap completely. Keep in step with leadRowBase in HomeArticles.tsx.
   const leadMinSpace = { large: -2, medium: -1.5, small: -1.5 } as const;
   const leadMin = leadMinSpace[draft.style.articlesLeadSize];
+  // Lowest Space below of the Articles section in Lead: the Spacing space (Compact 1.5, Comfortable 3, Airy 4.5 rem)
+  // plus the bottom space of the last row (its size base + Space below rows). Keep in step with leadRowBase in
+  // HomeArticles.tsx and sectionSpace.min (-6) in config/layout.ts. Rounded to the next 0.5 step.
+  const leadRowBaseRem = { large: 2, medium: 1.5, small: 1.125 } as const;
+  const densityBelowRem = { compact: 1.5, comfortable: 3, airy: 4.5 } as const;
+  const articlesLead = articlesWide && draft.style.articlesWideView === "lead";
+  const articlesBottomMin = articlesLead
+    ? Math.max(
+        -6,
+        -Math.ceil(
+          (densityBelowRem[draft.style.density] +
+            Math.max(0, leadRowBaseRem[draft.style.articlesLeadSize] + draft.style.articlesLeadBottom)) *
+            2,
+        ) / 2,
+      )
+    : undefined;
   const articlesLeadSizeChoices = [
     ["large", "Large", "The original size."],
     ["medium", "Medium", "A little smaller."],
@@ -2589,6 +2605,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
               order={draft.style.order}
               sections={sec}
               selected={picked}
+              bottomMin={articlesBottomMin === undefined ? {} : { articles: articlesBottomMin }}
               extra={{
                 projects: projectsAll,
                 biblia: bibliaControls,
