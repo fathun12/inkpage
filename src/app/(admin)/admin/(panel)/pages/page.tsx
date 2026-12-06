@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AboutForm, FooterForm, HomeForm, PageTextForm } from "@/components/admin/PagesForm";
-import { PagesTabs } from "@/components/admin/PagesTabs";
 import { ShopTab } from "./ShopTab";
 import { GalleryPageForm } from "@/components/admin/GalleryPageForm";
 import { ProjectItems } from "@/components/admin/ProjectItems";
@@ -37,14 +36,6 @@ export default async function PagesPage({ searchParams }: Props) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-4xl font-black">Pages</h1>
-        <div className="flex gap-2">
-          <ButtonLink href={routes.links} size="sm">Links</ButtonLink>
-          <ButtonLink href={routes.customize} variant="studio" size="sm">Customize</ButtonLink>
-        </div>
-      </div>
-      <PagesTabs current={tab} />
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
 

@@ -1,4 +1,5 @@
 // The tree of the admin menu (Branched Menu). Plain data: no React and no database here.
+import { homeSectionHref, homeSections, resolveHomeSection } from "@/config/admin-sections";
 import { pagesTabLabels, resolveTab, tabHref, type PagesTab } from "@/config/item-data";
 import { resolveShopTab, shopHref, shopTabLabels, type ShopTab } from "@/config/shop";
 import { routes } from "@/config/site";
@@ -6,7 +7,7 @@ import { routes } from "@/config/site";
 export type AdminIconName =
   | "overview" | "analytics" | "layout" | "folder" | "pen" | "file" | "image" | "card"
   | "footer" | "bag" | "link" | "edit" | "layers" | "box" | "receipt" | "sliders"
-  | "palette" | "user" | "chevron" | "external";
+  | "palette" | "user" | "chevron" | "external" | "plus" | "eye" | "eye-off" | "pin" | "close";
 
 export type MenuItem = {
   id: string;
@@ -19,11 +20,13 @@ export type MenuItem = {
   exact?: boolean;
   /** For items that are a ?tab= of a screen. resolve() turns the raw query into a known tab. */
   tab?: { value: string; resolve: (raw: string | null) => string };
+  /** For items that are a ?s= section of a tab (the Home sections). */
+  section?: { value: string; resolve: (raw: string | null) => string };
 };
 
 export type MenuGroup = { id: string; label: string; items: MenuItem[] };
 
-const pageOrder: PagesTab[] = ["home", "projects", "writing", "articles", "gallery", "about", "footer", "shop"];
+const pageOrder: PagesTab[] = ["projects", "writing", "articles", "gallery", "about", "footer", "shop"];
 
 const pageIcons: Record<PagesTab, AdminIconName> = {
   home: "layout",
@@ -43,6 +46,16 @@ const shopIcons: Record<ShopTab, AdminIconName> = {
   orders: "receipt",
   settings: "sliders",
 };
+
+const homeItems: MenuItem[] = homeSections.map((s) => ({
+  id: `home-${s.id}`,
+  label: s.title,
+  href: homeSectionHref(s.id),
+  icon: s.icon,
+  path: routes.pages,
+  tab: { value: "home", resolve: resolveTab },
+  section: { value: s.id, resolve: resolveHomeSection },
+}));
 
 const pageItems: MenuItem[] = pageOrder.map((t) => ({
   id: `pages-${t}`,
@@ -71,6 +84,7 @@ export const adminMenu: MenuGroup[] = [
       { id: "analytics", label: "Analytics", href: routes.analytics, icon: "analytics", path: routes.analytics },
     ],
   },
+  { id: "home", label: "Home", items: homeItems },
   { id: "pages", label: "Site pages", items: pageItems },
   {
     id: "content",
@@ -92,10 +106,11 @@ export const adminMenu: MenuGroup[] = [
   },
 ];
 
-// Is this item the one on screen? pathname is the address, tab is the raw ?tab= value.
-export function isItemActive(item: MenuItem, pathname: string, tab: string | null): boolean {
+// Is this item the one on screen? pathname is the address, tab and section are the raw ?tab= and ?s= values.
+export function isItemActive(item: MenuItem, pathname: string, tab: string | null, section: string | null = null): boolean {
   const here = item.exact ? pathname === item.path : pathname === item.path || pathname.startsWith(`${item.path}/`);
   if (!here) return false;
-  if (!item.tab) return true;
-  return item.tab.resolve(tab) === item.tab.value;
+  if (item.tab && item.tab.resolve(tab) !== item.tab.value) return false;
+  if (item.section) return item.section.resolve(section) === item.section.value;
+  return true;
 }

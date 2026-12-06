@@ -206,7 +206,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
   if (item) {
     const roles = roleLabels(entries.map((e) => e.kind));
     return (
-      <div ref={wrapRef} className="flex flex-col gap-3">
+      <div ref={wrapRef} className="pn-media flex flex-col gap-3">
         {stackUrl !== undefined && entries.length > 0 && (
           <label className="flex flex-col gap-0.5 text-sm">
             <span className="flex items-center gap-2">
@@ -307,7 +307,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
   }
 
   return (
-    <div ref={wrapRef} className="flex flex-col gap-3">
+    <div ref={wrapRef} className="pn-media flex flex-col gap-3">
       {current.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {current.map((url) => (

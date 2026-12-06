@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { BlockCreateForm } from "@/components/admin/BlockCreateForm";
-import { BlockEditorList } from "@/components/admin/BlockEditorList";
-import { ButtonLink } from "@/components/ui/Button";
+import Link from "next/link";
+import { EditPanel, KindPicker, NewPanel } from "@/components/admin/links/BlockPanel";
+import { BlockPills } from "@/components/admin/links/BlockPills";
+import { PanelFrame } from "@/components/admin/panel/PanelBlock";
+import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { FlashNotice } from "@/components/ui/FlashNotice";
+import { resolveBlockKind } from "@/config/block-kinds";
 import { mediaConfig } from "@/config/media";
 import { routes } from "@/config/site";
 import { savedText } from "@/lib/flash";
@@ -10,7 +13,6 @@ import { requireUser } from "@/features/auth/queries";
 import {
   createBlockAction,
   deleteBlockAction,
-  moveBlockAction,
   reorderBlocksAction,
   setBlockFlagAction,
   updateBlockAction,
@@ -19,38 +21,51 @@ import { getOwnBlocks } from "@/features/blocks/queries";
 
 export const metadata: Metadata = { title: "Links" };
 
-type Props = { searchParams: Promise<{ error?: string; saved?: string; t?: string }> };
+type Props = {
+  searchParams: Promise<{ error?: string; saved?: string; t?: string; edit?: string; new?: string }>;
+};
 
 export default async function LinksPage({ searchParams }: Props) {
-  const { error, saved, t } = await searchParams;
+  const { error, saved, t, edit, new: addRaw } = await searchParams;
   const user = await requireUser();
   const blocks = await getOwnBlocks(user.id);
   const gifCount = blocks.filter((b) => b.data.media?.kind === "gif").length;
-  const allowGif = gifCount < mediaConfig.cardMedia.maxAnimatedPerPage;
+  const gifFree = gifCount < mediaConfig.cardMedia.maxAnimatedPerPage;
+
+  const editing = edit ? (blocks.find((b) => b.id === edit) ?? null) : null;
+  const adding = !editing && addRaw !== undefined;
+  const kind = adding ? resolveBlockKind(addRaw) : null;
+  const stamp = t ?? "0";
+  const panelActions = { create: createBlockAction, update: updateBlockAction, remove: deleteBlockAction };
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-4xl font-black">Links</h1>
-        <div className="flex gap-2">
-          <ButtonLink href={routes.pages} variant="studio">Pages</ButtonLink>
-          <ButtonLink href={routes.customize} variant="studio">Customize</ButtonLink>
-        </div>
-      </div>
+    <div className="flex flex-col gap-6">
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
-      <BlockCreateForm action={createBlockAction} allowGif={allowGif} />
-      <BlockEditorList
-        blocks={blocks}
-        gifCount={gifCount}
-        actions={{
-          update: updateBlockAction,
-          remove: deleteBlockAction,
-          move: moveBlockAction,
-          reorder: reorderBlocksAction,
-          setFlag: setBlockFlagAction,
-        }}
-      />
+
+      <div className="pn-row" data-split={editing || adding ? "" : undefined}>
+        <PanelFrame
+          title="Links"
+          headRight={
+            <Link href={`${routes.links}?new`} className="pl-add">
+              <AdminIcon name="plus" className="size-3.5" />
+              Add
+            </Link>
+          }
+        >
+          <BlockPills
+            blocks={blocks}
+            selectedId={editing?.id ?? null}
+            actions={{ setFlag: setBlockFlagAction, reorder: reorderBlocksAction }}
+          />
+        </PanelFrame>
+
+        {editing && (
+          <EditPanel key={`edit-${editing.id}-${stamp}`} block={editing} gifFree={gifFree} actions={panelActions} />
+        )}
+        {adding && kind && <NewPanel key={`new-${kind.type}-${stamp}`} kind={kind} gifFree={gifFree} actions={panelActions} />}
+        {adding && !kind && <KindPicker />}
+      </div>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Field, Input, Textarea } from "@/components/ui/Field";
-import { SubmitButton } from "@/components/ui/SubmitButton";
-import type { PagesTab } from "@/config/item-data";
+import { pagesTabLabels, type PagesTab } from "@/config/item-data";
 import { mediaConfig } from "@/config/media";
 import { siteLimits, type PageText, type SiteSettings } from "@/config/site-content";
 import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
+import { PanelForm } from "./panel/PanelForm";
+import { PanelSection as Section } from "./panel/PanelSection";
 import { SiteMediaInput } from "./SiteMediaInput";
 
 type Base = { action: FormAction };
@@ -13,38 +14,13 @@ type WithMedia = Base & { sign: VideoSignAction; site: SiteSettings };
 
 const mediaHint = `JPG, PNG, WebP, GIF, MP4 or WebM, up to ${mediaConfig.siteMedia.maxMb} MB each, kept in original quality. A file uploads as soon as you pick it, then press Save. Under each file you can write a credit or source: it shows small at the bottom right of the media.`;
 
-function Section({
-  title,
-  hint,
-  open,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  open?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <details open={open} className="ink-border rounded-md bg-surface">
-      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 px-4 py-3">
-        <span className="font-display text-lg font-bold">{title}</span>
-        {hint && <span className="font-mono text-xs text-ink-soft">{hint}</span>}
-      </summary>
-      <div className="flex flex-col gap-5 border-t border-line p-4">{children}</div>
-    </details>
-  );
-}
-
 // Every tab form says which tab it is, so the server saves only that tab and keeps the rest.
 function TabForm({ tab, action, label, children }: { tab: PagesTab; action: FormAction; label: string; children: ReactNode }) {
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <PanelForm action={action} title={pagesTabLabels[tab]} saveLabel={label}>
       <input type="hidden" name="tab" value={tab} />
       {children}
-      <div>
-        <SubmitButton variant="accent">{label}</SubmitButton>
-      </div>
-    </form>
+    </PanelForm>
   );
 }
 

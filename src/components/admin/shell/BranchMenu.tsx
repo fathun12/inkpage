@@ -54,7 +54,9 @@ export function BranchMenu({ brand, username, children }: Props) {
 
 function Tree({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
-  const tab = useSearchParams().get("tab");
+  const params = useSearchParams();
+  const tab = params.get("tab");
+  const section = params.get("s");
   const [closed, setClosed] = useState<Record<string, boolean>>({});
 
   return (
@@ -65,6 +67,7 @@ function Tree({ onNavigate }: { onNavigate: () => void }) {
           group={group}
           pathname={pathname}
           tab={tab}
+          section={section}
           open={!closed[group.id]}
           onToggle={() => setClosed((c) => ({ ...c, [group.id]: !c[group.id] }))}
           onNavigate={onNavigate}
@@ -78,13 +81,14 @@ type GroupProps = {
   group: MenuGroup;
   pathname: string;
   tab: string | null;
+  section: string | null;
   open: boolean;
   onToggle: () => void;
   onNavigate: () => void;
 };
 
-function Group({ group, pathname, tab, open, onToggle, onNavigate }: GroupProps) {
-  const activeIdx = group.items.findIndex((item) => isItemActive(item, pathname, tab));
+function Group({ group, pathname, tab, section, open, onToggle, onNavigate }: GroupProps) {
+  const activeIdx = group.items.findIndex((item) => isItemActive(item, pathname, tab, section));
 
   return (
     <section className="bm-group" data-open={open} data-active={activeIdx >= 0 ? "" : undefined}>
