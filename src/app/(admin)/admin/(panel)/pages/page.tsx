@@ -51,7 +51,11 @@ export default async function PagesPage({ searchParams }: Props) {
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
 
-      {tab === "home" && <HomeForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
+      {tab === "home" && (
+        <div className="pn-row">
+          <HomeForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />
+        </div>
+      )}
 
       {tab === "projects" && (
         <ProjectItems
@@ -109,7 +113,11 @@ export default async function PagesPage({ searchParams }: Props) {
         </>
       )}
 
-      {tab === "shop" && <ShopTab key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
+      {tab === "shop" && (
+        <div className="pn-row">
+          <ShopTab key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />
+        </div>
+      )}
       {tab === "gallery" && <GalleryPageForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
       {tab === "about" && <AboutForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
       {tab === "footer" && <FooterForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}

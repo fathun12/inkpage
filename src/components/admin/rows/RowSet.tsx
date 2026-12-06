@@ -1,7 +1,8 @@
 "use client";
 
 import "@/styles/admin-rows.css";
-import { Fragment, useContext, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { Movable } from "@/components/admin/panel/Movable";
 import { PanelBlock } from "@/components/admin/panel/PanelBlock";
 import { PanelDirty } from "@/components/admin/panel/panel-dirty";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
@@ -34,15 +35,24 @@ type Props = {
   fallbackMeta: string;
 };
 
-// Rows that you add and remove: a compact pill for each, and the full form of the picked one at the right.
-// Removing only takes the row out of the form: nothing changes on the website until you press Save.
+// Rows that you add and remove: a compact pill for each, and the form of the picked one in its OWN panel
+// (at the right of the main panel, draggable like every panel). All the rows stay inside the form of the page,
+// so one Save sends everything. Removing only takes the row out of the form: nothing changes on the website
+// until you press Save.
 export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbackTitle, fallbackMeta }: Props) {
   const markDirty = useContext(PanelDirty);
+  const popId = useId();
   const [used, setUsed] = useState<number[]>(filled);
   const [dropped, setDropped] = useState<number[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const max = slots.length;
+
+  // The panel of a row can open out of sight when the page is scrolled: bring it into view.
+  useEffect(() => {
+    if (open === null) return;
+    document.getElementById(popId)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [open, popId]);
 
   const pick = (i: number, bases: string[]): string => {
     for (const base of bases) {
@@ -79,7 +89,7 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
   };
 
   return (
-    <div className="rs" data-split={open !== null ? "" : undefined}>
+    <div className="rs">
       <div className="rs-list">
         <div className="rs-bar">
           <span className="rs-count">
@@ -123,29 +133,31 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
         </ul>
       </div>
 
-      {/* Every row stays in the form, so it is sent on Save. Only the picked one is visible. */}
-      <div className="rs-child" hidden={open === null}>
-        {open !== null && (
-          <div className="rs-child-head">
-            <h4 className="rs-child-title">
-              {noun} {used.indexOf(open) + 1}
-            </h4>
+      {/* Its own panel. Every row stays in the form, so it is sent on Save. Only the picked one is visible. */}
+      <Movable panelId="row" domId={popId} className="pn rs-pop" hidden={open === null}>
+        <header className="pn-head" data-drag="">
+          <div className="pn-head-l">
+            <h4 className="pn-title">{open !== null ? `${noun} ${used.indexOf(open) + 1}` : noun}</h4>
+          </div>
+          <div className="pn-head-r">
             <button type="button" className="pn-x" aria-label="Close panel" onClick={() => setOpen(null)}>
               <AdminIcon name="close" />
             </button>
           </div>
-        )}
-        {used.map((i) => (
-          <div key={i} className="rs-editor" hidden={open !== i} onInput={onInput}>
-            {dropped.includes(i) ? (slots[i].blank ?? slots[i].fields) : slots[i].fields}
-            <PanelBlock kind="danger" hint="It leaves the website when you press Save.">
-              <button type="button" className="rs-remove" onClick={() => remove(i)}>
-                Remove this {noun.toLowerCase()}
-              </button>
-            </PanelBlock>
-          </div>
-        ))}
-      </div>
+        </header>
+        <div className="pn-body">
+          {used.map((i) => (
+            <div key={i} className="rs-editor" hidden={open !== i} onInput={onInput}>
+              {dropped.includes(i) ? (slots[i].blank ?? slots[i].fields) : slots[i].fields}
+              <PanelBlock kind="danger" hint="It leaves the website when you press Save.">
+                <button type="button" className="rs-remove" onClick={() => remove(i)}>
+                  Remove this {noun.toLowerCase()}
+                </button>
+              </PanelBlock>
+            </div>
+          ))}
+        </div>
+      </Movable>
 
       {slots.map((slot, i) => (dropped.includes(i) ? <Fragment key={i}>{slot.removed}</Fragment> : null))}
     </div>

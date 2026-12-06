@@ -57,7 +57,7 @@ export function NewPanel({ kind, gifFree, actions }: { kind: BlockKind; gifFree:
 // Step one of adding: pick what kind of block.
 export function KindPicker() {
   return (
-    <PanelFrame title="Add to Links" closeHref={routes.links}>
+    <PanelFrame title="Add to Links" closeHref={routes.links} panelId="child">
       <ul className="pl-kinds">
         {blockKinds.map((k) => (
           <li key={k.type}>

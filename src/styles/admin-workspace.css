@@ -1,0 +1,116 @@
+/* admin-workspace.css: panels you can drag and resize (wide screens only, from 1024px).
+   Movable.tsx sets --mx, --my (place), --mw, --mh (size) and the marks data-moved, data-w, data-h.
+   A panel with a set height keeps its header and scrolls inside. Colors only from theme variables (--c-*). */
+
+.pn {
+  position: relative;
+}
+
+.pn-edge,
+.pn-grip {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  [data-movable][data-moved] {
+    translate: var(--mx, 0px) var(--my, 0px);
+  }
+
+  [data-movable][data-w] {
+    width: var(--mw);
+    max-width: none;
+  }
+
+  [data-movable][data-h] {
+    height: var(--mh);
+    max-height: none;
+  }
+
+  [data-drag] {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  [data-movable][data-dragging] [data-drag] {
+    cursor: grabbing;
+  }
+
+  /* Height set by you: the header stays, the body scrolls on its own. */
+  .pn[data-h] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pn[data-h] > form {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .pn[data-h] .pn-head {
+    position: static;
+    flex: none;
+  }
+
+  .pn[data-h] .pn-body {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .pn[data-h] .pn-foot {
+    flex: none;
+  }
+
+  /* Handles: the right edge changes the width, the corner changes both. */
+  .pn-edge {
+    position: absolute;
+    top: 18px;
+    right: -5px;
+    bottom: 18px;
+    z-index: 7;
+    display: block;
+    width: 10px;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .pn-grip {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    z-index: 8;
+    display: block;
+    width: 24px;
+    height: 24px;
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  .pn-grip::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--c-ink-soft);
+    border-bottom: 2px solid var(--c-ink-soft);
+    border-radius: 0 0 3px 0;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  [data-movable]:hover > .pn-grip::after {
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-grip::after {
+    transition: none;
+  }
+}

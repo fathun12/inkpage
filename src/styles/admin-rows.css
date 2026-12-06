@@ -1,18 +1,8 @@
 /* admin-rows.css: rows that can be added and removed inside a panel (news lines, visit sites, banner slides,
-   site-page texts). Pills at the left, the panel of the picked pill at the right.
-   Colors only from theme variables (--c-*). The pill look itself (.pl-*) is in admin-panel.css. */
-
-.rs {
-  display: grid;
-  gap: 16px;
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .rs[data-split] {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-  }
-}
+   site-page texts). The pills are in the main panel. The form of the picked row is its OWN panel (.rs-pop):
+   at the right of the main panel on wide screens, draggable and resizable like every panel, and still inside the
+   form of the page, so one Save sends everything. Colors only from theme variables (--c-*).
+   The pill look itself (.pl-*) is in admin-panel.css. */
 
 .rs-list {
   display: flex;
@@ -76,38 +66,59 @@ button.pl-main:focus-visible {
   outline-offset: 2px;
 }
 
-/* The panel of the picked pill. */
-.rs-child {
-  min-width: 0;
-  padding: 16px;
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.05);
-}
-
-.rs-child[hidden] {
-  display: none;
-}
-
-.rs-child-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.rs-child-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-}
-
 button.pn-x {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+/* The panel of the picked row. Under 1024px it simply follows the list. */
+.pn.rs-pop {
+  display: flex;
+  margin-top: 12px;
+  flex-direction: column;
+}
+
+.pn.rs-pop[hidden] {
+  display: none;
+}
+
+.pn.rs-pop .pn-head {
+  position: static;
+  flex: none;
+}
+
+.pn.rs-pop .pn-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1024px) {
+  /* 1024 to 1279: it floats inside the main panel, under its header. */
+  .pn.rs-pop {
+    position: absolute;
+    z-index: 6;
+    margin-top: 0;
+  }
+
+  /* :where keeps these as plain defaults, so a size you set always wins. */
+  :where(.pn.rs-pop) {
+    top: 60px;
+    right: 12px;
+    width: min(24rem, calc(100% - 24px));
+    max-height: calc(100dvh - 7rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  /* From 1280: outside, at the right of the main panel, level with its top. */
+  :where(.pn.rs-pop) {
+    top: 0;
+    right: auto;
+    left: calc(100% + 16px);
+    width: 24rem;
+  }
 }
 
 .rs-editor {

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import type { FormAction } from "@/types/form";
+import { Movable } from "./Movable";
 import { CloseLink } from "./PanelBlock";
 import { PanelDirty } from "./panel-dirty";
 
@@ -13,6 +14,8 @@ type Props = {
   title: string;
   saveLabel: string;
   closeHref?: string;
+  // Names the panel on its screen, so its place is remembered.
+  panelId?: string;
   // Outside the form but inside the panel (for example the delete button, which is its own form).
   footer?: ReactNode;
   children: ReactNode;
@@ -30,15 +33,15 @@ function Status({ dirty }: { dirty: boolean }) {
 }
 
 // A panel that is one form. The header holds the title, the save state and the Save button,
-// so Save is always in sight and there is only one Save per panel.
+// so Save is always in sight and there is only one Save per panel. You drag the panel by its header.
 // Parts inside can call PanelDirty when they change something that is not a typed input (adding a row).
-export function PanelForm({ action, title, saveLabel, closeHref, footer, children }: Props) {
+export function PanelForm({ action, title, saveLabel, closeHref, panelId = "form", footer, children }: Props) {
   const [dirty, setDirty] = useState(false);
 
   return (
-    <div className="pn">
+    <Movable panelId={panelId} className="pn">
       <form action={action} onChange={() => setDirty(true)} onSubmit={() => setDirty(false)}>
-        <header className="pn-head">
+        <header className="pn-head" data-drag="">
           <div className="pn-head-l">
             <h2 className="pn-title">{title}</h2>
             <Status dirty={dirty} />
@@ -55,6 +58,6 @@ export function PanelForm({ action, title, saveLabel, closeHref, footer, childre
         </div>
       </form>
       {footer && <div className="pn-foot">{footer}</div>}
-    </div>
+    </Movable>
   );
 }

@@ -8,6 +8,7 @@ import { adminMenu, isItemActive, type MenuGroup } from "@/config/admin-menu";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { AdminIcon } from "./AdminIcon";
+import { TidyButton } from "./TidyButton";
 
 type Props = { brand: string; username: string; children: ReactNode };
 
@@ -48,6 +49,7 @@ export function BranchMenu({ brand, username, children }: Props) {
           </Suspense>
         </div>
         <div className="mt-4 flex shrink-0 flex-col items-start gap-3">
+          <TidyButton />
           <a
             href={routes.profile(username)}
             target="_blank"

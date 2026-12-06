@@ -45,7 +45,7 @@ function OrderPanel({
   const review = order.status === "needs_review";
   const fields = { id: order.id, filter: filter ?? "" };
   return (
-    <PanelFrame title={order.product_title} closeHref={base}>
+    <PanelFrame title={order.product_title} closeHref={base} panelId="child">
       <PanelBlock kind="info">
         <dl className="grid grid-cols-[6rem_1fr] gap-y-1 text-sm">
           <dt className="text-ink-soft">Order</dt>
