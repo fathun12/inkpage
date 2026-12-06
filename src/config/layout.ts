@@ -385,6 +385,22 @@ export const bibliaSizeHints: Record<WritingSize, string> = {
   large: "Three covers per row on a wide screen.",
 };
 
+// Biblia on Home: Centered (the original), Wide (a little wider, like the Shop page) or Full width (edge to edge).
+export const bibliaModes = ["centered", "wide", "full"] as const;
+export type BibliaMode = (typeof bibliaModes)[number];
+
+export const bibliaModeLabels: Record<BibliaMode, string> = {
+  centered: "Centered",
+  wide: "Wide",
+  full: "Full width",
+};
+
+export const bibliaModeHints: Record<BibliaMode, string> = {
+  centered: designModeHints.centered,
+  wide: "Wider than Centered, with some space left and right (like the Shop page). Same layouts as Centered.",
+  full: designModeHints.full,
+};
+
 // How the tiles of a Row layout arrive on the screen (Biblia Row, and the Contact sheet of Shop, Design projects,
 // Projects and Showcase): rise = come up from below while fading in, fade = only fade in (styles/row-motion.css).
 export const rowArrives = ["rise", "fade"] as const;
@@ -684,7 +700,7 @@ export const layoutDefaults: {
   projectIntroSize: DesignIntroSize;
   projectStackRatio: StackRatio;
   projectStackCrop: number;
-  bibliaMode: DesignMode;
+  bibliaMode: BibliaMode;
   bibliaView: BibliaView;
   bibliaWideView: BibliaWideView;
   bibliaSize: WritingSize;

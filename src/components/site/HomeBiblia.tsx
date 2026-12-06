@@ -2,11 +2,11 @@ import Link from "next/link";
 import { Img } from "@/components/ui/Img";
 import {
   rowArriveClass,
+  type BibliaMode,
   type BibliaView,
   type BibliaWideView,
   type DesignFont,
   type DesignIntroSize,
-  type DesignMode,
   type DesignTitleAlign,
   type DesignTitleSize,
   type RowArrive,
@@ -186,7 +186,7 @@ type Props = {
   // Seconds between slides (Shelf and Feature).
   seconds?: number;
   // Chosen in Customize (Sections, Biblia). Left out = the original: Centered, Grid.
-  mode?: DesignMode;
+  mode?: BibliaMode;
   view?: BibliaView;
   wideView?: BibliaWideView;
   size?: WritingSize;
@@ -226,6 +226,8 @@ export function HomeBiblia({
   if (data.books.length === 0) return null;
   const books = data.books.slice(0, 6);
   const wide = mode === "full";
+  // Wide: a little wider than Centered, with space left and right (the same box as the Shop and Gallery pages).
+  const box = mode === "wide" ? "max-w-[max(72rem,74vw)]" : "max-w-5xl";
   const custom = titleAlign !== "center" || titleFont !== "default" || titleSize !== "auto" || Boolean(intro);
 
   const body = wide ? (
@@ -239,7 +241,7 @@ export function HomeBiblia({
       )}
     </div>
   ) : view === "shelf" ? (
-    <div className="mx-auto max-w-5xl px-5 pt-4 sm:px-8 site-pb">
+    <div className={`mx-auto ${box} px-5 pt-4 sm:px-8 site-pb`}>
       <Shelf books={books} seconds={seconds} />
     </div>
   ) : (
@@ -250,11 +252,11 @@ export function HomeBiblia({
       </div>
       <div className="hidden sm:block">
         {view === "list" ? (
-          <div className="mx-auto max-w-5xl px-5 pt-4 sm:px-8 site-pb">
+          <div className={`mx-auto ${box} px-5 pt-4 sm:px-8 site-pb`}>
             <ListRows books={books} />
           </div>
         ) : (
-          <BibliaGrid books={books} bottom="site-pb" columns={gridColumns[size]} />
+          <BibliaGrid books={books} bottom="site-pb" columns={gridColumns[size]} box={box} />
         )}
       </div>
     </>
@@ -263,7 +265,7 @@ export function HomeBiblia({
   if (!wide && !custom) {
     return (
       <section id="biblia" aria-label={title} className="site-pt">
-        <div className="mx-auto flex max-w-5xl items-end justify-between gap-4 px-5 pb-8 sm:px-8">
+        <div className={`mx-auto flex ${box} items-end justify-between gap-4 px-5 pb-8 sm:px-8`}>
           <Reveal>
             <h2 className="font-mono text-xs uppercase tracking-widest opacity-70">{title}</h2>
           </Reveal>
@@ -287,8 +289,9 @@ export function HomeBiblia({
         size={titleSize}
         introFont={introFont}
         introSize={introSize}
+        box={box}
       />
-      <div className={`-mt-4 px-5 pb-6 text-right sm:px-8 ${wide ? "" : "mx-auto max-w-5xl"}`}>
+      <div className={`-mt-4 px-5 pb-6 text-right sm:px-8 ${wide ? "" : "mx-auto " + box}`}>
         <Link href={seeAll} className={seeAllClass}>
           See all {data.titles} →
         </Link>

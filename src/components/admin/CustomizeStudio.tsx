@@ -97,6 +97,9 @@ import {
   projectWideViewHints,
   projectWideViewLabels,
   projectWideViews,
+  bibliaModeHints,
+  bibliaModeLabels,
+  bibliaModes,
   bibliaSizeHints,
   bibliaViewHints,
   bibliaViewLabels,
@@ -1686,7 +1689,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Mode on Home</span>
         <div className="flex flex-wrap gap-2">
-          {designModes.map((m) => (
+          {bibliaModes.map((m) => (
             <label key={m} className={pill}>
               <input
                 type="radio"
@@ -1695,11 +1698,11 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 onChange={() => setStyle({ bibliaMode: m })}
                 className="sr-only"
               />
-              {designModeLabels[m]}
+              {bibliaModeLabels[m]}
             </label>
           ))}
         </div>
-        <p className="text-xs text-ink-soft">{designModeHints[draft.style.bibliaMode]}</p>
+        <p className="text-xs text-ink-soft">{bibliaModeHints[draft.style.bibliaMode]}</p>
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Layout on Home</span>

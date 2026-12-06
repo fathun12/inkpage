@@ -30,6 +30,7 @@ import {
   articlePairTops,
   countdownWideViews,
   projectWideViews,
+  bibliaModes,
   bibliaViews,
   bibliaWideViews,
   githubViews,
@@ -75,6 +76,7 @@ import {
   type ArticleLeadRoll,
   type ArticlePairTop,
   type ProjectWideView,
+  type BibliaMode,
   type BibliaView,
   type BibliaWideView,
   type GithubView,
@@ -278,7 +280,7 @@ export type SiteStyle = {
   projectIntroSize: DesignIntroSize;
   projectStackRatio: StackRatio;
   projectStackCrop: number;
-  bibliaMode: DesignMode;
+  bibliaMode: BibliaMode;
   bibliaView: BibliaView;
   bibliaWideView: BibliaWideView;
   bibliaSize: WritingSize;
@@ -622,7 +624,7 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     projectIntroSize: readChoice(r.projectIntroSize, designIntroSizes, d.projectIntroSize),
     projectStackRatio: readChoice(r.projectStackRatio, stackRatios, d.projectStackRatio),
     projectStackCrop: num(r.projectStackCrop, styleRanges.stackCrop, d.projectStackCrop),
-    bibliaMode: readChoice(r.bibliaMode, designModes, d.bibliaMode),
+    bibliaMode: readChoice(r.bibliaMode, bibliaModes, d.bibliaMode),
     bibliaView: readChoice(r.bibliaView, bibliaViews, d.bibliaView),
     bibliaWideView: readChoice(r.bibliaWideView, bibliaWideViews, d.bibliaWideView),
     bibliaSize: readChoice(r.bibliaSize, writingSizes, d.bibliaSize),

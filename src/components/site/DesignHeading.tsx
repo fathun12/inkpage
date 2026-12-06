@@ -44,12 +44,25 @@ type Props = {
   introSize: DesignIntroSize;
   // "band": the section sits on the Secondary color, so the text uses the color of the band.
   tone?: "page" | "band";
+  // The width of the Centered and Middle places. Default: the page margins.
+  box?: string;
 };
 
 // The title of the Design projects section, the text under it and the "Visit website" link.
 // Default (Centered, Default font, Auto size) = the small label inside the page margins, as before.
 // Left edge, Right edge and Full stick to the edges of the screen, like the hero and the footer.
-export function DesignHeading({ title, href, intro, align, font, size, introFont, introSize, tone = "page" }: Props) {
+export function DesignHeading({
+  title,
+  href,
+  intro,
+  align,
+  font,
+  size,
+  introFont,
+  introSize,
+  tone = "page",
+  box = "max-w-5xl",
+}: Props) {
   const styled = font !== "default" || size !== "auto";
   const titleStyle: CSSProperties | undefined = styled
     ? { fontFamily: family(font), fontSize: titleSizes[size === "auto" ? "medium" : size] }
@@ -110,7 +123,7 @@ export function DesignHeading({ title, href, intro, align, font, size, introFont
 
   if (align === "middle") {
     return (
-      <div className="mx-auto max-w-5xl px-5 pb-8 text-center sm:px-8">
+      <div className={`mx-auto ${box} px-5 pb-8 text-center sm:px-8`}>
         {titleEl}
         {introEl && <div className="mt-4 flex justify-center">{introEl}</div>}
         {visitEl && <div className="mt-4">{visitEl}</div>}
@@ -131,7 +144,7 @@ export function DesignHeading({ title, href, intro, align, font, size, introFont
   }
 
   return (
-    <div className={`px-5 pb-8 sm:px-8 ${align === "center" ? "mx-auto max-w-5xl" : ""}`}>
+    <div className={`px-5 pb-8 sm:px-8 ${align === "center" ? "mx-auto " + box : ""}`}>
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">{titleEl}</div>
         {visitEl}

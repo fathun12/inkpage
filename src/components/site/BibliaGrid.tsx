@@ -37,13 +37,16 @@ export function BibliaGrid({
   books,
   bottom,
   columns = "sm:grid-cols-3 lg:grid-cols-6",
+  box = "max-w-5xl",
 }: {
   books: BibliaBook[];
   bottom: string;
   columns?: string;
+  // The width of the grid. Default: the page margins.
+  box?: string;
 }) {
   return (
-    <ul className={`mx-auto grid max-w-5xl grid-cols-2 gap-x-5 gap-y-10 px-5 sm:px-8 ${columns} ${bottom}`}>
+    <ul className={`mx-auto grid ${box} grid-cols-2 gap-x-5 gap-y-10 px-5 sm:px-8 ${columns} ${bottom}`}>
       {books.map((book) => (
         <li key={book.slug}>
           <Reveal variant="still">
