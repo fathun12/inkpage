@@ -399,3 +399,12 @@
     margin: 12.5rem 0 0 10rem;
   }
 }
+
+/* The width a panel has when it opens. It is only a start: :where gives it no weight, so a width you set by
+   dragging (the data-w rule in admin-workspace.css) always wins, and so do panels that have their own size
+   (.pn-write, .rs-pop). Long titles and text no longer stretch a panel. */
+@media (min-width: 1024px) {
+  :where(.pn:not(.rs-pop)) {
+    width: min(100%, 26rem);
+  }
+}
