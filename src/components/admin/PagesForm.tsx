@@ -194,7 +194,7 @@ export function HomeForm({ action, sign, site }: WithMedia) {
           htmlFor="biblia_url"
           hint="For example https://biblia-gilt-eight.vercel.app . Empty = no Biblia section and no menu item."
         >
-          <Input id="biblia_url" name="biblia_url" type="url" placeholder="https://" defaultValue={site.bibliaUrl ?? ""} />
+          <Input id="biblia_url" name="biblia_url" type="text" inputMode="url" placeholder="https://" defaultValue={site.bibliaUrl ?? ""} />
         </Field>
         <Field label="Label" htmlFor="biblia_title" hint="Optional. Default: Biblia. Also the name in the menu.">
           <Input id="biblia_title" name="biblia_title" defaultValue={site.bibliaTitle ?? ""} maxLength={siteLimits.title} />
@@ -214,7 +214,7 @@ export function HomeForm({ action, sign, site }: WithMedia) {
           htmlFor="designs_url"
           hint="For example https://house-showcase-six.vercel.app . Empty = no design section."
         >
-          <Input id="designs_url" name="designs_url" type="url" placeholder="https://" defaultValue={site.designsUrl ?? ""} />
+          <Input id="designs_url" name="designs_url" type="text" inputMode="url" placeholder="https://" defaultValue={site.designsUrl ?? ""} />
         </Field>
         <Field label="Label" htmlFor="designs_title" hint="Optional. Default: Design.">
           <Input id="designs_title" name="designs_title" defaultValue={site.designsTitle ?? ""} maxLength={siteLimits.title} />
@@ -260,7 +260,7 @@ export function HomeForm({ action, sign, site }: WithMedia) {
           htmlFor="music_url"
           hint="A video, a song or a playlist. Empty = no player. A playlist plays one song after another."
         >
-          <Input id="music_url" name="music_url" type="url" placeholder="https://" defaultValue={site.musicUrl ?? ""} />
+          <Input id="music_url" name="music_url" type="text" inputMode="url" placeholder="https://" defaultValue={site.musicUrl ?? ""} />
         </Field>
         <p className="text-xs text-ink-soft">
           Visitors press play themselves: browsers block sound that starts alone. YouTube plays in full for everyone.
@@ -384,7 +384,7 @@ export function FooterForm({ action, sign, site }: WithMedia) {
 
       <Section title="Connect" hint="Email and WhatsApp in the Connect column of the footer." open>
         <Field label="Email" htmlFor="contact_email" hint="Optional. Empty = no email line.">
-          <Input id="contact_email" name="contact_email" type="email" placeholder="name@example.com" defaultValue={site.contactEmail ?? ""} maxLength={siteLimits.email} />
+          <Input id="contact_email" name="contact_email" type="text" inputMode="email" placeholder="name@example.com" defaultValue={site.contactEmail ?? ""} maxLength={siteLimits.email} />
         </Field>
         <Field
           label="WhatsApp number"

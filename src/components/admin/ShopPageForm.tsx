@@ -36,7 +36,7 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
               <Input id={`shop_news_text_${i}`} name={`shop_news_text_${i}`} defaultValue={item?.text ?? ""} maxLength={siteLimits.newsText} />
             </Field>
             <Field label="Link" htmlFor={`shop_news_url_${i}`} hint={i === 0 ? "Optional." : undefined}>
-              <Input id={`shop_news_url_${i}`} name={`shop_news_url_${i}`} type="url" placeholder="https://" defaultValue={item?.url ?? ""} />
+              <Input id={`shop_news_url_${i}`} name={`shop_news_url_${i}`} type="text" inputMode="url" placeholder="https://" defaultValue={item?.url ?? ""} />
             </Field>
           </div>
         ))}
@@ -102,7 +102,7 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
               <Input id={`shop_site_btn_label_${i}`} name={`shop_site_btn_label_${i}`} defaultValue={b?.label ?? ""} maxLength={siteLimits.bannerLabel} />
             </Field>
             <Field label={`Button ${i + 1} link`} htmlFor={`shop_site_btn_url_${i}`} hint={i === 0 ? "Must start with https://" : undefined}>
-              <Input id={`shop_site_btn_url_${i}`} name={`shop_site_btn_url_${i}`} type="url" placeholder="https://" defaultValue={b?.url ?? ""} />
+              <Input id={`shop_site_btn_url_${i}`} name={`shop_site_btn_url_${i}`} type="text" inputMode="url" placeholder="https://" defaultValue={b?.url ?? ""} />
             </Field>
           </div>
         ))}
