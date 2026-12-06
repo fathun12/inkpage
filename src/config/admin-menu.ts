@@ -114,6 +114,7 @@ export const adminMenu: MenuGroup[] = [
     items: [
       { id: "customize", label: "Customize", href: routes.customize, icon: "palette", path: routes.customize },
       { id: "profile", label: "Profile", href: routes.profileEdit, icon: "user", path: routes.profileEdit },
+      { id: "look", label: "Appearance", href: routes.look, icon: "sliders", path: routes.look },
     ],
   },
 ];

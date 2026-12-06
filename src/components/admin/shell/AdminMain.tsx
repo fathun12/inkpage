@@ -18,7 +18,7 @@ const WIDE = "(min-width: 1024px)";
 const interactive = "button, a, input, select, textarea, label, summary, [role='button']";
 
 // The screens made of panels. They are a canvas you can move and zoom. Overview and Analytics are plain pages.
-const canvasPaths = [routes.pages, routes.links, routes.shop, routes.series, routes.profileEdit, routes.write].map(
+const canvasPaths = [routes.pages, routes.links, routes.shop, routes.series, routes.profileEdit, routes.look, routes.write].map(
   (p) => p.split("?")[0],
 );
 
@@ -30,7 +30,7 @@ export function AdminMain({ children }: { children: ReactNode }) {
   const canvas = canvasPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!canvas) {
     return (
-      <main className="min-w-0 flex-1 px-5 py-8 md:h-dvh md:overflow-y-auto md:px-10 md:py-12">
+      <main data-plain="" className="min-w-0 flex-1 px-5 py-8 md:h-dvh md:overflow-y-auto md:px-10 md:py-12">
         <div className="mx-auto w-full max-w-4xl">{children}</div>
       </main>
     );

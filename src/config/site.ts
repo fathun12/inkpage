@@ -32,6 +32,7 @@ export const routes = {
   links: "/admin/links",
   profileEdit: "/admin/profile",
   customize: "/admin/customize",
+  look: "/admin/look",
   analytics: "/admin/analytics",
   pages: "/admin/pages",
   shop: "/admin/shop",

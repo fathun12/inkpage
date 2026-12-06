@@ -1,0 +1,262 @@
+/* admin-look.css: the look of the admin (page color, CSS dot background, menu fill).
+   AdminLook.tsx sets the variables (--al-*) and the marks data-bgset, data-menu, data-remap.
+   The dots are ONE gradient layer behind everything, no canvas. Colors only from theme variables (--c-*) or your choice. */
+
+.al-root {
+  --al-left: 0px; /* where the canvas starts: the width of the menu (w-64 = 16rem), so the dots stay glued to the panels */
+  position: relative;
+  isolation: isolate;
+}
+
+@media (min-width: 768px) {
+  .al-root {
+    --al-left: 16rem;
+  }
+}
+
+.al-root[data-bgset] {
+  background: var(--al-bg);
+}
+
+/* ---- Dots. The same grid moves and zooms with the canvas (--cx, --cy, --cz from canvas-view). ---- */
+.al-dots,
+.al-hot {
+  --al-g: calc(var(--al-gap, 22) * var(--cz, 1) * 1px);
+  --al-r: calc(var(--al-size, 1.5) * var(--cz, 1) * 1px);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: var(--al-g) var(--al-g);
+  background-position: calc(var(--cx, 0px) + var(--al-left)) var(--cy, 0px);
+}
+
+.al-dots {
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--al-ink) 16%, transparent) var(--al-r),
+    transparent calc(var(--al-r) + 0.7px)
+  );
+}
+
+/* Interactive: the same grid again, bigger and darker dots, visible only inside a soft circle around the mouse. */
+.al-hot {
+  --al-r: calc(var(--al-size, 1.5) * var(--cz, 1) * 1.8px);
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--al-ink) 60%, transparent) var(--al-r),
+    transparent calc(var(--al-r) + 0.7px)
+  );
+  -webkit-mask-image: radial-gradient(circle 170px at var(--al-mx, -400px) var(--al-my, -400px), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 170px at var(--al-mx, -400px) var(--al-my, -400px), #000 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.al-root[data-hot] .al-hot {
+  opacity: 1;
+}
+
+/* Under 1024px there is no canvas to move, so the dots stay still. */
+@media (max-width: 1023px) {
+  .al-dots,
+  .al-hot {
+    --cx: 0px !important;
+    --cy: 0px !important;
+    --cz: 1 !important;
+  }
+}
+
+/* ---- Text on a colored page. The menu and the plain pages (Overview, Analytics) take the colors of what is behind
+   them. Panels keep the theme colors, so a light panel stays light on a dark page. ---- */
+.al-root[data-bgset] main[data-plain],
+.al-root[data-remap] > aside {
+  --c-bg: var(--al-bg);
+  --c-surface: color-mix(in srgb, var(--al-ink) 6%, var(--al-bg));
+  --c-ink: var(--al-ink);
+  --c-ink-soft: color-mix(in srgb, var(--al-ink) 62%, var(--al-bg));
+  --c-line: color-mix(in srgb, var(--al-ink) 16%, var(--al-bg));
+  --c-highlight: color-mix(in srgb, var(--al-ink) 8%, var(--al-bg));
+  color: var(--c-ink);
+}
+
+/* ---- The menu as a floating card (from 768px; on a phone the menu folds into a button and is not a card). ---- */
+@media (min-width: 768px) {
+  .al-root[data-remap] > aside {
+    --c-bg: var(--al-m-bg);
+    --c-surface: color-mix(in srgb, var(--al-m-ink) 6%, var(--al-m-bg));
+    --c-ink: var(--al-m-ink);
+    --c-ink-soft: color-mix(in srgb, var(--al-m-ink) 62%, var(--al-m-bg));
+    --c-line: color-mix(in srgb, var(--al-m-ink) 16%, var(--al-m-bg));
+    --c-highlight: color-mix(in srgb, var(--al-m-ink) 8%, var(--al-m-bg));
+  }
+
+  .al-root[data-menu] > aside {
+    position: relative;
+    isolation: isolate;
+    padding: 2rem 1.5rem 1.75rem 2rem;
+  }
+
+  .al-root[data-menu] > aside::before {
+    content: "";
+    position: absolute;
+    inset: 12px 8px 12px 12px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: var(--al-mr, 20px);
+    background: color-mix(in srgb, var(--al-m-bg) var(--al-m-o, 100%), transparent);
+    border: 1px solid color-mix(in srgb, var(--al-m-ink) 14%, transparent);
+    box-shadow: var(--al-m-inner, 0 0 0 0 transparent), 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+
+  .al-root[data-menu="glass"] > aside::before {
+    -webkit-backdrop-filter: blur(var(--al-m-frost, 14px)) saturate(var(--al-m-sat, 160%));
+    backdrop-filter: blur(var(--al-m-frost, 14px)) saturate(var(--al-m-sat, 160%));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .al-root[data-menu="glass"] > aside::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--al-m-bg) 90%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-hot {
+    transition: none;
+  }
+}
+
+/* ---- The Appearance panel ---- */
+.lk-wrap {
+  width: min(100%, 30rem);
+}
+
+.lk-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.lk-sec:first-child {
+  padding-top: 0.25rem;
+  border-top: 0;
+}
+
+.lk-title {
+  margin: 0;
+  color: var(--c-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lk-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lk-pill {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--c-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lk-pill:hover {
+    border-color: var(--c-ink);
+    color: var(--c-ink);
+  }
+}
+
+.lk-pill[aria-checked="true"] {
+  border-color: var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-bg);
+}
+
+.lk-pill:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+}
+
+.lk-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-ink) 25%, transparent);
+}
+
+.lk-color {
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.lk-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  color: var(--c-ink);
+  font-size: 13px;
+}
+
+.lk-val {
+  color: var(--c-ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.lk-slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--c-ink);
+}
+
+.lk-hint {
+  margin: 0;
+  color: var(--c-ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lk-reset {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: none;
+  color: var(--c-ink-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lk-reset:hover {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
