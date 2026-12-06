@@ -7,6 +7,7 @@ import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import { PanelForm } from "./panel/PanelForm";
 import { PanelSection as Section } from "./panel/PanelSection";
+import { NewsRows, VisitRows } from "./rows/HomeRows";
 import { SiteMediaInput } from "./SiteMediaInput";
 
 type Base = { action: FormAction };
@@ -42,16 +43,7 @@ export function HomeForm({ action, sign, site }: WithMedia) {
   return (
     <TabForm tab="home" action={action} label="Save Home">
       <Section title="News bar" hint="Short lines that slide at the very top." open>
-        {Array.from({ length: siteLimits.news }, (_, i) => site.news[i]).map((item, i) => (
-          <div key={i} className="grid gap-3 sm:grid-cols-2">
-            <Field label={`Line ${i + 1}`} htmlFor={`news_text_${i}`} hint={i === 0 ? "Leave a row empty to skip it." : undefined}>
-              <Input id={`news_text_${i}`} name={`news_text_${i}`} defaultValue={item?.text ?? ""} maxLength={siteLimits.newsText} />
-            </Field>
-            <Field label="Link" htmlFor={`news_url_${i}`} hint={i === 0 ? "Optional." : undefined}>
-              <Input id={`news_url_${i}`} name={`news_url_${i}`} type="url" placeholder="https://" defaultValue={item?.url ?? ""} />
-            </Field>
-          </div>
-        ))}
+        <NewsRows site={site} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="show_clock" defaultChecked={site.showClock} className="accent-accent" />
           Show a clock at the left of the bar (Jakarta time, 24 hours)
@@ -244,26 +236,7 @@ export function HomeForm({ action, sign, site }: WithMedia) {
         >
           <Textarea id="visit_home_intro" name="visit_home_intro" defaultValue={site.visitHomeIntro ?? ""} rows={3} maxLength={siteLimits.intro} />
         </Field>
-        {Array.from({ length: siteLimits.visits }, (_, i) => site.visits[i]).map((item, i) => (
-          <div key={i} className="flex flex-col gap-3 border border-line p-3">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Site {i + 1}</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field
-                label="Name"
-                htmlFor={`visit_name_${i}`}
-                hint={i === 0 ? "For example itch.io. Leave a site empty to skip it." : undefined}
-              >
-                <Input id={`visit_name_${i}`} name={`visit_name_${i}`} defaultValue={item?.name ?? ""} maxLength={siteLimits.visitName} />
-              </Field>
-              <Field label="Address" htmlFor={`visit_url_${i}`} hint={i === 0 ? "Must start with https://" : undefined}>
-                <Input id={`visit_url_${i}`} name={`visit_url_${i}`} type="url" placeholder="https://" defaultValue={item?.url ?? ""} />
-              </Field>
-            </div>
-            <Field label="Description" htmlFor={`visit_body_${i}`} hint={i === 0 ? "Optional. Up to 300 characters." : undefined}>
-              <Textarea id={`visit_body_${i}`} name={`visit_body_${i}`} defaultValue={item?.body ?? ""} rows={2} maxLength={siteLimits.visitBody} />
-            </Field>
-          </div>
-        ))}
+        <VisitRows site={site} />
       </Section>
 
       <Section title="Music" hint="A small player in the bottom left corner of every page.">

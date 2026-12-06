@@ -1,11 +1,12 @@
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { mediaConfig } from "@/config/media";
-import { bannerSlots, isoToWib } from "@/config/shop-page-style";
+import { isoToWib } from "@/config/shop-page-style";
 import { siteLimits, type SiteSettings } from "@/config/site-content";
 import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import { PanelForm } from "./panel/PanelForm";
 import { PanelSection as Section } from "./panel/PanelSection";
+import { BannerRows, SiteTextRows } from "./rows/ShopRows";
 import { SiteMediaInput } from "./SiteMediaInput";
 
 const mediaHint = `JPG, PNG, WebP, GIF, MP4 or WebM, up to ${mediaConfig.siteMedia.maxMb} MB, kept in original quality. A file uploads as soon as you pick it, then press Save.`;
@@ -86,37 +87,7 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
         title="Site-page text and buttons"
         hint="Words and buttons on top of the site-page media. Color, font, size and place are set in Customize, page Shop, Site-page."
       >
-        {Array.from({ length: siteLimits.siteTexts }, (_, i) => shop.siteTexts[i]).map((set, i) => (
-          <details key={i} open={i === 0 || Boolean(set)} className="ink-border rounded-md">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
-              <span>Text {i + 1}</span>
-              <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">{set ? "Filled" : "Empty"}</span>
-            </summary>
-            <div className="flex flex-col gap-4 px-3 pb-3">
-              <Field
-                label="Main text"
-                htmlFor={`shop_site_main_${i}`}
-                hint={i === 0 ? `Optional. The biggest line. Up to ${siteLimits.siteMain} characters.` : undefined}
-              >
-                <Textarea id={`shop_site_main_${i}`} name={`shop_site_main_${i}`} defaultValue={set?.main ?? ""} rows={2} maxLength={siteLimits.siteMain} />
-              </Field>
-              <Field
-                label="H2"
-                htmlFor={`shop_site_h2_${i}`}
-                hint={i === 0 ? `Optional. The middle line. Up to ${siteLimits.siteH2} characters.` : undefined}
-              >
-                <Textarea id={`shop_site_h2_${i}`} name={`shop_site_h2_${i}`} defaultValue={set?.h2 ?? ""} rows={2} maxLength={siteLimits.siteH2} />
-              </Field>
-              <Field
-                label="H3"
-                htmlFor={`shop_site_h3_${i}`}
-                hint={i === 0 ? `Optional. The smallest text, for a sentence or two. Up to ${siteLimits.siteH3} characters.` : undefined}
-              >
-                <Textarea id={`shop_site_h3_${i}`} name={`shop_site_h3_${i}`} defaultValue={set?.h3 ?? ""} rows={3} maxLength={siteLimits.siteH3} />
-              </Field>
-            </div>
-          </details>
-        ))}
+        <SiteTextRows site={site} />
         {Array.from({ length: siteLimits.siteButtons }, (_, i) => shop.siteButtons[i]).map((b, i) => (
           <div key={i} className="grid gap-3 sm:grid-cols-2">
             <Field
@@ -139,38 +110,7 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
       </Section>
 
       <Section title="Banner" hint="Slides with a full media, a title, a text and a button. Up to 6. They slide by themselves.">
-        {bannerSlots.map((slot, i) => {
-          const s = shop.banners[i];
-          return (
-            <div key={slot} className="flex flex-col gap-3 border border-line p-3">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">Slide {i + 1}</p>
-              <Field label="Media" htmlFor={`site-${slot}`} hint={`Leave empty to skip this slide. ${mediaHint}`}>
-                <SiteMediaInput
-                  slot={slot}
-                  current={s ? [s.media] : []}
-                  max={1}
-                  sign={sign}
-                  credits={site.credits}
-                  noCredit
-                />
-              </Field>
-              <Field label="Title" htmlFor={`shop_banner_title_${i}`} hint="Optional.">
-                <Input id={`shop_banner_title_${i}`} name={`shop_banner_title_${i}`} defaultValue={s?.title ?? ""} maxLength={siteLimits.title} />
-              </Field>
-              <Field label="Text" htmlFor={`shop_banner_text_${i}`} hint="Optional. One or two sentences.">
-                <Textarea id={`shop_banner_text_${i}`} name={`shop_banner_text_${i}`} defaultValue={s?.text ?? ""} rows={2} maxLength={siteLimits.intro} />
-              </Field>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Button text" htmlFor={`shop_banner_label_${i}`} hint="Optional. Needs a link.">
-                  <Input id={`shop_banner_label_${i}`} name={`shop_banner_label_${i}`} defaultValue={s?.label ?? ""} maxLength={siteLimits.bannerLabel} />
-                </Field>
-                <Field label="Button link" htmlFor={`shop_banner_url_${i}`}>
-                  <Input id={`shop_banner_url_${i}`} name={`shop_banner_url_${i}`} type="url" placeholder="https://" defaultValue={s?.url ?? ""} />
-                </Field>
-              </div>
-            </div>
-          );
-        })}
+        <BannerRows site={site} sign={sign} />
       </Section>
 
       <Section title="Gallery" hint="A wide frame of photos that fade into each other. Up to 12.">

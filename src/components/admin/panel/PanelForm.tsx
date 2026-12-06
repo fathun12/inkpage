@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import type { FormAction } from "@/types/form";
 import { CloseLink } from "./PanelBlock";
+import { PanelDirty } from "./panel-dirty";
 
 type Props = {
   action: FormAction;
@@ -30,6 +31,7 @@ function Status({ dirty }: { dirty: boolean }) {
 
 // A panel that is one form. The header holds the title, the save state and the Save button,
 // so Save is always in sight and there is only one Save per panel.
+// Parts inside can call PanelDirty when they change something that is not a typed input (adding a row).
 export function PanelForm({ action, title, saveLabel, closeHref, footer, children }: Props) {
   const [dirty, setDirty] = useState(false);
 
@@ -48,7 +50,9 @@ export function PanelForm({ action, title, saveLabel, closeHref, footer, childre
             {closeHref && <CloseLink href={closeHref} />}
           </div>
         </header>
-        <div className="pn-body">{children}</div>
+        <div className="pn-body">
+          <PanelDirty.Provider value={() => setDirty(true)}>{children}</PanelDirty.Provider>
+        </div>
       </form>
       {footer && <div className="pn-foot">{footer}</div>}
     </div>

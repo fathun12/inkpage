@@ -1,0 +1,137 @@
+/* admin-rows.css: rows that can be added and removed inside a panel (news lines, visit sites, banner slides,
+   site-page texts). Pills at the left, the panel of the picked pill at the right.
+   Colors only from theme variables (--c-*). The pill look itself (.pl-*) is in admin-panel.css. */
+
+.rs {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .rs[data-split] {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+}
+
+.rs-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rs-count {
+  color: var(--c-ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.rs-pills {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+
+.rs-empty {
+  margin: 0;
+  color: var(--c-ink-soft);
+  font-size: 13px;
+}
+
+/* The pill parts are buttons here, not links. */
+button.pl-add {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.pl-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button.pl-main {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.pl-main:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+}
+
+/* The panel of the picked pill. */
+.rs-child {
+  min-width: 0;
+  padding: 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.05);
+}
+
+.rs-child[hidden] {
+  display: none;
+}
+
+.rs-child-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rs-child-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+button.pn-x {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rs-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rs-editor[hidden] {
+  display: none;
+}
+
+.rs-remove {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid var(--c-accent);
+  border-radius: 10px;
+  background: none;
+  color: var(--c-accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.rs-remove:hover {
+  background: var(--c-highlight);
+}
