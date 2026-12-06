@@ -1,85 +1,76 @@
 import type { ReactNode } from "react";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
-import { SubmitButton } from "@/components/ui/SubmitButton";
 import { itemLimits, logoLabels } from "@/config/item-data";
 import { resolvePage } from "@/config/site-content";
 import { readProjectItem, type ProjectItem } from "@/lib/item-data";
 import { downloadLogos, type BlockView } from "@/types/block";
 import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
-import { DeleteItem, ItemBar, type BarActions } from "./ItemParts";
 import { DownloadLogoInput } from "./DownloadLogoInput";
+import { BlockTools } from "./items/BlockTools";
+import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
+import type { BarActions } from "./ItemParts";
+import { CheckField } from "./panel/CheckField";
+import { DangerBlock } from "./panel/DangerBlock";
+import { PanelBlock } from "./panel/PanelBlock";
+import { PanelForm } from "./panel/PanelForm";
 import { SiteMediaInput } from "./SiteMediaInput";
+
+type Actions = BarActions & { save: FormAction };
 
 type Props = {
   blocks: BlockView[];
-  actions: BarActions & { save: FormAction };
+  actions: Actions;
   sign: VideoSignAction;
+  // Address of this tab, for the pills.
+  base: string;
+  editId: string | null;
+  adding: boolean;
+  stamp: string;
+  // The panel for the title and text of the Projects page (shown when the first pill is picked).
+  textPanel: ReactNode;
 };
 
 const returnTo = "pages:projects";
 
-function Heading({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-xs uppercase tracking-widest text-ink-soft">{children}</p>;
-}
+type PanelProps = { item: ProjectItem | null; visible: boolean; actions: Actions; sign: VideoSignAction; base: string };
 
-function Check({ name, label, hint, checked }: { name: string; label: string; hint: string; checked: boolean }) {
-  return (
-    <label className="flex flex-col gap-0.5 text-sm">
-      <span className="flex items-center gap-2">
-        <input type="checkbox" name={name} defaultChecked={checked} className="accent-accent" />
-        {label}
-      </span>
-      <span className="pl-6 text-xs text-ink-soft">{hint}</span>
-    </label>
-  );
-}
-
-type FormProps = { item: ProjectItem | null; visible: boolean; save: FormAction; sign: VideoSignAction };
-
-// One form for adding and for editing a project. Sections are numbered so it reads top to bottom.
-function ProjectForm({ item, visible, save, sign }: FormProps) {
+// One panel for adding and for editing a project. Levels: Text, Link, Media, Options.
+function ProjectPanel({ item, visible, actions, sign, base }: PanelProps) {
   const uid = item?.id ?? "new";
   const files = item?.files ?? [];
   return (
-    <form action={save} className="flex flex-col gap-7">
+    <PanelForm
+      action={actions.save}
+      title={item?.title ?? "New project"}
+      saveLabel={item ? "Save project" : "Add project"}
+      closeHref={base}
+      footer={
+        item ? (
+          <DangerBlock
+            action={actions.remove}
+            fields={{ id: item.id, return_to: returnTo }}
+            summary="Delete this project"
+            button="Confirm delete"
+          />
+        ) : undefined
+      }
+    >
       {item && <input type="hidden" name="id" value={item.id} />}
 
-      <section className="flex flex-col gap-4">
-        <Heading>1 · Basics</Heading>
+      <PanelBlock kind="text">
         <Field label="Title" htmlFor={`p-title-${uid}`}>
           <Input id={`p-title-${uid}`} name="title" defaultValue={item?.title ?? ""} required maxLength={80} />
         </Field>
         <Field label="Description" htmlFor={`p-body-${uid}`} hint="Optional. Up to 500 characters.">
           <Textarea id={`p-body-${uid}`} name="body" defaultValue={item?.body ?? ""} rows={4} maxLength={500} />
         </Field>
-      </section>
+      </PanelBlock>
 
-      <section className="flex flex-col gap-4">
-        <Heading>2 · Media</Heading>
-        <Field
-          label={`Photos, GIFs and videos (up to ${itemLimits.files})`}
-          htmlFor={`p-files-${uid}`}
-          hint="A file uploads as soon as you pick it, then press the Save button below. The label above each file says where it is used. Ratio is the frame shape: Portrait or Landscape. Credit shows small on the media."
-        >
-          <SiteMediaInput
-            slot="files"
-            inputId={`p-files-${uid}`}
-            current={files.map((f) => f.url)}
-            files={files}
-            stackUrl={item?.stackMedia ?? null}
-            max={itemLimits.files}
-            sign={sign}
-            credits={{}}
-          />
-        </Field>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <Heading>3 · Download buttons (up to {itemLimits.downloads})</Heading>
-        <p className="text-xs text-ink-soft">
-          Each filled row becomes a button with the word Download and a logo. Leave a row empty to skip it.
-        </p>
+      <PanelBlock
+        kind="link"
+        hint={`Download buttons, up to ${itemLimits.downloads}. A filled row becomes a button with the word Download and a logo. Leave a row empty to skip it.`}
+      >
         {Array.from({ length: itemLimits.downloads }, (_, i) => {
           const d = item?.downloads[i];
           return (
@@ -109,22 +100,15 @@ function ProjectForm({ item, visible, save, sign }: FormProps) {
                   htmlFor={`p-dl-file-${uid}-${i}`}
                   hint={`PNG or WebP, up to ${itemLimits.logoKb} KB. It keeps its own colors and replaces the logo picked above.`}
                 >
-                  <DownloadLogoInput
-                    index={i}
-                    id={`p-dl-file-${uid}-${i}`}
-                    current={d?.logoUrl ?? null}
-                    sign={sign}
-                  />
+                  <DownloadLogoInput index={i} id={`p-dl-file-${uid}-${i}`} current={d?.logoUrl ?? null} sign={sign} />
                 </Field>
               </div>
             </div>
           );
         })}
-      </section>
+      </PanelBlock>
 
-      <section className="flex flex-col gap-4">
-        <Heading>4 · Text links (up to {itemLimits.links})</Heading>
-        <p className="text-xs text-ink-soft">For example &quot;Visit website&quot;. Shown as underlined text.</p>
+      <PanelBlock kind="link" hint={`Text links, up to ${itemLimits.links}. For example "Visit website". Shown as underlined text.`}>
         {Array.from({ length: itemLimits.links }, (_, i) => {
           const l = item?.links[i];
           return (
@@ -149,84 +133,104 @@ function ProjectForm({ item, visible, save, sign }: FormProps) {
             </div>
           );
         })}
-      </section>
+      </PanelBlock>
 
-      <section className="flex flex-col gap-3">
-        <Heading>5 · Where to show</Heading>
-        <Check name="visible" label="Visible" hint="Untick to hide it everywhere." checked={visible} />
-        <Check
+      <PanelBlock kind="media">
+        <Field
+          label={`Photos, GIFs and videos (up to ${itemLimits.files})`}
+          htmlFor={`p-files-${uid}`}
+          hint="A file uploads as soon as you pick it, then press Save at the top. The label above each file says where it is used. Ratio is the frame shape: Portrait or Landscape. Credit shows small on the media."
+        >
+          <SiteMediaInput
+            slot="files"
+            inputId={`p-files-${uid}`}
+            current={files.map((f) => f.url)}
+            files={files}
+            stackUrl={item?.stackMedia ?? null}
+            max={itemLimits.files}
+            sign={sign}
+            credits={{}}
+          />
+        </Field>
+      </PanelBlock>
+
+      <PanelBlock kind="options">
+        <CheckField name="visible" label="Visible" hint="Untick to hide it everywhere." checked={visible} />
+        <CheckField
           name="home"
           label="Also show on Home"
           hint="A card in the Projects section of Home (two media at most)."
           checked={item?.home ?? false}
         />
-        <Check
+        <CheckField
           name="showcase"
           label="Show as Showcase"
           hint={`The detailed section on Home (up to ${itemLimits.homeShowcase} items).`}
           checked={item?.showcase ?? false}
         />
-      </section>
-
-      <div>
-        <SubmitButton variant="accent">{item ? "Save project" : "Add project"}</SubmitButton>
-      </div>
-    </form>
+      </PanelBlock>
+    </PanelForm>
   );
 }
 
-export function ProjectItems({ blocks, actions, sign }: Props) {
+export function ProjectItems({ blocks, actions, sign, base, editId, adding, stamp, textPanel }: Props) {
   const items = blocks.filter(
     (b) => (b.type === "project" || b.type === "link") && resolvePage(b.page) === "projects",
   );
 
-  return (
-    <div className="flex flex-col gap-5">
-      <details className="ink-border rounded-md bg-surface">
-        <summary className="cursor-pointer list-none px-4 py-3 font-display text-lg font-bold">+ Add project</summary>
-        <div className="border-t border-line p-4">
-          <ProjectForm item={null} visible save={actions.save} sign={sign} />
-        </div>
-      </details>
+  const rows: ItemRow[] = items.map((block, index) => {
+    const item = readProjectItem(block);
+    const first = item.files[0];
+    const badges = [
+      block.is_visible ? "Live" : "Hidden",
+      ...(item.home ? ["On Home"] : []),
+      ...(item.showcase ? ["Showcase"] : []),
+    ];
+    return {
+      id: block.id,
+      title: block.title,
+      meta: badges.join(" · "),
+      thumb: first ? { src: first.url, kind: first.kind } : null,
+      tools: (
+        <BlockTools
+          block={block}
+          all={blocks}
+          prev={items[index - 1]}
+          next={items[index + 1]}
+          actions={actions}
+          returnTo={returnTo}
+        />
+      ),
+    };
+  });
 
-      {items.length === 0 ? (
-        <p className="font-mono text-sm text-ink-soft">No projects yet.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {items.map((block, index) => {
-            const item = readProjectItem(block);
-            const first = item.files[0];
-            const badges = [
-              block.is_visible ? "Live" : "Hidden",
-              ...(item.home ? ["On Home"] : []),
-              ...(item.showcase ? ["Showcase"] : []),
-            ];
-            return (
-              <li key={block.id} className="ink-border rounded-md bg-surface">
-                <ItemBar
-                  block={block}
-                  thumb={first ? { src: first.url, kind: first.kind } : null}
-                  badges={badges}
-                  all={blocks}
-                  prev={items[index - 1]}
-                  next={items[index + 1]}
-                  actions={actions}
-                  returnTo={returnTo}
-                />
-                <details className="border-t border-line">
-                  <summary className="cursor-pointer list-none px-4 py-2 font-mono text-xs uppercase tracking-widest text-ink-soft">
-                    Edit
-                  </summary>
-                  <div className="flex flex-col gap-5 border-t border-line p-4">
-                    <ProjectForm item={item} visible={block.is_visible} save={actions.save} sign={sign} />
-                    <DeleteItem id={block.id} remove={actions.remove} returnTo={returnTo} />
-                  </div>
-                </details>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+  const editing = editId && editId !== "page" ? (items.find((b) => b.id === editId) ?? null) : null;
+  let panel: ReactNode = null;
+  if (editId === "page") panel = textPanel;
+  else if (editing) {
+    panel = (
+      <ProjectPanel
+        key={`e-${editing.id}-${stamp}`}
+        item={readProjectItem(editing)}
+        visible={editing.is_visible}
+        actions={actions}
+        sign={sign}
+        base={base}
+      />
+    );
+  } else if (adding) {
+    panel = <ProjectPanel key={`n-${stamp}`} item={null} visible actions={actions} sign={sign} base={base} />;
+  }
+
+  return (
+    <ItemWorkspace
+      title="Projects"
+      base={base}
+      rows={rows}
+      selectedId={editId === "page" ? "page" : (editing?.id ?? null)}
+      pinned={{ id: "page", label: "Page title and text", meta: "The top of the Projects page" }}
+      empty="No projects yet. Press Add to make the first one."
+      panel={panel}
+    />
   );
 }

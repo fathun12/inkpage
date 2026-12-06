@@ -3,10 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 
-export type BlockKindName = "text" | "link" | "media" | "options" | "danger";
+export type BlockKindName = "text" | "info" | "link" | "media" | "options" | "danger";
 
 const tags: Record<BlockKindName, string> = {
   text: "Text",
+  info: "Details",
   link: "Link",
   media: "Media",
   options: "Options",

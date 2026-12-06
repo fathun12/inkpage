@@ -1,5 +1,12 @@
 // The tree of the admin menu (Branched Menu). Plain data: no React and no database here.
-import { homeSectionHref, homeSections, resolveHomeSection } from "@/config/admin-sections";
+import {
+  homeSections,
+  resolveSection,
+  sectionHref,
+  shopSections,
+  type PageSection,
+  type SectionTab,
+} from "@/config/admin-sections";
 import { pagesTabLabels, resolveTab, tabHref, type PagesTab } from "@/config/item-data";
 import { resolveShopTab, shopHref, shopTabLabels, type ShopTab } from "@/config/shop";
 import { routes } from "@/config/site";
@@ -7,7 +14,8 @@ import { routes } from "@/config/site";
 export type AdminIconName =
   | "overview" | "analytics" | "layout" | "folder" | "pen" | "file" | "image" | "card"
   | "footer" | "bag" | "link" | "edit" | "layers" | "box" | "receipt" | "sliders"
-  | "palette" | "user" | "chevron" | "external" | "plus" | "eye" | "eye-off" | "pin" | "close";
+  | "palette" | "user" | "chevron" | "external" | "plus" | "eye" | "eye-off" | "pin" | "close"
+  | "up" | "down";
 
 export type MenuItem = {
   id: string;
@@ -20,13 +28,14 @@ export type MenuItem = {
   exact?: boolean;
   /** For items that are a ?tab= of a screen. resolve() turns the raw query into a known tab. */
   tab?: { value: string; resolve: (raw: string | null) => string };
-  /** For items that are a ?s= section of a tab (the Home sections). */
+  /** For items that are a ?s= section of a tab (the Home and Shop page sections). */
   section?: { value: string; resolve: (raw: string | null) => string };
 };
 
 export type MenuGroup = { id: string; label: string; items: MenuItem[] };
 
-const pageOrder: PagesTab[] = ["projects", "writing", "articles", "gallery", "about", "footer", "shop"];
+// Shop page is its own group (its sections), so it is not in this list.
+const pageOrder: PagesTab[] = ["projects", "writing", "articles", "gallery", "about", "footer"];
 
 const pageIcons: Record<PagesTab, AdminIconName> = {
   home: "layout",
@@ -47,26 +56,28 @@ const shopIcons: Record<ShopTab, AdminIconName> = {
   settings: "sliders",
 };
 
-const homeItems: MenuItem[] = homeSections.map((s) => ({
-  id: `home-${s.id}`,
-  label: s.title,
-  href: homeSectionHref(s.id),
-  icon: s.icon,
-  path: routes.pages,
-  tab: { value: "home", resolve: resolveTab },
-  section: { value: s.id, resolve: resolveHomeSection },
-}));
+function sectionItems(tab: SectionTab, list: PageSection[]): MenuItem[] {
+  return list.map((s) => ({
+    id: `${tab}-${s.id}`,
+    label: s.label ?? s.title,
+    href: sectionHref(tab, s.id),
+    icon: s.icon,
+    path: routes.pages,
+    tab: { value: tab, resolve: resolveTab },
+    section: { value: s.id, resolve: (raw) => resolveSection(tab, raw) },
+  }));
+}
 
 const pageItems: MenuItem[] = pageOrder.map((t) => ({
   id: `pages-${t}`,
-  label: t === "shop" ? "Shop page" : pagesTabLabels[t],
+  label: pagesTabLabels[t],
   href: tabHref(t),
   icon: pageIcons[t],
   path: routes.pages,
   tab: { value: t, resolve: resolveTab },
 }));
 
-const shopItems: MenuItem[] = shopOrder.map((t) => ({
+const storeItems: MenuItem[] = shopOrder.map((t) => ({
   id: `shop-${t}`,
   label: shopTabLabels[t],
   href: shopHref(t),
@@ -84,7 +95,8 @@ export const adminMenu: MenuGroup[] = [
       { id: "analytics", label: "Analytics", href: routes.analytics, icon: "analytics", path: routes.analytics },
     ],
   },
-  { id: "home", label: "Home", items: homeItems },
+  { id: "home", label: "Home", items: sectionItems("home", homeSections) },
+  { id: "shop-page", label: "Shop page", items: sectionItems("shop", shopSections) },
   { id: "pages", label: "Site pages", items: pageItems },
   {
     id: "content",
@@ -95,7 +107,7 @@ export const adminMenu: MenuGroup[] = [
       { id: "series", label: "Series", href: routes.series, icon: "layers", path: routes.series },
     ],
   },
-  { id: "shop", label: "Shop", items: shopItems },
+  { id: "shop", label: "Store", items: storeItems },
   {
     id: "setup",
     label: "Setup",

@@ -23,7 +23,6 @@ export default async function WriteListPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-semibold">Write</h1>
       {error && <FlashNotice tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice tone="ok">{savedText(saved)}</FlashNotice>}
       <ArticlesAdmin articles={articles} username={profile.username} create={createArticleAction} />

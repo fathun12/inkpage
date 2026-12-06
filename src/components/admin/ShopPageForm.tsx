@@ -1,26 +1,14 @@
-import type { ReactNode } from "react";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
-import { SubmitButton } from "@/components/ui/SubmitButton";
 import { mediaConfig } from "@/config/media";
 import { bannerSlots, isoToWib } from "@/config/shop-page-style";
 import { siteLimits, type SiteSettings } from "@/config/site-content";
 import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
+import { PanelForm } from "./panel/PanelForm";
+import { PanelSection as Section } from "./panel/PanelSection";
 import { SiteMediaInput } from "./SiteMediaInput";
 
 const mediaHint = `JPG, PNG, WebP, GIF, MP4 or WebM, up to ${mediaConfig.siteMedia.maxMb} MB, kept in original quality. A file uploads as soon as you pick it, then press Save.`;
-
-function Section({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: ReactNode }) {
-  return (
-    <details open={open} className="ink-border rounded-md bg-surface">
-      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 px-4 py-3">
-        <span className="font-display text-lg font-bold">{title}</span>
-        {hint && <span className="font-mono text-xs text-ink-soft">{hint}</span>}
-      </summary>
-      <div className="flex flex-col gap-5 border-t border-line p-4">{children}</div>
-    </details>
-  );
-}
 
 type Props = {
   action: FormAction;
@@ -35,7 +23,7 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
   const shop = site.shopPage;
   const event = shop.event;
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <PanelForm action={action} title="Shop page" saveLabel="Save Shop">
       <input type="hidden" name="tab" value="shop" />
 
       <Section title="News bar" hint="The thin bar at the very top of the Shop page. It has its own text, apart from Home." open>
@@ -288,10 +276,6 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
           <Input id="shop_catalog_label" name="shop_catalog_label" defaultValue={shop.catalogLabel ?? ""} maxLength={siteLimits.title} />
         </Field>
       </Section>
-
-      <div>
-        <SubmitButton variant="accent">Save Shop</SubmitButton>
-      </div>
-    </form>
+    </PanelForm>
   );
 }

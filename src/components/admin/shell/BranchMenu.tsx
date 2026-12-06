@@ -57,7 +57,10 @@ function Tree({ onNavigate }: { onNavigate: () => void }) {
   const params = useSearchParams();
   const tab = params.get("tab");
   const section = params.get("s");
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // A group opens by itself when you are inside it. Your own click on its title wins over that.
+  const [manual, setManual] = useState<Record<string, boolean>>({});
+  const isOpen = (group: MenuGroup) =>
+    manual[group.id] ?? group.items.some((item) => isItemActive(item, pathname, tab, section));
 
   return (
     <nav aria-label="Admin" className="flex flex-col gap-3">
@@ -68,8 +71,8 @@ function Tree({ onNavigate }: { onNavigate: () => void }) {
           pathname={pathname}
           tab={tab}
           section={section}
-          open={!closed[group.id]}
-          onToggle={() => setClosed((c) => ({ ...c, [group.id]: !c[group.id] }))}
+          open={isOpen(group)}
+          onToggle={() => setManual((m) => ({ ...m, [group.id]: !isOpen(group) }))}
           onNavigate={onNavigate}
         />
       ))}

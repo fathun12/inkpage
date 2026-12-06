@@ -165,6 +165,7 @@
 }
 
 .pb[data-kind="text"],
+.pb[data-kind="info"],
 .pb[data-kind="section"] {
   border: 1px solid var(--c-line);
 }
@@ -367,4 +368,11 @@
 .pl-kind-hint {
   color: var(--c-ink-soft);
   font-size: 12px;
+}
+
+/* A media picker inside a Media block does not draw a second dashed box. */
+.pb[data-kind="media"] .pn-media {
+  padding: 0;
+  background: none;
+  border: 0;
 }

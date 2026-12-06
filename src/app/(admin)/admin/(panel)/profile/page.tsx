@@ -19,8 +19,7 @@ export default async function ProfilePage({ searchParams }: Props) {
   if (!profile) redirect(routes.setup);
 
   return (
-    <div className="flex max-w-xl flex-col gap-8">
-      <h1 className="font-display text-4xl font-black">Profile</h1>
+    <div className="flex max-w-xl flex-col gap-6">
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
       <ProfileForm action={updateProfileAction} profile={profile} />

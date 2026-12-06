@@ -1,12 +1,17 @@
-import type { ReactNode } from "react";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
-import { SubmitButton } from "@/components/ui/SubmitButton";
+import { mediaConfig } from "@/config/media";
 import { productStatuses, productStatusLabels, shopConfig } from "@/config/shop";
 import { dollarsFromCents, formatUsd } from "@/lib/shop-money";
-import { mediaConfig } from "@/config/media";
+import { mediaKind } from "@/lib/site-view";
 import type { FormAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import type { ProductWithFiles, ShopSignAction } from "@/types/shop";
+import { Gap, ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
+import { CheckField } from "./panel/CheckField";
+import { DangerBlock } from "./panel/DangerBlock";
+import { PanelBlock } from "./panel/PanelBlock";
+import { PanelForm } from "./panel/PanelForm";
+import { PillForm } from "./panel/PillForm";
 import { ShopFileInput } from "./ShopFileInput";
 import { SiteMediaInput } from "./SiteMediaInput";
 
@@ -20,68 +25,43 @@ type Actions = {
   signMedia: VideoSignAction;
 };
 
-type Props = { products: ProductWithFiles[]; openId: string | null; actions: Actions; formKey: string };
-
-// A closed part of a form. One thing per part, closed by default.
-export function Part({ title, hint, open, children }: { title: string; hint?: string; open?: boolean; children: ReactNode }) {
-  return (
-    <details open={open} className="ink-border rounded-md bg-surface">
-      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 px-4 py-3">
-        <span className="font-display text-lg font-bold">{title}</span>
-        {hint && <span className="font-mono text-xs text-ink-soft">{hint}</span>}
-      </summary>
-      <div className="flex flex-col gap-5 border-t border-line p-4">{children}</div>
-    </details>
-  );
-}
-
-function Badge({ children }: { children: ReactNode }) {
-  return (
-    <span className="border border-line px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-widest text-ink-soft">
-      {children}
-    </span>
-  );
-}
+type Props = {
+  products: ProductWithFiles[];
+  actions: Actions;
+  base: string;
+  editId: string | null;
+  adding: boolean;
+  stamp: string;
+};
 
 const L = shopConfig.limits;
 
-// The media (photos, GIFs, videos) shown in the shop. They go to the public site folder.
-function MediaField({ id, current, sign }: { id: string; current: string[]; sign: VideoSignAction }) {
-  return (
-    <>
-      <p className="text-xs text-ink-soft">
-        JPG, PNG, WebP, GIF, MP4 or WebM, up to {mediaConfig.siteMedia.maxMb} MB each, up to {L.media} files. The first
-        one is the cover. To change the cover, remove files and add them again in the order you want. Photos open a
-        crop window, square (1:1) by default. GIFs and videos are not cropped: the shop shows them cut to a square. A
-        file uploads as soon as you pick it, then press Save.
-      </p>
-      <SiteMediaInput
-        slot="product"
-        current={current}
-        max={L.media}
-        sign={sign}
-        credits={{}}
-        noCredit
-        inputId={`product-media-${id}`}
-      />
-    </>
-  );
-}
+type PanelProps = { product: ProductWithFiles | null; actions: Actions; base: string };
 
-// The fields of a product. The same for a new product and for an existing one.
-function ProductFields({
-  product,
-  files,
-  media,
-}: {
-  product?: ProductWithFiles;
-  files: ReactNode;
-  media: ReactNode;
-}) {
+// One panel for a new product and for an existing one. Levels: Text, Link, Media, Options.
+function ProductPanel({ product, actions, base }: PanelProps) {
   const key = product?.id ?? "new";
   return (
-    <>
-      <Part title="Basics" hint="Name and text." open>
+    <PanelForm
+      action={product ? actions.save : actions.create}
+      title={product?.title ?? "New product"}
+      saveLabel={product ? "Save product" : "Add product"}
+      closeHref={base}
+      footer={
+        product ? (
+          <DangerBlock
+            action={actions.remove}
+            fields={{ id: product.id }}
+            summary="Delete this product"
+            button="Delete product"
+            confirm="Yes, delete this product and its files"
+          />
+        ) : undefined
+      }
+    >
+      {product && <input type="hidden" name="id" value={product.id} />}
+
+      <PanelBlock kind="text">
         <Field label="Title" htmlFor={`title-${key}`} hint="Required.">
           <Input id={`title-${key}`} name="title" required maxLength={L.title} defaultValue={product?.title ?? ""} />
         </Field>
@@ -94,49 +74,6 @@ function ProductFields({
             defaultValue={product?.description ?? ""}
           />
         </Field>
-      </Part>
-
-      <Part title="Media" hint="Photos shown in the shop.">
-        {media}
-      </Part>
-
-      <Part title="Price" hint="In US dollars.">
-        <Field label="Price (USD)" htmlFor={`price-${key}`} hint="For example 5 or 5.50. 0 shows as Free.">
-          <Input
-            id={`price-${key}`}
-            name="price_usd"
-            inputMode="decimal"
-            required
-            defaultValue={product ? dollarsFromCents(product.price_usd_cents) : "0"}
-          />
-        </Field>
-        <Field
-          label="Price (IDR)"
-          htmlFor={`idr-${key}`}
-          hint="Optional. Used only after rupiah payment is added. Whole rupiah, for example 75000."
-        >
-          <Input id={`idr-${key}`} name="price_idr" inputMode="numeric" defaultValue={product?.price_idr ?? ""} />
-        </Field>
-        <Field
-          label="Dodo product ID"
-          htmlFor={`dodo-${key}`}
-          hint="Needed for paid products. Create the same product in Dodo with the same price, then copy its ID here. Leave empty for Free."
-        >
-          <Input id={`dodo-${key}`} name="dodo_product_id" defaultValue={product?.dodo_product_id ?? ""} />
-        </Field>
-      </Part>
-
-      <Part title="Stock" hint="How many can be sold.">
-        <Field label="Stock" htmlFor={`stock-${key}`} hint="Empty = unlimited. 0 = Sold out. Change it any time to refill.">
-          <Input id={`stock-${key}`} name="stock" inputMode="numeric" defaultValue={product?.stock ?? ""} />
-        </Field>
-      </Part>
-
-      <Part title="Files" hint="What the buyer downloads. Private.">
-        {files}
-      </Part>
-
-      <Part title="What's included and license" hint="Shown to the buyer.">
         <Field
           label="What's included"
           htmlFor={`included-${key}`}
@@ -157,9 +94,66 @@ function ProductFields({
             defaultValue={product?.license_note ?? ""}
           />
         </Field>
-      </Part>
+      </PanelBlock>
 
-      <Part title="Where to show" hint="Status and Home.">
+      <PanelBlock kind="link" hint="The product in Dodo. Needed for paid products.">
+        <Field
+          label="Dodo product ID"
+          htmlFor={`dodo-${key}`}
+          hint="Create the same product in Dodo with the same price, then copy its ID here. Leave empty for Free."
+        >
+          <Input id={`dodo-${key}`} name="dodo_product_id" defaultValue={product?.dodo_product_id ?? ""} />
+        </Field>
+      </PanelBlock>
+
+      <PanelBlock kind="media" hint="Photos shown in the shop.">
+        <p className="text-xs text-ink-soft">
+          JPG, PNG, WebP, GIF, MP4 or WebM, up to {mediaConfig.siteMedia.maxMb} MB each, up to {L.media} files. The first
+          one is the cover. To change the cover, remove files and add them again in the order you want. Photos open a
+          crop window, square (1:1) by default. GIFs and videos are not cropped: the shop shows them cut to a square. A
+          file uploads as soon as you pick it, then press Save at the top.
+        </p>
+        <SiteMediaInput
+          slot="product"
+          current={product?.media ?? []}
+          max={L.media}
+          sign={actions.signMedia}
+          credits={{}}
+          noCredit
+          inputId={`product-media-${key}`}
+        />
+      </PanelBlock>
+
+      <PanelBlock kind="media" hint="What the buyer downloads. Private.">
+        {product ? (
+          <ShopFileInput productId={product.id} current={product.files} sign={actions.sign} />
+        ) : (
+          <p className="text-sm text-ink-soft">Save the product first. Then open it and add its files.</p>
+        )}
+      </PanelBlock>
+
+      <PanelBlock kind="options">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Price (USD)" htmlFor={`price-${key}`} hint="For example 5 or 5.50. 0 shows as Free.">
+            <Input
+              id={`price-${key}`}
+              name="price_usd"
+              inputMode="decimal"
+              required
+              defaultValue={product ? dollarsFromCents(product.price_usd_cents) : "0"}
+            />
+          </Field>
+          <Field
+            label="Price (IDR)"
+            htmlFor={`idr-${key}`}
+            hint="Optional. Used only after rupiah payment is added. Whole rupiah, for example 75000."
+          >
+            <Input id={`idr-${key}`} name="price_idr" inputMode="numeric" defaultValue={product?.price_idr ?? ""} />
+          </Field>
+        </div>
+        <Field label="Stock" htmlFor={`stock-${key}`} hint="Empty = unlimited. 0 = Sold out. Change it any time to refill.">
+          <Input id={`stock-${key}`} name="stock" inputMode="numeric" defaultValue={product?.stock ?? ""} />
+        </Field>
         <Field
           label="Status"
           htmlFor={`status-${key}`}
@@ -173,127 +167,57 @@ function ProductFields({
             ))}
           </Select>
         </Field>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="show_on_home" defaultChecked={product?.show_on_home ?? false} className="accent-accent" />
-          Show on Home
-        </label>
-      </Part>
-    </>
+        <CheckField name="show_on_home" label="Show on Home" checked={product?.show_on_home ?? false} />
+      </PanelBlock>
+    </PanelForm>
   );
 }
 
-function ProductRow({
-  product,
-  open,
-  actions,
-  first,
-}: {
-  product: ProductWithFiles;
-  open: boolean;
-  actions: Actions;
-  first: boolean;
-}) {
+export function ShopProducts({ products, actions, base, editId, adding, stamp }: Props) {
+  const rows: ItemRow[] = products.map((p, i) => {
+    const cover = p.media[0];
+    return {
+      id: p.id,
+      title: p.title,
+      meta: [
+        formatUsd(p.price_usd_cents),
+        `stock ${p.stock === null ? "unlimited" : p.stock}`,
+        productStatusLabels[p.status],
+        ...(p.stock === 0 ? ["Sold out"] : []),
+      ].join(" · "),
+      thumb: cover ? { src: cover, kind: mediaKind(cover) } : null,
+      tools: (
+        <>
+          {i > 0 ? (
+            <PillForm action={actions.move} id={p.id} fields={{ dir: "up" }} icon="up" label="Move up" />
+          ) : (
+            <Gap />
+          )}
+          {i < products.length - 1 ? (
+            <PillForm action={actions.move} id={p.id} fields={{ dir: "down" }} icon="down" label="Move down" />
+          ) : (
+            <Gap />
+          )}
+        </>
+      ),
+    };
+  });
+
+  const editing = editId ? (products.find((p) => p.id === editId) ?? null) : null;
+  const panel = editing ? (
+    <ProductPanel key={`e-${editing.id}-${stamp}`} product={editing} actions={actions} base={base} />
+  ) : adding ? (
+    <ProductPanel key={`n-${stamp}`} product={null} actions={actions} base={base} />
+  ) : null;
+
   return (
-    <li className="flex flex-col gap-2">
-      <details open={open} className="ink-border rounded-md bg-surface">
-        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-          <span className="font-display text-lg font-bold">{product.title}</span>
-          <span className="font-mono text-xs text-ink-soft">
-            {formatUsd(product.price_usd_cents)} · stock {product.stock === null ? "unlimited" : product.stock}
-          </span>
-          <Badge>{productStatusLabels[product.status]}</Badge>
-          {product.stock === 0 && <Badge>Sold out</Badge>}
-        </summary>
-        <div className="flex flex-col gap-6 border-t border-line p-4">
-          <form action={actions.save} className="flex flex-col gap-4">
-            <input type="hidden" name="id" value={product.id} />
-            <ProductFields
-              product={product}
-              files={<ShopFileInput productId={product.id} current={product.files} sign={actions.sign} />}
-              media={<MediaField id={product.id} current={product.media} sign={actions.signMedia} />}
-            />
-            <div>
-              <SubmitButton variant="accent">Save product</SubmitButton>
-            </div>
-          </form>
-          <form action={actions.remove} className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-            <input type="hidden" name="id" value={product.id} />
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="confirm" required className="accent-accent" />
-              Yes, delete this product and its files
-            </label>
-            <SubmitButton size="sm" pendingLabel="Deleting...">
-              Delete product
-            </SubmitButton>
-          </form>
-        </div>
-      </details>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <form action={actions.move}>
-          <input type="hidden" name="id" value={product.id} />
-          <input type="hidden" name="dir" value="up" />
-          <SubmitButton size="sm" pendingLabel="..." disabled={first}>
-            Up
-          </SubmitButton>
-        </form>
-        <form action={actions.move}>
-          <input type="hidden" name="id" value={product.id} />
-          <input type="hidden" name="dir" value="down" />
-          <SubmitButton size="sm" pendingLabel="...">
-            Down
-          </SubmitButton>
-        </form>
-        <form action={actions.setStock} className="ml-auto flex items-center gap-2">
-          <input type="hidden" name="id" value={product.id} />
-          <Input
-            name="stock"
-            inputMode="numeric"
-            placeholder="unlimited"
-            defaultValue={product.stock ?? ""}
-            aria-label={`Stock of ${product.title}`}
-            className="w-28 px-2 py-1.5 text-sm"
-          />
-          <SubmitButton size="sm" pendingLabel="...">
-            Set stock
-          </SubmitButton>
-        </form>
-      </div>
-    </li>
-  );
-}
-
-export function ShopProducts({ products, openId, actions, formKey }: Props) {
-  return (
-    <div className="flex flex-col gap-6">
-      <details className="ink-border rounded-md bg-surface">
-        <summary className="cursor-pointer list-none px-4 py-3 font-display text-lg font-bold">Add product</summary>
-        <form key={`new-${formKey}`} action={actions.create} className="flex flex-col gap-4 border-t border-line p-4">
-          <ProductFields
-            files={<p className="text-sm text-ink-soft">Save the product first. Then open it and add its files.</p>}
-            media={<MediaField id="new" current={[]} sign={actions.signMedia} />}
-          />
-          <div>
-            <SubmitButton variant="accent">Add product</SubmitButton>
-          </div>
-        </form>
-      </details>
-
-      {products.length === 0 ? (
-        <p className="text-sm text-ink-soft">No products yet. Add your first one above.</p>
-      ) : (
-        <ul className="flex flex-col gap-6">
-          {products.map((product, i) => (
-            <ProductRow
-              key={`${product.id}-${formKey}`}
-              product={product}
-              open={product.id === openId}
-              actions={actions}
-              first={i === 0}
-            />
-          ))}
-        </ul>
-      )}
-    </div>
+    <ItemWorkspace
+      title="Products"
+      base={base}
+      rows={rows}
+      selectedId={editing?.id ?? null}
+      empty="No products yet. Press Add to make the first one."
+      panel={panel}
+    />
   );
 }

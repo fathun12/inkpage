@@ -8,9 +8,12 @@ import { createSeriesAction, deleteSeriesAction, updateSeriesAction } from "@/fe
 import { getOwnSeries } from "@/features/series/queries";
 import { savedText } from "@/lib/flash";
 
-type Props = { searchParams: Promise<{ error?: string | string[]; saved?: string | string[] }> };
+type Param = string | string[] | undefined;
+type Props = {
+  searchParams: Promise<{ error?: Param; saved?: Param; t?: Param; edit?: Param; new?: Param }>;
+};
 
-const first = (v: string | string[] | undefined): string | undefined => (Array.isArray(v) ? v[0] : v);
+const first = (v: Param): string | undefined => (Array.isArray(v) ? v[0] : v);
 
 export default async function SeriesPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -20,14 +23,18 @@ export default async function SeriesPage({ searchParams }: Props) {
   const series = await getOwnSeries(user.id);
   const error = first(sp.error);
   const saved = first(sp.saved);
+  const t = first(sp.t);
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-semibold">Series</h1>
-      {error && <FlashNotice tone="error">{error}</FlashNotice>}
-      {saved && <FlashNotice tone="ok">{savedText(saved)}</FlashNotice>}
+      {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
+      {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
       <SeriesAdmin
         create={createSeriesAction}
+        base={routes.series}
+        editId={first(sp.edit) ?? null}
+        adding={sp.new !== undefined}
+        stamp={t ?? "0"}
         items={series.map((s) => ({
           ...s,
           update: updateSeriesAction.bind(null, s.id),

@@ -133,6 +133,8 @@ const shapes: Record<AdminIconName, ReactNode> = {
       <path d="M12 14v7" />
     </>
   ),
+  up: <path d="m6 15 6-6 6 6" />,
+  down: <path d="m6 9 6 6 6-6" />,
 };
 
 export function AdminIcon({ name, className }: { name: AdminIconName; className?: string }) {

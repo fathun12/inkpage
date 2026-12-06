@@ -15,9 +15,23 @@ type WithMedia = Base & { sign: VideoSignAction; site: SiteSettings };
 const mediaHint = `JPG, PNG, WebP, GIF, MP4 or WebM, up to ${mediaConfig.siteMedia.maxMb} MB each, kept in original quality. A file uploads as soon as you pick it, then press Save. Under each file you can write a credit or source: it shows small at the bottom right of the media.`;
 
 // Every tab form says which tab it is, so the server saves only that tab and keeps the rest.
-function TabForm({ tab, action, label, children }: { tab: PagesTab; action: FormAction; label: string; children: ReactNode }) {
+function TabForm({
+  tab,
+  action,
+  label,
+  title,
+  closeHref,
+  children,
+}: {
+  tab: PagesTab;
+  action: FormAction;
+  label: string;
+  title?: string;
+  closeHref?: string;
+  children: ReactNode;
+}) {
   return (
-    <PanelForm action={action} title={pagesTabLabels[tab]} saveLabel={label}>
+    <PanelForm action={action} title={title ?? pagesTabLabels[tab]} saveLabel={label} closeHref={closeHref}>
       <input type="hidden" name="tab" value={tab} />
       {children}
     </PanelForm>
@@ -290,9 +304,10 @@ export function PageTextForm({
   name,
   value,
   action,
-}: Base & { tab: "projects" | "writing" | "articles"; name: string; value: PageText }) {
+  closeHref,
+}: Base & { tab: "projects" | "writing" | "articles"; name: string; value: PageText; closeHref?: string }) {
   return (
-    <TabForm tab={tab} action={action} label={`Save ${name} page text`}>
+    <TabForm tab={tab} action={action} label="Save" title={`${name} page text`} closeHref={closeHref}>
       <Section title={`${name} page`} hint="Title and text at the top of the page." open>
         <Field label="Title" htmlFor={`${tab}_title`} hint={`Optional. Default: ${name}.`}>
           <Input id={`${tab}_title`} name={`${tab}_title`} defaultValue={value.title ?? ""} maxLength={siteLimits.title} />
