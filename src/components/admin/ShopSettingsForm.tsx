@@ -1,17 +1,18 @@
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { shopConfig } from "@/config/shop";
 import { legalDraft } from "@/config/shop-legal";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { ShopSettings } from "@/types/shop";
 import { CheckField } from "./panel/CheckField";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 
 const L = shopConfig.limits;
 
-export function ShopSettingsForm({ action, settings }: { action: FormAction; settings: ShopSettings }) {
+export function ShopSettingsForm({ action, settings }: { action: ResultAction; settings: ShopSettings }) {
   return (
-    <PanelForm action={action} title="Shop settings" saveLabel="Save settings">
+    <PanelForm resultAction={action} resetKey={fingerprint(settings)} title="Shop settings" saveLabel="Save settings">
       <PanelBlock kind="options" hint="The master switch.">
         <CheckField
           name="is_open"

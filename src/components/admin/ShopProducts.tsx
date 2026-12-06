@@ -1,25 +1,26 @@
+import { DeleteBlock } from "@/components/admin/links/DeleteBlock";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { mediaConfig } from "@/config/media";
 import { productStatuses, productStatusLabels, shopConfig } from "@/config/shop";
 import { dollarsFromCents, formatUsd } from "@/lib/shop-money";
 import { mediaKind } from "@/lib/site-view";
-import type { FormAction } from "@/types/form";
+import type { FormAction, ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import type { ProductWithFiles, ShopSignAction } from "@/types/shop";
 import { Gap, ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
 import { CheckField } from "./panel/CheckField";
-import { DangerBlock } from "./panel/DangerBlock";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
-import { PillForm } from "./panel/PillForm";
+import { ResultPillForm } from "./panel/PillForm";
 import { ShopFileInput } from "./ShopFileInput";
 import { SiteMediaInput } from "./SiteMediaInput";
 
 type Actions = {
-  create: FormAction;
-  save: FormAction;
-  remove: FormAction;
-  move: FormAction;
+  create: ResultAction;
+  save: ResultAction;
+  remove: ResultAction;
+  move: ResultAction;
   setStock: FormAction;
   sign: ShopSignAction;
   signMedia: VideoSignAction;
@@ -31,7 +32,6 @@ type Props = {
   base: string;
   editId: string | null;
   adding: boolean;
-  stamp: string;
 };
 
 const L = shopConfig.limits;
@@ -43,19 +43,16 @@ function ProductPanel({ product, actions, base }: PanelProps) {
   const key = product?.id ?? "new";
   return (
     <PanelForm
-      action={product ? actions.save : actions.create}
+      resultAction={product ? actions.save : actions.create}
+      resetKey={fingerprint(product)}
       title={product?.title ?? "New product"}
       saveLabel={product ? "Save product" : "Add product"}
       closeHref={base}
       footer={
         product ? (
-          <DangerBlock
-            action={actions.remove}
-            fields={{ id: product.id }}
-            summary="Delete this product"
-            button="Delete product"
-            confirm="Yes, delete this product and its files"
-          />
+          <PanelBlock kind="danger" hint="Press and hold the button to delete this product and its files.">
+            <DeleteBlock action={actions.remove} id={product.id} doneHref={base} />
+          </PanelBlock>
         ) : undefined
       }
     >
@@ -173,7 +170,7 @@ function ProductPanel({ product, actions, base }: PanelProps) {
   );
 }
 
-export function ShopProducts({ products, actions, base, editId, adding, stamp }: Props) {
+export function ShopProducts({ products, actions, base, editId, adding }: Props) {
   const rows: ItemRow[] = products.map((p, i) => {
     const cover = p.media[0];
     return {
@@ -189,12 +186,12 @@ export function ShopProducts({ products, actions, base, editId, adding, stamp }:
       tools: (
         <>
           {i > 0 ? (
-            <PillForm action={actions.move} id={p.id} fields={{ dir: "up" }} icon="up" label="Move up" />
+            <ResultPillForm action={actions.move} id={p.id} fields={{ dir: "up" }} icon="up" label="Move up" />
           ) : (
             <Gap />
           )}
           {i < products.length - 1 ? (
-            <PillForm action={actions.move} id={p.id} fields={{ dir: "down" }} icon="down" label="Move down" />
+            <ResultPillForm action={actions.move} id={p.id} fields={{ dir: "down" }} icon="down" label="Move down" />
           ) : (
             <Gap />
           )}
@@ -205,9 +202,9 @@ export function ShopProducts({ products, actions, base, editId, adding, stamp }:
 
   const editing = editId ? (products.find((p) => p.id === editId) ?? null) : null;
   const panel = editing ? (
-    <ProductPanel key={`e-${editing.id}-${stamp}`} product={editing} actions={actions} base={base} />
+    <ProductPanel key={`e-${editing.id}`} product={editing} actions={actions} base={base} />
   ) : adding ? (
-    <ProductPanel key={`n-${stamp}`} product={null} actions={actions} base={base} />
+    <ProductPanel key="new" product={null} actions={actions} base={base} />
   ) : null;
 
   return (

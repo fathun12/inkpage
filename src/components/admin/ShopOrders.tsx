@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { PanelBlock, PanelFrame } from "@/components/admin/panel/PanelBlock";
-import { SubmitButton } from "@/components/ui/SubmitButton";
 import { orderStatusLabels, ordersHref, type OrderStatus } from "@/config/shop";
 import { formatUsd } from "@/lib/shop-money";
 import { cn } from "@/lib/utils";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { OrderRow } from "@/types/shop";
 import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
-import { DangerBlock } from "./panel/DangerBlock";
+import { RefundHold, SendLinkForm } from "./OrderButtons";
 
 type Props = {
   orders: OrderRow[];
   filter: OrderStatus | null;
   editId: string | null;
-  actions: { sendLink: FormAction; refund: FormAction };
+  actions: { sendLink: ResultAction; refund: ResultAction };
 };
 
 const chips: OrderStatus[] = ["paid", "needs_review", "pending", "refunded"];
@@ -74,25 +73,19 @@ function OrderPanel({
       {canSend ? (
         <>
           <PanelBlock kind="options">
-            <form action={actions.sendLink} className="flex flex-col gap-2">
-              <input type="hidden" name="id" value={order.id} />
-              <input type="hidden" name="filter" value={filter ?? ""} />
-              <div>
-                <SubmitButton size="sm" pendingLabel="Sending...">
-                  {review ? "Accept and send link" : "Send link again"}
-                </SubmitButton>
-              </div>
-              <p className="text-xs text-ink-soft">The buyer gets a new email with a new link. The old link stops working.</p>
-            </form>
+            <SendLinkForm
+              action={actions.sendLink}
+              fields={fields}
+              label={review ? "Accept and send link" : "Send link again"}
+              note="The buyer gets a new email with a new link. The old link stops working."
+            />
           </PanelBlock>
-          <DangerBlock
-            action={actions.refund}
-            fields={fields}
-            summary="Mark as refunded"
-            button="Mark refunded"
-            confirm="Yes, mark this order as refunded"
-            note="This blocks the downloads. It does not return any money: refund the buyer in your payment dashboard."
-          />
+          <PanelBlock
+            kind="danger"
+            hint="This blocks the downloads. It does not return any money: refund the buyer in your payment dashboard."
+          >
+            <RefundHold action={actions.refund} fields={fields} />
+          </PanelBlock>
         </>
       ) : (
         <p className="text-xs text-ink-soft">Nothing to do for this order.</p>

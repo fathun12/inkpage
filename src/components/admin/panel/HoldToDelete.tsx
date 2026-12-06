@@ -8,12 +8,14 @@ type Props = {
   // How long the button must be held, in milliseconds.
   ms?: number;
   busy?: boolean;
+  // Text while busy. Default: Deleting...
+  busyLabel?: string;
   onHold: () => void;
 };
 
 // A delete button that cannot be pressed by accident: hold it until it fills. Let go early and nothing happens.
 // It also works from the keyboard: hold Enter or Space.
-export function HoldToDelete({ label, ms = 1200, busy = false, onHold }: Props) {
+export function HoldToDelete({ label, ms = 1200, busy = false, busyLabel = "Deleting...", onHold }: Props) {
   const [holding, setHolding] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -70,7 +72,7 @@ export function HoldToDelete({ label, ms = 1200, busy = false, onHold }: Props) 
       onContextMenu={(e) => e.preventDefault()}
     >
       <span className="hd-fill" aria-hidden="true" />
-      <span className="hd-label">{busy ? "Deleting..." : holding ? "Keep holding..." : label}</span>
+      <span className="hd-label">{busy ? busyLabel : holding ? "Keep holding..." : label}</span>
     </button>
   );
 }

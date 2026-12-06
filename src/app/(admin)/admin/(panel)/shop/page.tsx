@@ -6,15 +6,15 @@ import { FlashNotice } from "@/components/ui/FlashNotice";
 import { resolveShopTab, shopConfig, shopHref } from "@/config/shop";
 import { requireUser } from "@/features/auth/queries";
 import {
-  createProductAction,
-  deleteProductAction,
-  moveProductAction,
-  saveProductAction,
-  saveShopSettingsAction,
+  createProductResult,
+  deleteProductResult,
+  moveProductResult,
+  saveProductResult,
+  saveShopSettingsResult,
   setStockAction,
   signShopFileAction,
 } from "@/features/shop/actions";
-import { refundOrderAction, sendOrderLinkAction } from "@/features/shop/order-actions";
+import { refundOrderResult, sendOrderLinkResult } from "@/features/shop/order-actions";
 import { getOwnOrders, resolveOrderFilter } from "@/features/shop/orders";
 import { emptySettings, getOwnProducts, getShopSettings } from "@/features/shop/queries";
 import { signSiteUploadAction } from "@/features/site/actions";
@@ -35,10 +35,10 @@ type Props = {
 };
 
 const productActions = {
-  create: createProductAction,
-  save: saveProductAction,
-  remove: deleteProductAction,
-  move: moveProductAction,
+  create: createProductResult,
+  save: saveProductResult,
+  remove: deleteProductResult,
+  move: moveProductResult,
   setStock: setStockAction,
   sign: signShopFileAction,
   signMedia: signSiteUploadAction,
@@ -66,7 +66,6 @@ export default async function ShopPage({ searchParams }: Props) {
           base={shopHref("products")}
           editId={edit ?? null}
           adding={addRaw !== undefined}
-          stamp={t ?? "0"}
         />
       )}
       {tab === "orders" && (
@@ -75,7 +74,7 @@ export default async function ShopPage({ searchParams }: Props) {
             orders={orders}
             filter={filter}
             editId={edit ?? null}
-            actions={{ sendLink: sendOrderLinkAction, refund: refundOrderAction }}
+            actions={{ sendLink: sendOrderLinkResult, refund: refundOrderResult }}
           />
           {orders.length >= shopConfig.ordersListMax && (
             <p className="text-xs text-ink-soft">Showing the newest {shopConfig.ordersListMax} orders.</p>
@@ -84,7 +83,7 @@ export default async function ShopPage({ searchParams }: Props) {
       )}
       {tab === "settings" && (
         <div className="max-w-2xl">
-          <ShopSettingsForm key={formKey} action={saveShopSettingsAction} settings={settings} />
+          <ShopSettingsForm key={formKey} action={saveShopSettingsResult} settings={settings} />
         </div>
       )}
     </div>

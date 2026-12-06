@@ -108,7 +108,9 @@ export function PanelForm({
         setSaved(false);
         setUpload(null);
       }, 2500);
-      if (result.ok && doneHref) router.replace(doneHref);
+      // The result can say where to go (Add product opens the new product). Otherwise doneHref.
+      const to = result.ok ? (result.href ?? doneHref) : undefined;
+      if (to) router.replace(to);
     });
   }
 

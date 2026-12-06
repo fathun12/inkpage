@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/Field";
 import { shopConfig } from "@/config/shop";
 import { uploadToSignedPath } from "@/lib/direct-upload";
 import type { AddedShopFile, ProductFile, ShopSignAction } from "@/types/shop";
+import { UploadBar, type UploadState } from "./UploadBar";
 
 type Props = {
   productId: string;
@@ -28,6 +29,7 @@ export function ShopFileInput({ productId, current, sign }: Props) {
   const [removed, setRemoved] = useState<string[]>([]);
   const [added, setAdded] = useState<AddedShopFile[]>([]);
   const [note, setNote] = useState<Note>(null);
+  const [bar, setBar] = useState<UploadState | null>(null);
 
   const room = limits.files - (current.length - removed.length) - added.length;
 
@@ -47,6 +49,7 @@ export function ShopFileInput({ productId, current, sign }: Props) {
     if (picked.length === 0) return;
 
     setNote(null);
+    setBar(null);
     lockSave(true);
     const done: AddedShopFile[] = [];
     const problems: string[] = [];
@@ -61,13 +64,17 @@ export function ShopFileInput({ productId, current, sign }: Props) {
           problems.push(`${file.name} is ${(file.size / MB).toFixed(1)} MB. The limit is ${limits.fileMb} MB.`);
           continue;
         }
-        setNote({ tone: "info", text: `Uploading ${file.name}... keep this page open.` });
+        const step = picked.length > 1 ? ` (${picked.indexOf(file) + 1} of ${picked.length})` : "";
+        const label = `Uploading ${file.name}${step}, keep this page open`;
+        setBar({ phase: "up", pct: null, label });
         const signed = await sign({ productId, name: file.name, type: file.type, size: file.size });
         if ("error" in signed) {
           problems.push(`${file.name}: ${signed.error}`);
           continue;
         }
-        const failure = await uploadToSignedPath(shopConfig.bucket, signed.path, signed.token, file);
+        const failure = await uploadToSignedPath(shopConfig.bucket, signed.path, signed.token, file, (pct) =>
+          setBar({ phase: "up", pct, label }),
+        );
         if (failure) {
           problems.push(`${file.name}: upload failed, ${failure}`);
           continue;
@@ -82,8 +89,20 @@ export function ShopFileInput({ productId, current, sign }: Props) {
     }
 
     if (done.length > 0) setAdded((list) => [...list, ...done]);
-    if (problems.length > 0) setNote({ tone: "error", text: problems.join(" ") });
-    else setNote({ tone: "info", text: `${done.length} uploaded. Press Save product to keep ${done.length === 1 ? "it" : "them"}.` });
+    if (problems.length > 0) {
+      setBar({
+        phase: "error",
+        pct: 100,
+        label: done.length > 0 ? `${done.length} uploaded, some failed` : "Upload failed",
+      });
+      setNote({ tone: "error", text: problems.join(" ") });
+    } else {
+      setBar({ phase: "ok", pct: 100, label: `${done.length} uploaded` });
+      setNote({
+        tone: "info",
+        text: `${done.length} uploaded. Press Save product to keep ${done.length === 1 ? "it" : "them"}.`,
+      });
+    }
   }
 
   return (
@@ -136,6 +155,7 @@ export function ShopFileInput({ productId, current, sign }: Props) {
       ))}
 
       <Input id={`shop-file-${productId}`} type="file" multiple onChange={handleChange} disabled={room <= 0} />
+      {bar && <UploadBar state={bar} />}
       {note && (
         <p role="status" className={note.tone === "error" ? "text-xs text-accent" : "font-mono text-xs text-ink-soft"}>
           {note.text}
