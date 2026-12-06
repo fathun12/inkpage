@@ -95,6 +95,21 @@ export async function createArticleAction(): Promise<void> {
   redirect(routes.writeEdit(data.id as string));
 }
 
+// The new door for the Write workspace: makes an empty draft and tells the browser which panel to open.
+export async function createArticleResult(): Promise<ActionResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("articles")
+    .insert({ user_id: user.id, content: emptyDoc })
+    .select("id")
+    .single();
+  if (error || !data) return fail(error ? dbMessage(error) : "Could not create the article.");
+  const list = routes.write.split("?")[0];
+  revalidatePath(list);
+  return { ok: true, message: "Draft created.", href: `${list}?edit=${data.id as string}` };
+}
+
 // Autosave and the Update button. Called from the editor in the browser, so it answers with a result
 // (the editor shows "Saved" or "Failed: ...") instead of redirecting.
 export async function saveArticleAction(id: string, input: ArticleDraftInput): Promise<ArticleSaveResult> {

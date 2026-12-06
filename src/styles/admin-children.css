@@ -83,3 +83,9 @@
     transition: none;
   }
 }
+
+/* The article editor panel of the Write workspace. */
+.pn-write {
+  width: 100%;
+  max-width: 46rem;
+}

@@ -12,6 +12,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import "katex/dist/katex.min.css";
 import { Button } from "@/components/ui/Button";
+import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { Toaster } from "@/components/ui/toast/Toaster";
 import "@/styles/admin-toast.css";
@@ -66,6 +67,10 @@ type Props = {
   unpublish: ResultAction;
   remove: ResultAction;
   notice: { tone: "error" | "ok"; text: string } | null;
+  // Panel mode: the editor sits in a panel of the Write workspace instead of taking the whole screen.
+  panel?: boolean;
+  // The full screen editor (used by the "Open full page" pill in panel mode).
+  fullHref?: string;
 };
 
 const stateLabels: Record<ArticleState, string> = { draft: "Draft", scheduled: "Scheduled", live: "Live" };
@@ -114,7 +119,7 @@ function AutoTextarea({ value, onChange, onEnter }: AutoProps) {
   );
 }
 
-export function ArticleEditor({ initial, username, backHref, viewHref, previewHref, save, signImage, seriesOptions, publish, unpublish, remove, notice }: Props) {
+export function ArticleEditor({ initial, username, backHref, viewHref, previewHref, save, signImage, seriesOptions, publish, unpublish, remove, notice, panel = false, fullHref }: Props) {
   const router = useRouter();
   const published = initial.status === "published";
   const [title, setTitle] = useState(initial.title);
@@ -400,12 +405,34 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
           : `Failed: ${saveState.message}`;
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-bg">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-          <a href={backHref} className="text-sm underline underline-offset-4">
-            &larr; Articles
-          </a>
+    <div className={panel ? "flex min-h-0 flex-1 flex-col" : "fixed inset-0 overflow-y-auto bg-bg"}>
+      <header
+        className={panel ? "pn-head" : "sticky top-0 z-30 border-b border-line bg-bg"}
+        data-drag={panel ? "" : undefined}
+      >
+        <div
+          className={
+            panel
+              ? "flex w-full flex-wrap items-center gap-x-3 gap-y-2"
+              : "mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3"
+          }
+        >
+          {panel ? (
+            <>
+              <a href={backHref} className="pn-x" aria-label="Close panel" title="Close">
+                <AdminIcon name="close" />
+              </a>
+              {fullHref && (
+                <a href={fullHref} className="cp-pill" title="The full screen editor">
+                  Open full page
+                </a>
+              )}
+            </>
+          ) : (
+            <a href={backHref} className="text-sm underline underline-offset-4">
+              &larr; Articles
+            </a>
+          )}
           <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">{stateLabels[initial.state]}</span>
           <div className="ml-auto flex flex-wrap items-center gap-3 text-sm text-ink-soft">
             <button
@@ -486,7 +513,10 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-2xl px-5 pb-40 pt-10 sm:px-8">
+      <main
+        className={panel ? "pn-body" : "mx-auto w-full max-w-2xl px-5 pb-40 pt-10 sm:px-8"}
+        style={panel ? { paddingBottom: "10rem" } : undefined}
+      >
         <AutoTextarea value={title} onChange={onTitle} onEnter={() => subtitleInput.current?.focus()} />
         <input
           ref={subtitleInput}
@@ -539,14 +569,17 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
           unpublish={unpublish}
           remove={remove}
           backHref={backHref}
+          inline={panel}
           onDone={onDrawerDone}
           onClose={() => setDrawer(null)}
         />
       )}
       {/* The studio has no AdminShell, so it has no Toaster of its own. z-50 keeps it above the drawer. */}
-      <div className="relative z-50">
-        <Toaster />
-      </div>
+      {!panel && (
+        <div className="relative z-50">
+          <Toaster />
+        </div>
+      )}
     </div>
   );
 }
