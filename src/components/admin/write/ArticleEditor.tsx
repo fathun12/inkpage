@@ -12,7 +12,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import "katex/dist/katex.min.css";
 import { Button } from "@/components/ui/Button";
-import { AdminIcon } from "@/components/admin/shell/AdminIcon";
+import { CloseEdit } from "@/components/admin/panel/EditLinks";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { Toaster } from "@/components/ui/toast/Toaster";
 import "@/styles/admin-toast.css";
@@ -71,6 +71,8 @@ type Props = {
   panel?: boolean;
   // The full screen editor (used by the "Open full page" pill in panel mode).
   fullHref?: string;
+  // Panel mode: the id of the article. Its x takes only this article out of the open panels.
+  articleId?: string;
 };
 
 const stateLabels: Record<ArticleState, string> = { draft: "Draft", scheduled: "Scheduled", live: "Live" };
@@ -119,7 +121,7 @@ function AutoTextarea({ value, onChange, onEnter }: AutoProps) {
   );
 }
 
-export function ArticleEditor({ initial, username, backHref, viewHref, previewHref, save, signImage, seriesOptions, publish, unpublish, remove, notice, panel = false, fullHref }: Props) {
+export function ArticleEditor({ initial, username, backHref, viewHref, previewHref, save, signImage, seriesOptions, publish, unpublish, remove, notice, panel = false, fullHref, articleId }: Props) {
   const router = useRouter();
   const published = initial.status === "published";
   const [title, setTitle] = useState(initial.title);
@@ -419,9 +421,7 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
         >
           {panel ? (
             <>
-              <a href={backHref} className="pn-x" aria-label="Close panel" title="Close">
-                <AdminIcon name="close" />
-              </a>
+              {articleId && <CloseEdit id={articleId} />}
               {fullHref && (
                 <a href={fullHref} className="cp-pill" title="The full screen editor">
                   Open full page
@@ -570,6 +570,7 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
           remove={remove}
           backHref={backHref}
           inline={panel}
+          scope={articleId}
           onDone={onDrawerDone}
           onClose={() => setDrawer(null)}
         />

@@ -1,9 +1,11 @@
 "use client";
 
 import "@/styles/admin-rows.css";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { editScreen, hrefWith, removeEditId } from "@/components/admin/panel/edit-list";
 import { HoldToDelete } from "@/components/admin/panel/HoldToDelete";
+import { closePanel } from "@/components/admin/panel/panel-open";
 import { Movable } from "@/components/admin/panel/Movable";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { Button } from "@/components/ui/Button";
@@ -43,6 +45,8 @@ type Props = {
   backHref: string;
   // true = a child panel of the workspace (Write list). false = the full screen drawer of the full page editor.
   inline?: boolean;
+  // Names the article, so two open articles never share their publish panel.
+  scope?: string;
   // The server did a publish (or update) or an unpublish. The editor reads the page again.
   onDone: (kind: "publish" | "unpublish") => void;
   onClose: () => void;
@@ -67,10 +71,13 @@ export function PublishDrawer({
   remove,
   backHref,
   inline = false,
+  scope,
   onDone,
   onClose,
 }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const published = status === "published";
   const [doing, setDoing] = useState<Doing | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -102,7 +109,18 @@ export function PublishDrawer({
   }
 
   function onDelete() {
-    void run("delete", remove, new FormData(), () => router.replace(backHref));
+    void run("delete", remove, new FormData(), () => {
+      if (!scope) {
+        router.replace(backHref);
+        return;
+      }
+      // Only this article's panel closes. The other open panels stay.
+      closePanel(editScreen(pathname, params.get("tab")), scope);
+      router.replace(
+        hrefWith(pathname, params, (next) => removeEditId(next, scope)),
+        { scroll: false },
+      );
+    });
   }
   const [cover, setCover] = useState<string | null>(startCover);
   const [coverStatus, setCoverStatus] = useState<{ text: string; error: boolean } | null>(null);
@@ -299,7 +317,7 @@ export function PublishDrawer({
 
   if (inline) {
     return (
-      <Movable panelId="write-publish" className="pn rs-pop">
+      <Movable panelId={scope ? `write-publish-${scope}` : "write-publish"} className="pn rs-pop">
         <header className="pn-head" data-drag="">
           <div className="pn-head-l">
             <h4 className="pn-title">{heading}</h4>

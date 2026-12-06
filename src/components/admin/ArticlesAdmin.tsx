@@ -1,9 +1,10 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { routes } from "@/config/site";
 import { formatArticleDate } from "@/lib/article-doc";
 import type { ArticleState, OwnArticleSummary } from "@/types/article";
 import type { ActionResult } from "@/types/form";
+import { PillLink } from "./panel/EditLinks";
+import { EditSync } from "./panel/EditSync";
 import { PanelFrame } from "./panel/PanelBlock";
 import { AdminIcon } from "./shell/AdminIcon";
 import { NewArticleButton } from "./write/NewArticleButton";
@@ -12,18 +13,18 @@ type Props = {
   articles: OwnArticleSummary[];
   username: string;
   create: () => Promise<ActionResult>;
-  // The address of this screen. ?edit=<id> opens the panel of an article.
-  base: string;
-  selectedId: string | null;
-  // The editor panel at the right (null = none open).
+  // The ids of the open editor panels (from ?edit=). Their pills are lit.
+  selectedIds: string[];
+  // The editor panels at the right. There can be several.
   panel: ReactNode;
 };
 
 const stateLabels: Record<ArticleState, string> = { draft: "Draft", scheduled: "Scheduled", live: "Live" };
 
-export function ArticlesAdmin({ articles, username, create, base, selectedId, panel }: Props) {
+export function ArticlesAdmin({ articles, username, create, selectedIds, panel }: Props) {
   return (
-    <div className="pn-row" data-split={panel ? "" : undefined}>
+    <div className="pn-row" data-split={selectedIds.length > 0 ? "" : undefined}>
+      <EditSync known={articles.map((a) => a.id)} />
       <PanelFrame title="Write" headRight={<NewArticleButton action={create} />}>
         {articles.length === 0 ? (
           <p className="font-mono text-sm text-ink-soft">No articles yet. Press Add.</p>
@@ -31,8 +32,8 @@ export function ArticlesAdmin({ articles, username, create, base, selectedId, pa
           <ul className="flex flex-col gap-1">
             {articles.map((article) => (
               <li key={article.id}>
-                <div className="pl" data-on={selectedId === article.id ? "" : undefined}>
-                  <Link href={`${base}?edit=${article.id}`} className="pl-main">
+                <div className="pl" data-on={selectedIds.includes(article.id) ? "" : undefined}>
+                  <PillLink id={article.id} className="pl-main">
                     <span className="pl-thumb pl-thumb-empty grid place-items-center text-ink-soft">
                       <AdminIcon name="edit" />
                     </span>
@@ -43,7 +44,7 @@ export function ArticlesAdmin({ articles, username, create, base, selectedId, pa
                         {formatArticleDate(article.updated_at)}
                       </span>
                     </span>
-                  </Link>
+                  </PillLink>
                   {article.state === "live" && article.slug && (
                     <a
                       href={routes.article(username, article.slug)}

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ArticlesAdmin } from "@/components/admin/ArticlesAdmin";
+import { parseEditIds } from "@/components/admin/panel/edit-list";
 import { ArticlePanel } from "@/components/admin/write/ArticlePanel";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { routes } from "@/config/site";
@@ -31,15 +32,18 @@ export default async function WriteListPage({ searchParams }: Props) {
   const articles = await getOwnArticles(user.id);
   const error = first(sp.error);
   const saved = first(sp.saved);
-  const editId = first(sp.edit);
   const base = routes.write.split("?")[0];
 
-  const article = editId ? await getOwnArticle(user.id, editId) : null;
-  const series = article ? await getOwnSeries(user.id) : [];
+  // Several editors can be open: one for each id in ?edit=.
+  const found = await Promise.all(parseEditIds(first(sp.edit)).map((id) => getOwnArticle(user.id, id)));
+  const open = found.flatMap((a) => a ?? []);
+  const series = open.length > 0 ? await getOwnSeries(user.id) : [];
+  const seriesOptions = series.map((s) => ({ id: s.id, title: s.title }));
 
-  const panel = article ? (
+  const panels = open.map((article) => (
     <ArticlePanel
       key={article.id}
+      articleId={article.id}
       initial={{
         title: article.title,
         subtitle: article.subtitle ?? "",
@@ -59,13 +63,13 @@ export default async function WriteListPage({ searchParams }: Props) {
       previewHref={routes.articlePreview(profile.username, article.id)}
       save={saveArticleAction.bind(null, article.id)}
       signImage={signArticleImageAction.bind(null, article.id)}
-      seriesOptions={series.map((s) => ({ id: s.id, title: s.title }))}
+      seriesOptions={seriesOptions}
       publish={publishArticleResult.bind(null, article.id)}
       unpublish={unpublishArticleResult.bind(null, article.id)}
       remove={deleteArticleResult.bind(null, article.id)}
       notice={null}
     />
-  ) : null;
+  ));
 
   return (
     <div className="flex flex-col gap-6">
@@ -75,9 +79,8 @@ export default async function WriteListPage({ searchParams }: Props) {
         articles={articles}
         username={profile.username}
         create={createArticleResult}
-        base={base}
-        selectedId={article?.id ?? null}
-        panel={panel}
+        selectedIds={open.map((a) => a.id)}
+        panel={panels}
       />
     </div>
   );

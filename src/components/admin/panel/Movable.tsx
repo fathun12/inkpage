@@ -73,7 +73,7 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
 
   // A panel that opens (or comes back after a reload) goes on top of the others.
   useEffect(() => {
-    if (hidden === false && self.current) self.current.style.zIndex = String(++topZ);
+    if (!hidden && self.current) self.current.style.zIndex = String(++topZ);
   }, [hidden]);
 
   const vars: Record<string, string> = {};

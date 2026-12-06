@@ -5,11 +5,14 @@ import type { ComponentProps } from "react";
 import { Movable } from "@/components/admin/panel/Movable";
 import { ArticleEditor } from "./ArticleEditor";
 
-// The article editor as a panel of the workspace (draggable by its header). The publish settings open as a child panel.
-export function ArticlePanel(props: Omit<ComponentProps<typeof ArticleEditor>, "panel">) {
+type Props = Omit<ComponentProps<typeof ArticleEditor>, "panel" | "articleId"> & { articleId: string };
+
+// The article editor as a panel of the workspace (draggable by its header). Each article has its own panel,
+// its own place and its own publish panel.
+export function ArticlePanel({ articleId, ...props }: Props) {
   return (
-    <Movable panelId="write" className="pn pn-write">
-      <ArticleEditor {...props} panel />
+    <Movable panelId={`write-${articleId}`} domId={`pn-${articleId}`} className="pn pn-write">
+      <ArticleEditor {...props} articleId={articleId} panel />
     </Movable>
   );
 }
