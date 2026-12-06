@@ -58,6 +58,14 @@ const leadTitleSize: Record<ArticleLeadSize, string> = {
   small: "text-lg sm:text-2xl",
 };
 
+// The space around each row of that list follows the same size, so a smaller title also gets tighter rows.
+// Large is the original space. The Space above and Space below sliders are added on top of it.
+const leadRowBase: Record<ArticleLeadSize, string> = {
+  large: "[--row-base:1.5rem] sm:[--row-base:2rem]",
+  medium: "[--row-base:1.25rem] sm:[--row-base:1.5rem]",
+  small: "[--row-base:1rem] sm:[--row-base:1.125rem]",
+};
+
 // Wide mode: a box a little wider than Centered, with space left and right (the same box as the Shop page).
 const WIDE_BOX = "mx-auto max-w-[max(72rem,74vw)]";
 // The side space of the page. In Full width the text keeps it while the photos run to the edges. In Wide the box
@@ -377,7 +385,7 @@ function Lead({
         </span>
       </Link>
       {rest.length > 0 && (
-        <div className={`lm-list mt-10 ${px} [--row-base:1.5rem] sm:[--row-base:2rem]`} style={vars}>
+        <div className={`lm-list mt-10 ${px} ${leadRowBase[settings.size]}`} style={vars}>
           <LeadRows
             items={items}
             rows={settings.rows}
