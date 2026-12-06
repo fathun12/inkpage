@@ -24,7 +24,6 @@
   z-index: -1;
   background: var(--c-bg);
   border-bottom: 1px solid var(--c-line);
-  will-change: transform;
   transition: transform 700ms var(--ease-out);
 }
 .site-header[data-overlay] {
