@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EditPanel, KindPicker, NewPanel } from "@/components/admin/links/BlockPanel";
 import { BlockPills } from "@/components/admin/links/BlockPills";
+import { NewLink } from "@/components/admin/panel/EditLinks";
+import { parseEditIds } from "@/components/admin/panel/edit-list";
+import { EditSync } from "@/components/admin/panel/EditSync";
 import { PanelFrame } from "@/components/admin/panel/PanelBlock";
+import { PanelIdentity } from "@/components/admin/panel/PanelIdentity";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { resolveBlockKind } from "@/config/block-kinds";
 import { mediaConfig } from "@/config/media";
-import { routes } from "@/config/site";
 import { savedText } from "@/lib/flash";
 import { requireUser } from "@/features/auth/queries";
 import {
@@ -33,8 +35,9 @@ export default async function LinksPage({ searchParams }: Props) {
   const gifCount = blocks.filter((b) => b.data.media?.kind === "gif").length;
   const gifFree = gifCount < mediaConfig.cardMedia.maxAnimatedPerPage;
 
-  const editing = edit ? (blocks.find((b) => b.id === edit) ?? null) : null;
-  const adding = !editing && addRaw !== undefined;
+  // Several panels can be open: one for each id in ?edit=, and one for a new block (?new=).
+  const editing = parseEditIds(edit).flatMap((id) => blocks.find((b) => b.id === id) ?? []);
+  const adding = addRaw !== undefined;
   const kind = adding ? resolveBlockKind(addRaw) : null;
   const panelActions = {
     create: createBlockResult,
@@ -48,25 +51,34 @@ export default async function LinksPage({ searchParams }: Props) {
       {error && <FlashNotice key={t} tone="error">{error}</FlashNotice>}
       {saved && <FlashNotice key={t} tone="ok">{savedText(saved)}</FlashNotice>}
 
-      <div className="pn-row" data-split={editing || adding ? "" : undefined}>
+      <div className="pn-row" data-split={editing.length > 0 || adding ? "" : undefined}>
+        <EditSync known={blocks.map((b) => b.id)} />
         <PanelFrame
           title="Links"
           headRight={
-            <Link href={`${routes.links}?new`} className="pl-add">
+            <NewLink value="" className="pl-add">
               <AdminIcon name="plus" className="size-3.5" />
               Add
-            </Link>
+            </NewLink>
           }
         >
           <BlockPills
             blocks={blocks}
-            selectedId={editing?.id ?? null}
+            selectedIds={editing.map((b) => b.id)}
             actions={{ setFlag: setBlockFlagResult, reorder: reorderBlocksResult }}
           />
         </PanelFrame>
 
-        {editing && <EditPanel key={`edit-${editing.id}`} block={editing} gifFree={gifFree} actions={panelActions} />}
-        {adding && kind && <NewPanel key={`new-${kind.type}`} kind={kind} gifFree={gifFree} actions={panelActions} />}
+        {editing.map((block) => (
+          <PanelIdentity key={`edit-${block.id}`} id={block.id}>
+            <EditPanel block={block} gifFree={gifFree} actions={panelActions} />
+          </PanelIdentity>
+        ))}
+        {adding && kind && (
+          <PanelIdentity key={`new-${kind.type}`} id="new">
+            <NewPanel kind={kind} gifFree={gifFree} actions={panelActions} />
+          </PanelIdentity>
+        )}
         {adding && !kind && <KindPicker />}
       </div>
     </div>

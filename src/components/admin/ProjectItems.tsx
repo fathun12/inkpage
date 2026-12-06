@@ -14,6 +14,7 @@ import { ChildPanels } from "./panel/ChildPanels";
 import { CheckField } from "./panel/CheckField";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
+import { PanelIdentity } from "./panel/PanelIdentity";
 import { PanelForm } from "./panel/PanelForm";
 import { SiteMediaInput } from "./SiteMediaInput";
 
@@ -25,7 +26,8 @@ type Props = {
   sign: VideoSignAction;
   // Address of this tab, for the pills.
   base: string;
-  editId: string | null;
+  // The ids of the open panels (from ?edit=). "page" is the title and text of the page.
+  editIds: string[];
   adding: boolean;
   // The panel for the title and text of the Projects page (shown when the first pill is picked).
   textPanel: ReactNode;
@@ -205,7 +207,7 @@ function ProjectPanel({ item, visible, actions, sign, base }: PanelProps) {
   );
 }
 
-export function ProjectItems({ blocks, actions, sign, base, editId, adding, textPanel }: Props) {
+export function ProjectItems({ blocks, actions, sign, base, editIds, adding, textPanel }: Props) {
   const items = blocks.filter(
     (b) => (b.type === "project" || b.type === "link") && resolvePage(b.page) === "projects",
   );
@@ -236,33 +238,44 @@ export function ProjectItems({ blocks, actions, sign, base, editId, adding, text
     };
   });
 
-  const editing = editId && editId !== "page" ? (items.find((b) => b.id === editId) ?? null) : null;
-  let panel: ReactNode = null;
-  if (editId === "page") panel = textPanel;
-  else if (editing) {
-    panel = (
-      <ProjectPanel
-        key={`e-${editing.id}`}
-        item={readProjectItem(editing)}
-        visible={editing.is_visible}
-        actions={actions}
-        sign={sign}
-        base={base}
-      />
+  // One panel for each id in the list (several can be open), then the panel of a new project.
+  const panels: ReactNode[] = [];
+  const shown: string[] = [];
+  for (const id of editIds) {
+    if (id === "page") {
+      shown.push(id);
+      panels.push(
+        <PanelIdentity key="page" id="page">
+          {textPanel}
+        </PanelIdentity>,
+      );
+      continue;
+    }
+    const block = items.find((b) => b.id === id);
+    if (!block) continue;
+    shown.push(id);
+    panels.push(
+      <PanelIdentity key={`e-${block.id}`} id={block.id}>
+        <ProjectPanel item={readProjectItem(block)} visible={block.is_visible} actions={actions} sign={sign} base={base} />
+      </PanelIdentity>,
     );
-  } else if (adding) {
-    panel = <ProjectPanel key="new" item={null} visible actions={actions} sign={sign} base={base} />;
+  }
+  if (adding) {
+    panels.push(
+      <PanelIdentity key="new" id="new">
+        <ProjectPanel item={null} visible actions={actions} sign={sign} base={base} />
+      </PanelIdentity>,
+    );
   }
 
   return (
     <ItemWorkspace
       title="Projects"
-      base={base}
       rows={rows}
-      selectedId={editId === "page" ? "page" : (editing?.id ?? null)}
+      selectedIds={shown}
       pinned={{ id: "page", label: "Page title and text", meta: "The top of the Projects page" }}
       empty="No projects yet. Press Add to make the first one."
-      panel={panel}
+      panel={panels.length > 0 ? panels : null}
     />
   );
 }

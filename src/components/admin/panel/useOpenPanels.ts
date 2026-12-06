@@ -11,7 +11,7 @@ const empty: string[] = [];
 export function useOpenPanels() {
   const pathname = usePathname();
   const params = useSearchParams();
-  const screen = `${pathname}?${["tab", "s", "edit", "new"].map((k) => `${k}=${params.get(k) ?? ""}`).join("&")}`;
+  const screen = `${pathname}?${["tab", "s"].map((k) => `${k}=${params.get(k) ?? ""}`).join("&")}`;
   const open = useSyncExternalStore(subscribeOpen, () => getOpen(screen), () => empty);
   const show = useCallback((id: string) => openPanel(screen, id), [screen]);
   const hide = useCallback((id: string) => closePanel(screen, id), [screen]);

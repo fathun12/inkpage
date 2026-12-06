@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { parseEditIds } from "@/components/admin/panel/edit-list";
 import { ShopOrders } from "@/components/admin/ShopOrders";
 import { ShopProducts } from "@/components/admin/ShopProducts";
 import { ShopSettingsForm } from "@/components/admin/ShopSettingsForm";
@@ -64,7 +65,7 @@ export default async function ShopPage({ searchParams }: Props) {
           products={products}
           actions={productActions}
           base={shopHref("products")}
-          editId={edit ?? null}
+          editIds={parseEditIds(edit)}
           adding={addRaw !== undefined}
         />
       )}
@@ -73,7 +74,7 @@ export default async function ShopPage({ searchParams }: Props) {
           <ShopOrders
             orders={orders}
             filter={filter}
-            editId={edit ?? null}
+            editIds={parseEditIds(edit)}
             actions={{ sendLink: sendOrderLinkResult, refund: refundOrderResult }}
           />
           {orders.length >= shopConfig.ordersListMax && (

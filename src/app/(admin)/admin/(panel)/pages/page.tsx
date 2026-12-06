@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { GalleryPageForm } from "@/components/admin/GalleryPageForm";
 import { AboutForm, FooterForm, HomeForm, PageTextForm } from "@/components/admin/PagesForm";
+import { parseEditIds } from "@/components/admin/panel/edit-list";
 import { ProjectItems } from "@/components/admin/ProjectItems";
 import { WritingItems } from "@/components/admin/WritingItems";
 import { ButtonLink } from "@/components/ui/Button";
@@ -42,7 +43,7 @@ export default async function PagesPage({ searchParams }: Props) {
   const blocks = await getOwnBlocks(user.id);
   const site = readSite(profile.site);
   const formKey = `${tab}-${t ?? "initial"}`;
-  const editId = edit ?? null;
+  const editIds = parseEditIds(edit);
   const adding = addRaw !== undefined;
 
   return (
@@ -62,7 +63,7 @@ export default async function PagesPage({ searchParams }: Props) {
           actions={{ ...barActions, save: saveProjectResult }}
           sign={signSiteUploadAction}
           base={tabHref("projects")}
-          editId={editId}
+          editIds={editIds}
           adding={adding}
           textPanel={
             <PageTextForm
@@ -83,7 +84,7 @@ export default async function PagesPage({ searchParams }: Props) {
           actions={{ ...barActions, save: saveWritingResult }}
           sign={signSiteUploadAction}
           base={tabHref("writing")}
-          editId={editId}
+          editIds={editIds}
           adding={adding}
           textPanel={
             <PageTextForm

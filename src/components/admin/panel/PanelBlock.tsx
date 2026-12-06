@@ -2,6 +2,7 @@ import "@/styles/admin-panel.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
+import { CloseEdit } from "./EditLinks";
 import { Movable } from "./Movable";
 
 export type BlockKindName = "text" | "info" | "link" | "media" | "options" | "danger";
@@ -38,19 +39,28 @@ export function CloseLink({ href }: { href: string }) {
 
 // panelId names the panel on its screen, so its place is remembered. The list is "list"; a panel that opens
 // next to a list must say "child" (the forms already do that by themselves).
-type FrameProps = { title: string; headRight?: ReactNode; closeHref?: string; panelId?: string; children: ReactNode };
+type FrameProps = {
+  title: string;
+  headRight?: ReactNode;
+  closeHref?: string;
+  // An item panel that is not a form (an order): its x takes only this item out of the open panels.
+  closeId?: string;
+  panelId?: string;
+  domId?: string;
+  children: ReactNode;
+};
 
 // A panel that is not a form (the list of pills, the type picker).
-export function PanelFrame({ title, headRight, closeHref, panelId = "list", children }: FrameProps) {
+export function PanelFrame({ title, headRight, closeHref, closeId, panelId = "list", domId, children }: FrameProps) {
   return (
-    <Movable panelId={panelId} className="pn">
+    <Movable panelId={panelId} domId={domId} className="pn">
       <header className="pn-head" data-drag="">
         <div className="pn-head-l">
           <h2 className="pn-title">{title}</h2>
         </div>
         <div className="pn-head-r">
           {headRight}
-          {closeHref && <CloseLink href={closeHref} />}
+          {closeId ? <CloseEdit id={closeId} /> : closeHref && <CloseLink href={closeHref} />}
         </div>
       </header>
       <div className="pn-body">{children}</div>

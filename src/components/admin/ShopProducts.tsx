@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { DeleteBlock } from "@/components/admin/links/DeleteBlock";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { mediaConfig } from "@/config/media";
@@ -12,6 +13,7 @@ import { CheckField } from "./panel/CheckField";
 import { ChildPanels } from "./panel/ChildPanels";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
+import { PanelIdentity } from "./panel/PanelIdentity";
 import { PanelForm } from "./panel/PanelForm";
 import { ResultPillForm } from "./panel/PillForm";
 import { ShopFileInput } from "./ShopFileInput";
@@ -31,7 +33,8 @@ type Props = {
   products: ProductWithFiles[];
   actions: Actions;
   base: string;
-  editId: string | null;
+  // The ids of the open panels (from ?edit=).
+  editIds: string[];
   adding: boolean;
 };
 
@@ -194,7 +197,7 @@ function ProductPanel({ product, actions, base }: PanelProps) {
   );
 }
 
-export function ShopProducts({ products, actions, base, editId, adding }: Props) {
+export function ShopProducts({ products, actions, base, editIds, adding }: Props) {
   const rows: ItemRow[] = products.map((p, i) => {
     const cover = p.media[0];
     return {
@@ -224,21 +227,28 @@ export function ShopProducts({ products, actions, base, editId, adding }: Props)
     };
   });
 
-  const editing = editId ? (products.find((p) => p.id === editId) ?? null) : null;
-  const panel = editing ? (
-    <ProductPanel key={`e-${editing.id}`} product={editing} actions={actions} base={base} />
-  ) : adding ? (
-    <ProductPanel key="new" product={null} actions={actions} base={base} />
-  ) : null;
+  // One panel for each id in the list (several can be open), then the panel of a new product.
+  const open = editIds.flatMap((id) => products.find((p) => p.id === id) ?? []);
+  const panels: ReactNode[] = open.map((product) => (
+    <PanelIdentity key={`e-${product.id}`} id={product.id}>
+      <ProductPanel product={product} actions={actions} base={base} />
+    </PanelIdentity>
+  ));
+  if (adding) {
+    panels.push(
+      <PanelIdentity key="new" id="new">
+        <ProductPanel product={null} actions={actions} base={base} />
+      </PanelIdentity>,
+    );
+  }
 
   return (
     <ItemWorkspace
       title="Products"
-      base={base}
       rows={rows}
-      selectedId={editing?.id ?? null}
+      selectedIds={open.map((p) => p.id)}
       empty="No products yet. Press Add to make the first one."
-      panel={panel}
+      panel={panels.length > 0 ? panels : null}
     />
   );
 }

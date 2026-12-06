@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { seriesLimits } from "@/config/article";
 import { DeleteBlock } from "@/components/admin/links/DeleteBlock";
@@ -7,26 +8,24 @@ import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
+import { PanelIdentity } from "./panel/PanelIdentity";
 
 type Item = OwnSeries & { update: ResultAction; remove: ResultAction };
-type Props = { items: Item[]; create: ResultAction; base: string; editId: string | null; adding: boolean };
+type Props = {
+  items: Item[];
+  create: ResultAction;
+  base: string;
+  // The ids of the open panels (from ?edit=).
+  editIds: string[];
+  adding: boolean;
+};
 
-export function SeriesAdmin({ items, create, base, editId, adding }: Props) {
-  const rows: ItemRow[] = items.map((s) => ({
-    id: s.id,
-    title: s.title,
-    meta: `${s.articleCount} ${s.articleCount === 1 ? "article" : "articles"} · /series/${s.slug}`,
-    thumb: null,
-  }));
-
-  const editing = editId ? (items.find((s) => s.id === editId) ?? null) : null;
-
-  const panel = editing ? (
+function SeriesPanel({ item, base }: { item: Item; base: string }) {
+  return (
     <PanelForm
-      key={`e-${editing.id}`}
-      resultAction={editing.update}
-      resetKey={fingerprint([editing.title, editing.slug, editing.description])}
-      title={editing.title}
+      resultAction={item.update}
+      resetKey={fingerprint([item.title, item.slug, item.description])}
+      title={item.title}
       saveLabel="Save"
       closeHref={base}
       footer={
@@ -34,19 +33,19 @@ export function SeriesAdmin({ items, create, base, editId, adding }: Props) {
           kind="danger"
           hint="Press and hold the button to delete this series. The articles are kept. They only leave the series."
         >
-          <DeleteBlock action={editing.remove} id={editing.id} doneHref={base} />
+          <DeleteBlock action={item.remove} id={item.id} doneHref={base} />
         </PanelBlock>
       }
     >
       <PanelBlock kind="text">
-        <Field label="Title" htmlFor={`series-title-${editing.id}`}>
-          <Input id={`series-title-${editing.id}`} name="title" defaultValue={editing.title} maxLength={seriesLimits.title} required />
+        <Field label="Title" htmlFor={`series-title-${item.id}`}>
+          <Input id={`series-title-${item.id}`} name="title" defaultValue={item.title} maxLength={seriesLimits.title} required />
         </Field>
-        <Field label="Description" htmlFor={`series-description-${editing.id}`} hint="Optional.">
+        <Field label="Description" htmlFor={`series-description-${item.id}`} hint="Optional.">
           <Textarea
-            id={`series-description-${editing.id}`}
+            id={`series-description-${item.id}`}
             name="description"
-            defaultValue={editing.description ?? ""}
+            defaultValue={item.description ?? ""}
             rows={3}
             maxLength={seriesLimits.description}
           />
@@ -55,22 +54,19 @@ export function SeriesAdmin({ items, create, base, editId, adding }: Props) {
       <PanelBlock kind="link" hint="The address of the series page.">
         <Field
           label="Address"
-          htmlFor={`series-slug-${editing.id}`}
+          htmlFor={`series-slug-${item.id}`}
           hint="Letters, numbers and hyphens. Changing it breaks links that were already shared."
         >
-          <Input id={`series-slug-${editing.id}`} name="slug" defaultValue={editing.slug} maxLength={80} required />
+          <Input id={`series-slug-${item.id}`} name="slug" defaultValue={item.slug} maxLength={80} required />
         </Field>
       </PanelBlock>
     </PanelForm>
-  ) : adding ? (
-    <PanelForm
-      key="new"
-      resultAction={create}
-      doneHref={base}
-      title="New series"
-      saveLabel="Create series"
-      closeHref={base}
-    >
+  );
+}
+
+function NewSeriesPanel({ create, base }: { create: ResultAction; base: string }) {
+  return (
+    <PanelForm resultAction={create} doneHref={base} title="New series" saveLabel="Create series" closeHref={base}>
       <PanelBlock kind="text">
         <Field label="Title" htmlFor="new-series-title" hint="The big theme. The address is made from it.">
           <Input id="new-series-title" name="title" maxLength={seriesLimits.title} required />
@@ -80,14 +76,37 @@ export function SeriesAdmin({ items, create, base, editId, adding }: Props) {
         </Field>
       </PanelBlock>
     </PanelForm>
-  ) : null;
+  );
+}
+
+export function SeriesAdmin({ items, create, base, editIds, adding }: Props) {
+  const rows: ItemRow[] = items.map((s) => ({
+    id: s.id,
+    title: s.title,
+    meta: `${s.articleCount} ${s.articleCount === 1 ? "article" : "articles"} · /series/${s.slug}`,
+    thumb: null,
+  }));
+
+  // One panel for each id in the list (several can be open), then the panel of a new series.
+  const open = editIds.flatMap((id) => items.find((s) => s.id === id) ?? []);
+  const panels: ReactNode[] = open.map((item) => (
+    <PanelIdentity key={`e-${item.id}`} id={item.id}>
+      <SeriesPanel item={item} base={base} />
+    </PanelIdentity>
+  ));
+  if (adding) {
+    panels.push(
+      <PanelIdentity key="new" id="new">
+        <NewSeriesPanel create={create} base={base} />
+      </PanelIdentity>,
+    );
+  }
 
   return (
     <ItemWorkspace
       title="Series"
-      base={base}
       rows={rows}
-      selectedId={editing?.id ?? null}
+      selectedIds={open.map((s) => s.id)}
       above={
         <p className="pb-hint">
           A series groups articles about one big theme into numbered parts. Put an article in a series from its Publish
@@ -95,7 +114,7 @@ export function SeriesAdmin({ items, create, base, editId, adding }: Props) {
         </p>
       }
       empty="No series yet."
-      panel={panel}
+      panel={panels.length > 0 ? panels : null}
     />
   );
 }

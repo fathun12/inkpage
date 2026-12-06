@@ -2,10 +2,11 @@
 
 import "@/styles/admin-rows.css";
 import "@/styles/admin-children.css";
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import type { AdminIconName } from "@/config/admin-menu";
 import { Movable } from "./Movable";
+import { PanelScope } from "./PanelIdentity";
 import { useOpenPanels } from "./useOpenPanels";
 
 export type ChildDef = {
@@ -25,7 +26,9 @@ export type ChildDef = {
 // Which are open is kept outside the form (panel-open.ts): a Save does not close them, only the x or the pill does.
 export function ChildPanels({ items, label }: { items: ChildDef[]; label: string }) {
   const { open, toggle, hide } = useOpenPanels();
-  const panelOf = (id: string) => `child-${id}`;
+  // Inside a panel of an item, the child panels carry that panel's name, so two open items do not share them.
+  const scope = useContext(PanelScope);
+  const panelOf = (id: string) => (scope ? `child-${scope}-${id}` : `child-${id}`);
 
   return (
     <>

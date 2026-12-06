@@ -1,5 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { NewLink, PillLink } from "@/components/admin/panel/EditLinks";
+import { EditSync } from "@/components/admin/panel/EditSync";
 import { PanelFrame } from "@/components/admin/panel/PanelBlock";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { Img } from "@/components/ui/Img";
@@ -17,17 +18,16 @@ export type ItemRow = {
 
 type Props = {
   title: string;
-  // The address of the screen, for example /admin/pages?tab=projects. ?edit= and ?new= are added to it.
-  base: string;
   rows: ItemRow[];
-  selectedId: string | null;
+  // The ids of the open panels (from ?edit=). Their pills are lit.
+  selectedIds: string[];
   // A fixed first pill (for example the title and text of a page).
   pinned?: { id: string; label: string; meta: string };
   canAdd?: boolean;
   // Drawn inside the list panel, above the pills (a filter, a note).
   above?: ReactNode;
   empty: string;
-  // The panel at the right (null = none open).
+  // The panels at the right (null = none open). There can be several.
   panel: ReactNode;
 };
 
@@ -56,18 +56,21 @@ function Thumb({ thumb }: { thumb: ItemRow["thumb"] }) {
   return <Img src={thumb.src} className="pl-thumb" />;
 }
 
-// The workspace of a list: the pills at the left, and the panel of the picked pill at the right.
-export function ItemWorkspace({ title, base, rows, selectedId, pinned, canAdd = true, above, empty, panel }: Props) {
+// The workspace of a list: the pills at the left, and the panels of the picked pills at the right.
+// Several panels can be open at once. EditSync remembers which ones, for as long as the tab lives.
+export function ItemWorkspace({ title, rows, selectedIds, pinned, canAdd = true, above, empty, panel }: Props) {
+  const known = [...(pinned ? [pinned.id] : []), ...rows.map((row) => row.id)];
   return (
     <div className="pn-row" data-split={panel ? "" : undefined}>
+      <EditSync known={known} />
       <PanelFrame
         title={title}
         headRight={
           canAdd ? (
-            <Link href={withParam(base, "new", "1")} className="pl-add">
+            <NewLink className="pl-add">
               <AdminIcon name="plus" className="size-3.5" />
               Add
-            </Link>
+            </NewLink>
           ) : undefined
         }
       >
@@ -75,8 +78,8 @@ export function ItemWorkspace({ title, base, rows, selectedId, pinned, canAdd = 
         <ul className="flex flex-col gap-1">
           {pinned && (
             <li>
-              <div className="pl" data-on={selectedId === pinned.id ? "" : undefined}>
-                <Link href={withParam(base, "edit", pinned.id)} className="pl-main">
+              <div className="pl" data-on={selectedIds.includes(pinned.id) ? "" : undefined}>
+                <PillLink id={pinned.id} className="pl-main">
                   <span className="pl-thumb pl-thumb-empty grid place-items-center text-ink-soft">
                     <AdminIcon name="edit" />
                   </span>
@@ -84,20 +87,20 @@ export function ItemWorkspace({ title, base, rows, selectedId, pinned, canAdd = 
                     <span className="pl-name">{pinned.label}</span>
                     <span className="pl-meta">{pinned.meta}</span>
                   </span>
-                </Link>
+                </PillLink>
               </div>
             </li>
           )}
           {rows.map((row) => (
             <li key={row.id}>
-              <div className="pl" data-on={selectedId === row.id ? "" : undefined}>
-                <Link href={withParam(base, "edit", row.id)} className="pl-main">
+              <div className="pl" data-on={selectedIds.includes(row.id) ? "" : undefined}>
+                <PillLink id={row.id} className="pl-main">
                   <Thumb thumb={row.thumb} />
                   <span className="pl-text">
                     <span className="pl-name">{row.title}</span>
                     <span className="pl-meta">{row.meta}</span>
                   </span>
-                </Link>
+                </PillLink>
                 {row.tools && <div className="pl-tools">{row.tools}</div>}
               </div>
             </li>

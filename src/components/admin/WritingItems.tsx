@@ -13,6 +13,7 @@ import { CheckField } from "./panel/CheckField";
 import { ChildPanels } from "./panel/ChildPanels";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
+import { PanelIdentity } from "./panel/PanelIdentity";
 import { PanelForm } from "./panel/PanelForm";
 import { SiteMediaInput } from "./SiteMediaInput";
 
@@ -23,7 +24,8 @@ type Props = {
   actions: Actions;
   sign: VideoSignAction;
   base: string;
-  editId: string | null;
+  // The ids of the open panels (from ?edit=). "page" is the title and text of the page.
+  editIds: string[];
   adding: boolean;
   // The panel for the title and text of the Writing page (shown when the first pill is picked).
   textPanel: ReactNode;
@@ -120,7 +122,7 @@ function WritingPanel({ item, visible, actions, sign, base }: PanelProps) {
   );
 }
 
-export function WritingItems({ blocks, actions, sign, base, editId, adding, textPanel }: Props) {
+export function WritingItems({ blocks, actions, sign, base, editIds, adding, textPanel }: Props) {
   const items = blocks.filter(
     (b) => (b.type === "project" || b.type === "link") && resolvePage(b.page) === "writing",
   );
@@ -151,33 +153,44 @@ export function WritingItems({ blocks, actions, sign, base, editId, adding, text
     };
   });
 
-  const editing = editId && editId !== "page" ? (items.find((b) => b.id === editId) ?? null) : null;
-  let panel: ReactNode = null;
-  if (editId === "page") panel = textPanel;
-  else if (editing) {
-    panel = (
-      <WritingPanel
-        key={`e-${editing.id}`}
-        item={readWritingItem(editing)}
-        visible={editing.is_visible}
-        actions={actions}
-        sign={sign}
-        base={base}
-      />
+  // One panel for each id in the list (several can be open), then the panel of a new item.
+  const panels: ReactNode[] = [];
+  const shown: string[] = [];
+  for (const id of editIds) {
+    if (id === "page") {
+      shown.push(id);
+      panels.push(
+        <PanelIdentity key="page" id="page">
+          {textPanel}
+        </PanelIdentity>,
+      );
+      continue;
+    }
+    const block = items.find((b) => b.id === id);
+    if (!block) continue;
+    shown.push(id);
+    panels.push(
+      <PanelIdentity key={`e-${block.id}`} id={block.id}>
+        <WritingPanel item={readWritingItem(block)} visible={block.is_visible} actions={actions} sign={sign} base={base} />
+      </PanelIdentity>,
     );
-  } else if (adding) {
-    panel = <WritingPanel key="new" item={null} visible actions={actions} sign={sign} base={base} />;
+  }
+  if (adding) {
+    panels.push(
+      <PanelIdentity key="new" id="new">
+        <WritingPanel item={null} visible actions={actions} sign={sign} base={base} />
+      </PanelIdentity>,
+    );
   }
 
   return (
     <ItemWorkspace
       title="Writing"
-      base={base}
       rows={rows}
-      selectedId={editId === "page" ? "page" : (editing?.id ?? null)}
+      selectedIds={shown}
       pinned={{ id: "page", label: "Page title and text", meta: "The top of the Writing page" }}
       empty="No writing yet. Press Add to make the first one."
-      panel={panel}
+      panel={panels.length > 0 ? panels : null}
     />
   );
 }

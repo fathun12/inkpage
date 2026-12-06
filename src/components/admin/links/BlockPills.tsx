@@ -1,16 +1,16 @@
-import Link from "next/link";
+import { PillLink } from "@/components/admin/panel/EditLinks";
 import { ResultPillForm } from "@/components/admin/panel/PillForm";
 import { SortableList } from "@/components/admin/SortableList";
 import { Img } from "@/components/ui/Img";
 import { kindLabel } from "@/config/block-kinds";
-import { routes } from "@/config/site";
 import { blockPageLabels, resolvePage } from "@/config/site-content";
 import type { BlockStatus, BlockView } from "@/types/block";
 import type { ResultAction } from "@/types/form";
 
 type Props = {
   blocks: BlockView[];
-  selectedId: string | null;
+  // The ids of the open panels. Their pills are lit.
+  selectedIds: string[];
   actions: { setFlag: ResultAction; reorder: ResultAction };
 };
 
@@ -22,13 +22,13 @@ const statusLabel: Record<BlockStatus, string> = {
 };
 
 // The compact list of the main panel: one pill per block. Drag to reorder, eye to hide, pin to pin.
-export function BlockPills({ blocks, selectedId, actions }: Props) {
+export function BlockPills({ blocks, selectedIds, actions }: Props) {
   if (blocks.length === 0) {
     return <p className="font-mono text-sm text-ink-soft">No blocks yet. Press Add to make the first one.</p>;
   }
 
   const items = blocks.map((block) => {
-    const selected = block.id === selectedId;
+    const selected = selectedIds.includes(block.id);
     const thumb = block.image_url ?? block.data.images?.[0] ?? null;
     const showsPage = block.type === "link" || block.type === "project" || block.type === "header";
     const meta = [
@@ -42,7 +42,7 @@ export function BlockPills({ blocks, selectedId, actions }: Props) {
       id: block.id,
       node: (
         <div className="pl" data-on={selected ? "" : undefined}>
-          <Link href={`${routes.links}?edit=${block.id}`} className="pl-main" aria-current={selected ? "true" : undefined}>
+          <PillLink id={block.id} className="pl-main">
             {thumb ? (
               <Img src={thumb} className="pl-thumb" />
             ) : (
@@ -52,7 +52,7 @@ export function BlockPills({ blocks, selectedId, actions }: Props) {
               <span className="pl-name">{block.title}</span>
               <span className="pl-meta">{meta}</span>
             </span>
-          </Link>
+          </PillLink>
           <div className="pl-tools">
             <ResultPillForm
               action={actions.setFlag}

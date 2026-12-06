@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { parseEditIds } from "@/components/admin/panel/edit-list";
 import { SeriesAdmin } from "@/components/admin/SeriesAdmin";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { routes } from "@/config/site";
@@ -32,7 +33,7 @@ export default async function SeriesPage({ searchParams }: Props) {
       <SeriesAdmin
         create={createSeriesResult}
         base={routes.series}
-        editId={first(sp.edit) ?? null}
+        editIds={parseEditIds(first(sp.edit))}
         adding={sp.new !== undefined}
         items={series.map((s) => ({
           ...s,

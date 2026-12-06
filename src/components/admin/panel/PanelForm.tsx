@@ -2,15 +2,18 @@
 
 import "@/styles/admin-panel.css";
 import "@/styles/admin-feedback.css";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useContext, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { pushToast } from "@/components/ui/toast/toast-store";
 import type { ActionResult, FormAction, ResultAction } from "@/types/form";
+import { CloseEdit } from "./EditLinks";
+import { mergeTarget } from "./edit-list";
 import { Movable } from "./Movable";
 import { CloseLink } from "./PanelBlock";
 import { PanelDirty } from "./panel-dirty";
+import { PanelScope, PanelWhoContext } from "./PanelIdentity";
 
 type Props = {
   // The old way: the action redirects and the page shows the message.
@@ -25,6 +28,8 @@ type Props = {
   closeHref?: string;
   // Names the panel on its screen, so its place is remembered.
   panelId?: string;
+  // The id of the panel in the page. A panel of an item (inside PanelIdentity) sets it by itself.
+  domId?: string;
   // When this text changes, the inputs are made again from the saved data. Give it a fingerprint of the saved
   // data: after a good save the fields show what was saved and a file picked before is gone.
   resetKey?: string;
@@ -56,12 +61,19 @@ export function PanelForm({
   title,
   saveLabel,
   closeHref,
-  panelId = "form",
+  panelId,
+  domId,
   resetKey,
   footer,
   children,
 }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  // A panel of an item knows who it is: its place, its id and its x follow from that.
+  const who = useContext(PanelWhoContext);
+  const effPanelId = panelId ?? (who ? `item-${who.id}` : "form");
+  const effDomId = domId ?? (who ? `pn-${who.id}` : undefined);
   const [dirty, setDirty] = useState(false);
   const [pending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
@@ -110,14 +122,15 @@ export function PanelForm({
       }, 2500);
       // The result can say where to go (Add product opens the new product). Otherwise doneHref.
       const to = result.ok ? (result.href ?? doneHref) : undefined;
-      if (to) router.replace(to);
+      if (to) router.replace(mergeTarget(to, pathname, params));
     });
   }
 
   const uploading = upload === "busy";
 
   return (
-    <Movable panelId={panelId} className="pn">
+    <Movable panelId={effPanelId} domId={effDomId} className="pn">
+      <PanelScope.Provider value={effPanelId}>
       <form
         action={resultAction ? undefined : action}
         onSubmit={onSubmit}
@@ -138,7 +151,7 @@ export function PanelForm({
             >
               {saved ? "Saved" : saveLabel}
             </SubmitButton>
-            {closeHref && <CloseLink href={closeHref} />}
+            {who ? <CloseEdit id={who.id} /> : closeHref && <CloseLink href={closeHref} />}
           </div>
         </header>
         <div className="pn-body">
@@ -148,6 +161,7 @@ export function PanelForm({
         </div>
       </form>
       {footer && <div className="pn-foot">{footer}</div>}
+      </PanelScope.Provider>
     </Movable>
   );
 }

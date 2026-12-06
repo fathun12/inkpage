@@ -11,7 +11,8 @@ import { RefundHold, SendLinkForm } from "./OrderButtons";
 type Props = {
   orders: OrderRow[];
   filter: OrderStatus | null;
-  editId: string | null;
+  // The ids of the open panels (from ?edit=).
+  editIds: string[];
   actions: { sendLink: ResultAction; refund: ResultAction };
 };
 
@@ -32,19 +33,17 @@ function when(iso: string | null): string {
 function OrderPanel({
   order,
   filter,
-  base,
   actions,
 }: {
   order: OrderRow;
   filter: OrderStatus | null;
-  base: string;
   actions: Props["actions"];
 }) {
   const canSend = order.status === "paid" || order.status === "needs_review";
   const review = order.status === "needs_review";
   const fields = { id: order.id, filter: filter ?? "" };
   return (
-    <PanelFrame title={order.product_title} closeHref={base} panelId="child">
+    <PanelFrame title={order.product_title} closeId={order.id} panelId={`order-${order.id}`} domId={`pn-${order.id}`}>
       <PanelBlock kind="info">
         <dl className="grid grid-cols-[6rem_1fr] gap-y-1 text-sm">
           <dt className="text-ink-soft">Order</dt>
@@ -94,8 +93,7 @@ function OrderPanel({
   );
 }
 
-export function ShopOrders({ orders, filter, editId, actions }: Props) {
-  const base = ordersHref(filter);
+export function ShopOrders({ orders, filter, editIds, actions }: Props) {
 
   const rows: ItemRow[] = orders.map((o) => ({
     id: o.id,
@@ -104,7 +102,7 @@ export function ShopOrders({ orders, filter, editId, actions }: Props) {
     thumb: null,
   }));
 
-  const editing = editId ? (orders.find((o) => o.id === editId) ?? null) : null;
+  const open = editIds.flatMap((id) => orders.find((o) => o.id === id) ?? []);
 
   const chipsNav = (
     <nav aria-label="Filter orders" className="flex flex-wrap gap-1.5">
@@ -127,16 +125,15 @@ export function ShopOrders({ orders, filter, editId, actions }: Props) {
   return (
     <ItemWorkspace
       title="Orders"
-      base={base}
       canAdd={false}
       above={chipsNav}
       rows={rows}
-      selectedId={editing?.id ?? null}
+      selectedIds={open.map((o) => o.id)}
       empty="No orders here yet."
       panel={
-        editing ? (
-          <OrderPanel key={editing.id} order={editing} filter={filter} base={base} actions={actions} />
-        ) : null
+        open.length > 0
+          ? open.map((order) => <OrderPanel key={order.id} order={order} filter={filter} actions={actions} />)
+          : null
       }
     />
   );

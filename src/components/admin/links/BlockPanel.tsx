@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Fragment } from "react";
+import { NewLink } from "@/components/admin/panel/EditLinks";
 import { PanelBlock, PanelFrame } from "@/components/admin/panel/PanelBlock";
 import { PanelForm } from "@/components/admin/panel/PanelForm";
 import type { DirectSignAction } from "@/components/admin/DirectImageInput";
@@ -72,14 +72,14 @@ export function NewPanel({ kind, gifFree, actions }: { kind: BlockKind; gifFree:
 // Step one of adding: pick what kind of block.
 export function KindPicker() {
   return (
-    <PanelFrame title="Add to Links" closeHref={routes.links} panelId="child">
+    <PanelFrame title="Add to Links" closeId="new" panelId="child" domId="pn-new">
       <ul className="pl-kinds">
         {blockKinds.map((k) => (
           <li key={k.type}>
-            <Link href={`${routes.links}?new=${k.type}`} className="pl-kind">
+            <NewLink value={k.type} className="pl-kind">
               <span className="pl-kind-name">{k.label}</span>
               <span className="pl-kind-hint">{k.hint}</span>
-            </Link>
+            </NewLink>
           </li>
         ))}
       </ul>
