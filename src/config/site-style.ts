@@ -187,7 +187,7 @@ export const styleRanges = {
   writingMedia: { min: 0, max: 60, step: 2 },
   articlesMedia: { min: 0, max: 60, step: 2 },
   articlesLeadRows: { min: 1, max: 5, step: 1 },
-  articlesLeadSpace: { min: -1, max: 4, step: 0.5 },
+  articlesLeadSpace: { min: -2, max: 4, step: 0.5 },
   articlesSpreadRow: { min: 0, max: 6, step: 1 },
   shopMedia: { min: 0, max: 60, step: 2 },
   stackCrop: { min: 0, max: 100, step: 5 },

@@ -1131,6 +1131,10 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
     ["slide", "Slide", "The covers slide sideways, like the other sliders."],
     ["fade", "Fade", "The covers fade into the next ones."],
   ] as const;
+  // The lowest Space above/below rows per Title size: the row's own space at that size, rounded to the next step,
+  // so the lowest value closes the gap completely. Keep in step with leadRowBase in HomeArticles.tsx.
+  const leadMinSpace = { large: -2, medium: -1.5, small: -1.5 } as const;
+  const leadMin = leadMinSpace[draft.style.articlesLeadSize];
   const articlesLeadSizeChoices = [
     ["large", "Large", "The original size."],
     ["medium", "Medium", "A little smaller."],
@@ -1298,19 +1302,19 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           <Slider
             id="ui_articles_lead_top"
             label="Space above rows"
-            value={draft.style.articlesLeadTop}
-            range={styleRanges.articlesLeadSpace}
+            value={Math.max(draft.style.articlesLeadTop, leadMin)}
+            range={{ ...styleRanges.articlesLeadSpace, min: leadMin }}
             format={(v) => (v === 0 ? "Normal" : `${v > 0 ? "+" : ""}${v} rem`)}
-            hint="Space above the text of each row. Normal is the original space."
+            hint="Space above the text of each row. Normal is the original space. The lowest value closes the gap."
             onChange={(articlesLeadTop) => setStyle({ articlesLeadTop })}
           />
           <Slider
             id="ui_articles_lead_bottom"
             label="Space below rows"
-            value={draft.style.articlesLeadBottom}
-            range={styleRanges.articlesLeadSpace}
+            value={Math.max(draft.style.articlesLeadBottom, leadMin)}
+            range={{ ...styleRanges.articlesLeadSpace, min: leadMin }}
             format={(v) => (v === 0 ? "Normal" : `${v > 0 ? "+" : ""}${v} rem`)}
-            hint="Space below the text of each row. Normal is the original space."
+            hint="Space below the text of each row. Normal is the original space. The lowest value closes the gap."
             onChange={(articlesLeadBottom) => setStyle({ articlesLeadBottom })}
           />
         </div>

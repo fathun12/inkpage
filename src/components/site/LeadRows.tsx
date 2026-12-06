@@ -24,7 +24,7 @@ const inClass = { slide: "lead-in-slide", fade: "lead-in-fade" } as const;
 const outClass = { slide: "lead-out-slide", fade: "lead-out-fade" } as const;
 
 const css = `
-.lead-layer{grid-area:1/1;min-width:0}
+.lead-layer{grid-area:1/1;min-width:0;align-self:start}
 @keyframes lead-in-slide{from{transform:translateX(105%)}to{transform:none}}
 @keyframes lead-out-slide{from{transform:none}to{transform:translateX(-105%)}}
 @keyframes lead-in-fade{from{opacity:0}to{opacity:1}}
@@ -48,7 +48,9 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
   const jump = step === "page" ? shown : 1;
 
   const [state, setState] = useState<{ cur: number; prev: number | null; n: number }>({ cur: 0, prev: null, n: 0 });
-  const [minH, setMinH] = useState(0);
+  // The height of the window on show. The list is as tall as its rows, so the space under the last row follows
+  // the rows (it never keeps the height of a taller window, or of an older size or spacing).
+  const [height, setHeight] = useState<number | null>(null);
   const paused = useRef(false);
   const last = useRef(0);
   const layer = useRef<HTMLDivElement>(null);
@@ -75,11 +77,12 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
     return () => window.clearTimeout(t);
   }, [state.n, state.prev, motion, shown]);
 
-  // The list never gets shorter than the tallest window seen, so the page below does not jump.
+  // The list is exactly as tall as the window on show. It follows when the window changes, when the title size or
+  // the spacing changes and when the screen is resized.
   useEffect(() => {
     const el = layer.current;
     if (!el) return;
-    const observer = new ResizeObserver(() => setMinH((h) => Math.max(h, el.offsetHeight)));
+    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
     observer.observe(el);
     return () => observer.disconnect();
   }, [state.n]);
@@ -107,7 +110,10 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
       }}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div className="grid overflow-hidden" style={{ minHeight: minH || undefined }}>
+      <div
+        className="grid overflow-hidden transition-[height] duration-500 ease-out motion-reduce:transition-none"
+        style={{ height: height ?? undefined }}
+      >
         {state.prev !== null && (
           <div key={`out-${state.n}`} aria-hidden inert className={`lead-layer ${outClass[motion]}`}>
             <ul className="border-b border-line">{windowOf(state.prev)}</ul>
