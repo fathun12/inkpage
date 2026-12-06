@@ -12,6 +12,8 @@ type Props = {
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" });
+// The big sentence is never made smaller than this (px) to fit.
+const INTRO_MIN_PX = 36;
 
 // Greeting and date follow the visitor's clock. The big sentences swap by fading (not sliding).
 // All sentences sit in the same grid cell, so the block keeps one height and the page never jumps.
@@ -23,6 +25,7 @@ export function Intro({ greetings, note, headlines, seconds, autoplay }: Props) 
   const [index, setIndex] = useState(0);
   const rootRef = useRef<HTMLElement>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sentenceRef = useRef<HTMLHeadingElement>(null);
   const count = headlines.length;
   const shown = count > 0;
 
@@ -104,6 +107,47 @@ export function Intro({ greetings, note, headlines, seconds, autoplay }: Props) 
     };
   }, [shown]);
 
+  // The sentences share one grid cell, so the block is as tall as the TALLEST one. When that is more than the hero
+  // can hold (under the name, above the caption), the size goes down until it fits. Nothing is set when it fits.
+  useEffect(() => {
+    const root = rootRef.current;
+    const sentence = sentenceRef.current;
+    if (!root || !sentence) return;
+    let alive = true;
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      if (!alive) return;
+      root.style.removeProperty("--intro-fs");
+      const pad = getComputedStyle(root);
+      const room = root.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
+      const used = () => lineRefs.current.reduce((sum, el) => sum + (el ? el.offsetHeight : 0), 0);
+      if (used() <= room) return;
+      let hi = parseFloat(getComputedStyle(sentence).fontSize);
+      let lo = INTRO_MIN_PX;
+      for (let i = 0; i < 8 && hi - lo > 1; i++) {
+        const mid = (hi + lo) / 2;
+        root.style.setProperty("--intro-fs", `${mid}px`);
+        if (used() <= room) lo = mid;
+        else hi = mid;
+      }
+      root.style.setProperty("--intro-fs", `${Math.floor(lo)}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    schedule();
+    const watch = new ResizeObserver(schedule);
+    watch.observe(root);
+    void document.fonts?.ready.then(schedule);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      root.style.removeProperty("--intro-fs");
+    };
+  }, [headlines]);
+
   if (count === 0) return null;
   const at = rotate ? index % count : 0;
 
@@ -111,7 +155,7 @@ export function Intro({ greetings, note, headlines, seconds, autoplay }: Props) 
     <section
       ref={rootRef}
       aria-label="Introduction"
-      className="site-intro pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-5 pb-28 pt-32 sm:px-8"
+      className="site-intro pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-5 pb-28 sm:px-8"
     >
       <div
         ref={(el) => {
@@ -143,8 +187,9 @@ export function Intro({ greetings, note, headlines, seconds, autoplay }: Props) 
         className="will-change-[opacity,transform]"
       >
         <h2
+          ref={sentenceRef}
           data-n="3"
-          className="site-intro-line mt-6 grid max-w-xl text-5xl font-bold leading-none tracking-tight md:max-w-3xl md:text-7xl lg:max-w-4xl lg:text-8xl xl:text-9xl"
+          className="site-intro-line site-intro-sentence mt-6 grid max-w-xl font-bold leading-none tracking-tight md:max-w-3xl lg:max-w-4xl"
         >
           {headlines.map((text, i) => (
             <span
