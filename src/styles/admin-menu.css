@@ -1,8 +1,32 @@
 /* admin-menu.css: the Branched Menu of the admin. Colors only from theme variables (--c-*).
-   Lines are 1px so they stay sharp. A lit line runs from the group title down to the page you are on. */
+   Motion follows the React Bits Branched Menu, done in CSS: the group folds (grid rows 0fr to 1fr),
+   the lines fade in after the fold starts, and a lit line is drawn from the trunk to the page you are on. */
 
 .bm-group {
+  --bm-fold: 300ms;
+  --bm-draw: 400ms;
+  --bm-ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
+}
+
+/* The tree scrolls on its own. No scrollbar, and the wheel never moves the work area. */
+.bm-scroll {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .bm-scroll {
+    padding: 12px 0 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%);
+  }
+
+  .bm-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .bm-title {
@@ -32,6 +56,7 @@
   bottom: 0;
   width: 1px;
   background: var(--c-line);
+  transition: background-color 200ms ease;
 }
 
 .bm-group[data-active] .bm-title::before {
@@ -46,7 +71,7 @@
 
 .bm-chev {
   color: var(--c-ink-soft);
-  transition: transform var(--dur-base) var(--ease-out);
+  transition: transform var(--bm-fold) var(--bm-ease);
 }
 
 .bm-group[data-open="false"] .bm-chev {
@@ -57,59 +82,71 @@
 .bm-fold {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--dur-base) var(--ease-out);
+  transition: grid-template-rows var(--bm-fold) var(--bm-ease);
 }
 
 .bm-group[data-open="false"] .bm-fold {
   grid-template-rows: 0fr;
 }
 
-.bm-items {
+.bm-clip {
   min-height: 0;
+  overflow: hidden;
+}
+
+.bm-tree {
+  position: relative;
+}
+
+/* The lines of the tree. They fade in a moment after the fold starts, and out fast. */
+.bm-lines {
+  position: absolute;
+  top: 0;
+  left: 7px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 250ms ease 100ms;
+}
+
+.bm-group[data-open="false"] .bm-lines {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.bm-base,
+.bm-reach {
+  fill: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bm-base {
+  stroke: var(--c-line);
+}
+
+/* The lit line. Its length is normalized to 1 (pathLength), so it is drawn by moving the dash.
+   1.05 and not 1, so the round cap of a hidden line does not leave a dot. */
+.bm-reach {
+  stroke: var(--c-ink);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+  transition: stroke-dashoffset var(--bm-draw) var(--bm-ease);
+}
+
+.bm-reach[data-on] {
+  stroke-dashoffset: 0;
+}
+
+.bm-items {
   margin: 0;
   padding: 0 0 0 7px;
-  overflow: hidden;
   list-style: none;
 }
 
 .bm-item {
-  position: relative;
   padding-left: 22px;
-}
-
-/* The elbow: down the trunk, then a round turn into the item. */
-.bm-item::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 14px;
-  height: 50%;
-  border-left: 1px solid var(--c-line);
-  border-bottom: 1px solid var(--c-line);
-  border-bottom-left-radius: 9px;
-}
-
-/* The trunk goes on below the elbow, except after the last item. */
-.bm-item:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  bottom: 0;
-  border-left: 1px solid var(--c-line);
-}
-
-.bm-item[data-lit]::before {
-  border-left-color: var(--c-ink);
-}
-
-.bm-item[data-lit="end"]::before {
-  border-bottom-color: var(--c-ink);
-}
-
-.bm-item[data-lit="path"]::after {
-  border-left-color: var(--c-ink);
 }
 
 .bm-link {
@@ -122,11 +159,14 @@
   color: var(--c-ink-soft);
   font-size: 14px;
   text-decoration: none;
-  transition: color var(--dur-fast) var(--ease-out);
+  scroll-margin-block: 40px;
+  transition: color 200ms ease;
 }
 
-.bm-link:hover {
-  color: var(--c-ink);
+@media (hover: hover) and (pointer: fine) {
+  .bm-link:hover {
+    color: var(--c-ink);
+  }
 }
 
 .bm-link[aria-current="page"] {
@@ -137,4 +177,15 @@
 .bm-link:focus-visible {
   outline: 2px solid var(--c-ink);
   outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-fold,
+  .bm-chev,
+  .bm-lines,
+  .bm-reach,
+  .bm-link,
+  .bm-title::before {
+    transition: none;
+  }
 }
