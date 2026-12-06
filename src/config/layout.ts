@@ -94,6 +94,23 @@ export const designModeHints: Record<DesignMode, string> = {
   full: "Edge to edge, like the hero and the gallery.",
 };
 
+// Writing and Articles on Home: Centered (the original), Wide (a little wider, with space left and right, like
+// the Shop page) or Full width (edge to edge). Wide and Full width use the same layouts.
+export const wideModes = ["centered", "wide", "full"] as const;
+export type WideMode = (typeof wideModes)[number];
+
+export const wideModeLabels: Record<WideMode, string> = {
+  centered: "Centered",
+  wide: "Wide",
+  full: "Full width",
+};
+
+export const wideModeHints: Record<WideMode, string> = {
+  centered: designModeHints.centered,
+  wide: "A little wider than Centered, with some space left and right (like the Shop page). It has the same layouts as Full width.",
+  full: designModeHints.full,
+};
+
 // The Full width forms.
 export const designWideViews = ["stack", "stackslide", "split", "sheet", "mosaic", "filmstrip"] as const;
 export type DesignWideView = (typeof designWideViews)[number];
@@ -273,16 +290,18 @@ export const writingSizeHints: Record<WritingSize, string> = {
   large: "Two cards per row.",
 };
 
-export const writingWideViews = ["stack", "stackslide", "filmstrip"] as const;
+export const writingWideViews = ["stack", "stackslide", "filmstrip", "lead"] as const;
 export type WritingWideView = (typeof writingWideViews)[number];
 
 export const writingWideViewLabels: Record<WritingWideView, string> = {
+  lead: "Lead",
   stack: "Stack",
   stackslide: "Stack slide",
   filmstrip: "Filmstrip",
 };
 
 export const writingWideViewHints: Record<WritingWideView, string> = {
+  lead: "The newest writing big (photo on one side, huge title on the other), then the others as a numbered list.",
   stack: "One writing per row: one photo across the whole screen, then the title and text. A writing without a photo shows its title big on a tinted box.",
   stackslide: "Like Stack, but one writing at a time across the whole screen. It slides by itself and has arrows.",
   filmstrip: "One row of cards that runs to the edges of the screen. It slides by itself and has arrows.",
@@ -306,10 +325,11 @@ export const articleViewHints: Record<ArticleView, string> = {
   grid: "Cards side by side: cover on top, title and text below. One column on a phone.",
 };
 
-export const articleWideViews = ["stack", "stackslide", "lead", "pair"] as const;
+export const articleWideViews = ["stack", "stackslide", "lead", "pair", "spread"] as const;
 export type ArticleWideView = (typeof articleWideViews)[number];
 
 export const articleWideViewLabels: Record<ArticleWideView, string> = {
+  spread: "Spread",
   stack: "Stack",
   stackslide: "Stack slide",
   lead: "Lead",
@@ -317,6 +337,7 @@ export const articleWideViewLabels: Record<ArticleWideView, string> = {
 };
 
 export const articleWideViewHints: Record<ArticleWideView, string> = {
+  spread: "Like a magazine spread: the newest article big on the left, two smaller ones stacked on the right, then a row of the others.",
   stack: "One article per row: one cover across the whole screen, then the title and text.",
   stackslide: "Like Stack, but one article at a time across the whole screen. It slides by itself and has arrows.",
   lead: "Like a magazine front page: the newest article big, its cover running to the edge of the screen, and the others as a numbered list below.",
@@ -664,7 +685,7 @@ export const layoutDefaults: {
   showcaseStackCrop: number;
   designStackRatio: StackRatio;
   designStackCrop: number;
-  writingMode: DesignMode;
+  writingMode: WideMode;
   writingView: WritingView;
   writingWideView: WritingWideView;
   writingSize: WritingSize;
@@ -676,7 +697,7 @@ export const layoutDefaults: {
   writingIntroSize: DesignIntroSize;
   writingStackRatio: StackRatio;
   writingStackCrop: number;
-  articlesMode: DesignMode;
+  articlesMode: WideMode;
   articlesView: ArticleView;
   articlesWideView: ArticleWideView;
   articlesSize: WritingSize;

@@ -4,10 +4,10 @@ import {
   stackAspect,
   type DesignFont,
   type DesignIntroSize,
-  type DesignMode,
   type DesignTitleAlign,
   type DesignTitleSize,
   type StackRatio,
+  type WideMode,
   type WritingSize,
   type WritingView,
   type WritingWideView,
@@ -27,6 +27,13 @@ type Entry = { block: Block; item: ReturnType<typeof readWritingItem> };
 
 // The Stack photo is drawn across the whole screen.
 const WIDE_SIZES = "100vw";
+const LEAD_SIZES = "(min-width: 768px) 58vw, 100vw";
+
+// Wide mode: a box a little wider than Centered, with space left and right (the same box as the Shop page).
+const WIDE_BOX = "mx-auto max-w-[max(72rem,74vw)]";
+// The side space of the page. In Full width the text keeps it while the photos run to the edges. In Wide the box
+// itself carries it, so the layouts inside get no side space of their own.
+const EDGE_PAD = "px-5 sm:px-8";
 
 // Cards per row in the Grid layout.
 const gridColumns: Record<WritingSize, string> = {
@@ -44,7 +51,8 @@ type Props = {
   spacing?: string;
   id?: string;
   // Chosen in Customize (Sections, Writing). Left out = the original: Centered, Slider.
-  mode?: DesignMode;
+  // Wide and Full width use the same layouts (wideView); Wide keeps them inside a box with space left and right.
+  mode?: WideMode;
   view?: WritingView;
   wideView?: WritingWideView;
   size?: WritingSize;
@@ -59,6 +67,8 @@ type Props = {
   introFont?: DesignFont;
   introSize?: DesignIntroSize;
 };
+
+const two = (n: number) => String(n).padStart(2, "0");
 
 // The frame of the Stack photo. Default = a fixed height or 16:9. Another ratio sets the shape; crop (0 top to
 // 100 bottom) is which part of the photo shows (--crop is read by the photo as object-position).
@@ -135,17 +145,22 @@ function Grid({ entries, size }: { entries: Entry[]; size: WritingSize }) {
 // One writing per row: ONE photo across the whole screen, then the title and the text. A writing without a photo
 // shows its title big on a tinted box (and the title is not repeated under it).
 // With "slide" (Stack slide): the same, one writing per screen, sliding by itself.
+// "px" is the side space of the text, "bleed" is true when the photos run to the edges of the screen (Full width).
 function Stack({
   entries,
   height,
   ratio,
   crop,
+  px,
+  bleed,
   slide,
 }: {
   entries: Entry[];
   height: number;
   ratio: StackRatio;
   crop: number;
+  px: string;
+  bleed: boolean;
   slide?: { seconds: number };
 }) {
   const rows = entries.map((e, i) => {
@@ -170,7 +185,7 @@ function Stack({
             </div>
           </Reveal>
           <Reveal delay={100}>
-            <div className="mt-6 grid gap-5 px-5 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12">
+            <div className={`mt-6 grid gap-5 ${px} md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12`}>
               {image ? (
                 <span className="block font-display text-3xl leading-tight sm:text-5xl">
                   <span className="site-sweep">{e.item.title}</span>
@@ -196,7 +211,7 @@ function Stack({
   });
   if (slide) {
     return (
-      <MediaSlider count={entries.length} seconds={slide.seconds} bleed>
+      <MediaSlider count={entries.length} seconds={slide.seconds} bleed={bleed}>
         {rows}
       </MediaSlider>
     );
@@ -204,10 +219,11 @@ function Stack({
   return <ul className="flex flex-col gap-16 sm:gap-28">{rows}</ul>;
 }
 
-// One row of cards that runs to the edges of the screen and slides by itself.
-function Filmstrip({ entries, seconds }: { entries: Entry[]; seconds: number }) {
+// One row of cards that runs to the edges of the screen (or of the box in Wide) and slides by itself.
+// "bleed" = Full width: the first card keeps the side space of the page. In Wide the box carries it.
+function Filmstrip({ entries, seconds, bleed }: { entries: Entry[]; seconds: number; bleed: boolean }) {
   return (
-    <MediaSlider count={entries.length} seconds={seconds} inset>
+    <MediaSlider count={entries.length} seconds={seconds} inset={bleed}>
       {entries.map((e, i) => (
         <li key={e.block.id} className="w-[82%] shrink-0 sm:w-[46%] lg:w-[31%]">
           <Reveal variant="still">
@@ -218,6 +234,86 @@ function Filmstrip({ entries, seconds }: { entries: Entry[]; seconds: number }) 
         </li>
       ))}
     </MediaSlider>
+  );
+}
+
+// The newest writing big (photo on one side, huge title on the other), then the others as a numbered list.
+// It shows the newest six. A writing without a photo shows its title big on a tinted box.
+function Lead({ entries, px }: { entries: Entry[]; px: string }) {
+  const [first, ...others] = entries;
+  if (!first) return null;
+  const rest = others.slice(0, 5);
+  const image = first.item.image;
+  return (
+    <div className={px}>
+      <Reveal variant="still">
+        <Linked entry={first} className="wr-in group grid gap-6 md:grid-cols-12 md:items-end md:gap-10">
+          <span className="relative block aspect-4/3 w-full overflow-hidden bg-highlight md:col-span-7">
+            {image ? (
+              <Img
+                src={image}
+                {...storageImage(image, LEAD_SIZES)}
+                loading="eager"
+                className="absolute inset-0 size-full object-cover"
+              />
+            ) : (
+              <span className="absolute inset-0 flex items-end p-5 font-display text-4xl leading-tight sm:p-8 sm:text-6xl">
+                <span className="site-sweep">{first.item.title}</span>
+              </span>
+            )}
+          </span>
+          <span className="block md:col-span-5">
+            {first.item.source && (
+              <span className="block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
+                {first.item.source}
+              </span>
+            )}
+            {image && (
+              <span className="mt-3 block font-display text-4xl leading-[1.05] sm:text-5xl">
+                <span className="site-sweep">{first.item.title}</span>
+              </span>
+            )}
+            {first.item.body && (
+              <span className="mt-4 line-clamp-6 block max-w-md whitespace-pre-line text-ink-soft">
+                {first.item.body}
+              </span>
+            )}
+            {first.item.url && (
+              <span className="mt-6 block font-mono text-xs uppercase tracking-widest">Read &rarr;</span>
+            )}
+          </span>
+        </Linked>
+      </Reveal>
+      {rest.length > 0 && (
+        <ul className="wr-list mt-12 border-b border-line">
+          {rest.map((e, i) => (
+            <li key={e.block.id} className="border-t border-line">
+              <Reveal variant="still">
+                <Linked
+                  entry={e}
+                  className="wr-in group grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 gap-y-1 py-6 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:py-8"
+                >
+                  <span className="pt-2 font-mono text-[11px] tracking-widest text-ink-soft">{two(i + 2)}</span>
+                  <span className="block min-w-0">
+                    <span className="block font-display text-2xl leading-tight sm:text-4xl">
+                      <span className="site-sweep">{e.item.title}</span>
+                    </span>
+                    {e.item.body && (
+                      <span className="mt-2 line-clamp-2 max-w-xl text-sm text-ink-soft">{e.item.body}</span>
+                    )}
+                  </span>
+                  {e.item.source && (
+                    <span className="col-start-2 pt-1 font-mono text-[11px] uppercase tracking-widest text-ink-soft sm:col-auto sm:pt-2 sm:text-right">
+                      {e.item.source}
+                    </span>
+                  )}
+                </Linked>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -244,8 +340,14 @@ export function HomeWriting({
   introSize = "auto",
 }: Props) {
   if (items.length === 0) return null;
+  // bleed = Full width (edge to edge), inBox = Wide (inside a box with space left and right).
+  // Wide and Full width both use the wide layouts.
+  const bleed = mode === "full";
+  const inBox = mode === "wide";
+  const wide = mode !== "centered";
+  const px = bleed ? EDGE_PAD : "";
   const label = title ?? "Writing";
-  const heading = (
+  const headingEl = (
     <DesignHeading
       title={label}
       href={null}
@@ -255,9 +357,11 @@ export function HomeWriting({
       size={titleSize}
       introFont={introFont}
       introSize={introSize}
+      box={inBox ? WIDE_BOX : undefined}
     />
   );
-  const wide = mode === "full";
+  // In Wide even the Left edge, Right edge and Full places line up with the box, not with the screen.
+  const heading = inBox ? <div className={WIDE_BOX}>{headingEl}</div> : headingEl;
 
   if (!wide && view === "slider") {
     const custom = titleAlign !== "center" || titleFont !== "default" || titleSize !== "auto" || Boolean(intro);
@@ -274,18 +378,35 @@ export function HomeWriting({
   }
 
   const entries: Entry[] = items.map((block) => ({ block, item: readWritingItem(block) }));
+
+  const content = wide ? (
+    wideView === "lead" ? (
+      <Lead entries={entries} px={px} />
+    ) : wideView === "filmstrip" ? (
+      <Filmstrip entries={entries} seconds={seconds} bleed={bleed} />
+    ) : wideView === "stackslide" ? (
+      <Stack
+        entries={entries}
+        height={mediaHeight}
+        ratio={stackRatio}
+        crop={stackCrop}
+        px={px}
+        bleed={bleed}
+        slide={{ seconds }}
+      />
+    ) : (
+      <Stack entries={entries} height={mediaHeight} ratio={stackRatio} crop={stackCrop} px={px} bleed={bleed} />
+    )
+  ) : view === "list" ? (
+    <List entries={entries} />
+  ) : (
+    <Grid entries={entries} size={size} />
+  );
+
   return (
     <section id={id} aria-label={label} className={spacing}>
       {heading}
-      {wide && wideView === "filmstrip" && <Filmstrip entries={entries} seconds={seconds} />}
-      {wide && wideView === "stackslide" && (
-        <Stack entries={entries} height={mediaHeight} ratio={stackRatio} crop={stackCrop} slide={{ seconds }} />
-      )}
-      {wide && wideView === "stack" && (
-        <Stack entries={entries} height={mediaHeight} ratio={stackRatio} crop={stackCrop} />
-      )}
-      {!wide && view === "list" && <List entries={entries} />}
-      {!wide && view === "grid" && <Grid entries={entries} size={size} />}
+      {inBox ? <div className={`${WIDE_BOX} ${EDGE_PAD}`}>{content}</div> : content}
     </section>
   );
 }

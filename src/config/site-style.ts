@@ -31,6 +31,7 @@ import {
   countdownWideViews,
   projectWideViews,
   bibliaModes,
+  wideModes,
   bibliaViews,
   bibliaWideViews,
   githubViews,
@@ -77,6 +78,7 @@ import {
   type ArticlePairTop,
   type ProjectWideView,
   type BibliaMode,
+  type WideMode,
   type BibliaView,
   type BibliaWideView,
   type GithubView,
@@ -240,7 +242,7 @@ export type SiteStyle = {
   showcaseStackCrop: number;
   designStackRatio: StackRatio;
   designStackCrop: number;
-  writingMode: DesignMode;
+  writingMode: WideMode;
   writingView: WritingView;
   writingWideView: WritingWideView;
   writingSize: WritingSize;
@@ -252,7 +254,7 @@ export type SiteStyle = {
   writingIntroSize: DesignIntroSize;
   writingStackRatio: StackRatio;
   writingStackCrop: number;
-  articlesMode: DesignMode;
+  articlesMode: WideMode;
   articlesView: ArticleView;
   articlesWideView: ArticleWideView;
   articlesSize: WritingSize;
@@ -584,7 +586,7 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     showcaseStackCrop: num(r.showcaseStackCrop, styleRanges.stackCrop, d.showcaseStackCrop),
     designStackRatio: readChoice(r.designStackRatio, stackRatios, d.designStackRatio),
     designStackCrop: num(r.designStackCrop, styleRanges.stackCrop, d.designStackCrop),
-    writingMode: readChoice(r.writingMode, designModes, d.writingMode),
+    writingMode: readChoice(r.writingMode, wideModes, d.writingMode),
     writingView: readChoice(r.writingView, writingViews, d.writingView),
     writingWideView: readChoice(r.writingWideView, writingWideViews, d.writingWideView),
     writingSize: readChoice(r.writingSize, writingSizes, d.writingSize),
@@ -596,7 +598,7 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     writingIntroSize: readChoice(r.writingIntroSize, designIntroSizes, d.writingIntroSize),
     writingStackRatio: readChoice(r.writingStackRatio, stackRatios, d.writingStackRatio),
     writingStackCrop: num(r.writingStackCrop, styleRanges.stackCrop, d.writingStackCrop),
-    articlesMode: readChoice(r.articlesMode, designModes, d.articlesMode),
+    articlesMode: readChoice(r.articlesMode, wideModes, d.articlesMode),
     articlesView: readChoice(r.articlesView, articleViews, d.articlesView),
     articlesWideView: readChoice(r.articlesWideView, articleWideViews, d.articlesWideView),
     articlesSize: readChoice(r.articlesSize, writingSizes, d.articlesSize),

@@ -11,10 +11,10 @@ import {
   type ArticleWideView,
   type DesignFont,
   type DesignIntroSize,
-  type DesignMode,
   type DesignTitleAlign,
   type DesignTitleSize,
   type StackRatio,
+  type WideMode,
   type WritingSize,
 } from "@/config/layout";
 import { routes } from "@/config/site";
@@ -30,6 +30,7 @@ import { PairSlides } from "./PairSlides";
 import { Reveal } from "./Reveal";
 import "@/styles/lead-motion.css";
 import "@/styles/pair-motion.css";
+import "@/styles/row-motion.css";
 
 type Entry = ArticleSummary & { slug: string };
 
@@ -45,6 +46,14 @@ const WIDE_SIZES = "100vw";
 const LEAD_SIZES = "(min-width: 768px) 50vw, 100vw";
 const PAIR_BIG_SIZES = "60vw";
 const PAIR_SMALL_SIZES = "42vw";
+const SPREAD_BIG_SIZES = "(min-width: 768px) 60vw, 100vw";
+const SPREAD_SMALL_SIZES = "(min-width: 768px) 30vw, 100vw";
+
+// Wide mode: a box a little wider than Centered, with space left and right (the same box as the Shop page).
+const WIDE_BOX = "mx-auto max-w-[max(72rem,74vw)]";
+// The side space of the page. In Full width the text keeps it while the photos run to the edges. In Wide the box
+// itself carries it, so the layouts inside get no side space of their own.
+const EDGE_PAD = "px-5 sm:px-8";
 
 type Props = {
   articles: ArticleSummary[];
@@ -53,7 +62,8 @@ type Props = {
   // The card slider sits right above, so this section sits close to it (one section to the eye).
   joined?: boolean;
   // Chosen in Customize (Sections, Articles). Left out = the original: Centered, List.
-  mode?: DesignMode;
+  // Wide and Full width use the same layouts (wideView); Wide keeps them inside a box with space left and right.
+  mode?: WideMode;
   view?: ArticleView;
   wideView?: ArticleWideView;
   size?: WritingSize;
@@ -190,12 +200,15 @@ function GridCards({ entries, username, size }: { entries: Entry[]; username: st
 // One article per row: ONE cover across the whole screen, then the title at the left and the date and text at the
 // right. An article without a cover shows its title big on a tinted box (and the title is not repeated under it).
 // With "slide" (Stack slide): the same, one article per screen, sliding by itself.
+// "px" is the side space of the text, "bleed" is true when the photos run to the edges of the screen (Full width).
 function Stack({
   entries,
   username,
   height,
   ratio,
   crop,
+  px,
+  bleed,
   slide,
 }: {
   entries: Entry[];
@@ -203,6 +216,8 @@ function Stack({
   height: number;
   ratio: StackRatio;
   crop: number;
+  px: string;
+  bleed: boolean;
   slide?: { seconds: number };
 }) {
   const rows = entries.map((article, i) => {
@@ -228,7 +243,7 @@ function Stack({
             </div>
           </Reveal>
           <Reveal delay={100}>
-            <div className="mt-6 grid gap-5 px-5 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12">
+            <div className={`mt-6 grid gap-5 ${px} md:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:gap-12`}>
               {cover ? (
                 <span className="block font-display text-3xl leading-tight sm:text-5xl">
                   <span className="site-sweep-thin">{article.title}</span>
@@ -250,7 +265,7 @@ function Stack({
   });
   if (slide) {
     return (
-      <MediaSlider count={entries.length} seconds={slide.seconds} bleed>
+      <MediaSlider count={entries.length} seconds={slide.seconds} bleed={bleed}>
         {rows}
       </MediaSlider>
     );
@@ -259,7 +274,7 @@ function Stack({
 }
 
 // Like the front page of a magazine: the newest article big, its cover touching the left edge of the screen, and
-// the others as a numbered list below it.
+// the others as a numbered list below it. In Wide the cover touches the left edge of the box instead.
 type LeadSettings = {
   rows: number;
   step: ArticleLeadStep;
@@ -270,7 +285,19 @@ type LeadSettings = {
   roll: ArticleLeadRoll;
 };
 
-function Lead({ entries, username, settings }: { entries: Entry[]; username: string; settings: LeadSettings }) {
+function Lead({
+  entries,
+  username,
+  settings,
+  px,
+  bleed,
+}: {
+  entries: Entry[];
+  username: string;
+  settings: LeadSettings;
+  px: string;
+  bleed: boolean;
+}) {
   const [first, ...rest] = entries;
   if (!first) return null;
   // Each row arrives by itself, one after the other (styles/lead-motion.css). When the list changes by itself,
@@ -296,7 +323,11 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
             />
           )}
         </span>
-        <span className="flex flex-col justify-end px-5 py-8 sm:px-8 md:py-12">
+        <span
+          className={`flex flex-col justify-end ${
+            bleed ? "px-5 py-8 sm:px-8 md:py-12" : "py-8 md:py-12 md:pl-10"
+          }`}
+        >
           <span
             className="lm-fade font-mono text-[11px] uppercase tracking-widest text-ink-soft"
             style={{ "--k": "0" } as CSSProperties}
@@ -320,10 +351,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
         </span>
       </Link>
       {rest.length > 0 && (
-        <div
-          className="lm-list mt-10 px-5 [--row-base:1.5rem] sm:px-8 sm:[--row-base:2rem]"
-          style={vars}
-        >
+        <div className={`lm-list mt-10 ${px} [--row-base:1.5rem] sm:[--row-base:2rem]`} style={vars}>
           <LeadRows
             items={items}
             rows={settings.rows}
@@ -339,20 +367,24 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
 
 // One article as a card in the Pair layout: the cover, then the date, the title and the text. The big slot (left) has a
 // wide cover and the small slot (right) a tall one. An article without a cover gets a tinted box with its title.
+// "flush" (Wide): the text has no outer side space, because the box around the Pair already has it.
 function PairCard({
   article,
   username,
   big,
   eager,
+  flush,
 }: {
   article: Entry;
   username: string;
   big: boolean;
   eager: boolean;
+  flush: boolean;
 }) {
   const cover = article.cover_url;
   const lead = article.subtitle ?? article.excerpt;
   const shape = big ? "aspect-4/3" : "aspect-4/5";
+  const textPad = big ? (flush ? "pr-4" : "pl-5 pr-4 sm:pl-8") : flush ? "pl-4" : "pl-4 pr-5 sm:pr-8";
   return (
     <Link href={routes.article(username, article.slug)} className="group block">
       {cover ? (
@@ -369,7 +401,7 @@ function PairCard({
           {article.title}
         </span>
       )}
-      <span className={`pm-text block ${big ? "pl-5 pr-4 sm:pl-8" : "pl-4 pr-5 sm:pr-8"}`}>
+      <span className={`pm-text block ${textPad}`}>
         <span className="mt-4 block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
           {metaOf(article)}
         </span>
@@ -385,7 +417,8 @@ function PairCard({
 }
 
 // Asymmetric: the newest article big on top (optional, same photo shape as Stack), then two covers of different size
-// running to the edges of the screen. With more than two articles the covers change by themselves (PairSlides).
+// running to the edges of the screen (or of the box in Wide). With more than two articles the covers change by
+// themselves (PairSlides).
 function Pair({
   entries,
   username,
@@ -396,6 +429,8 @@ function Pair({
   step,
   motion,
   seconds,
+  px,
+  bleed,
 }: {
   entries: Entry[];
   username: string;
@@ -406,24 +441,117 @@ function Pair({
   step: ArticleLeadStep;
   motion: ArticleLeadMotion;
   seconds: number;
+  px: string;
+  bleed: boolean;
 }) {
   const [first, ...rest] = entries;
   const bigOne = top ? first : undefined;
   const pairs = top ? rest : entries;
   const left = pairs.map((article, i) => (
-    <PairCard key={article.id} article={article} username={username} big eager={i < 2} />
+    <PairCard key={article.id} article={article} username={username} big eager={i < 2} flush={!bleed} />
   ));
   const right = pairs.map((article, i) => (
-    <PairCard key={article.id} article={article} username={username} big={false} eager={i < 2} />
+    <PairCard key={article.id} article={article} username={username} big={false} eager={i < 2} flush={!bleed} />
   ));
   return (
     <div>
-      {bigOne && <Stack entries={[bigOne]} username={username} height={height} ratio={ratio} crop={crop} />}
+      {bigOne && (
+        <Stack entries={[bigOne]} username={username} height={height} ratio={ratio} crop={crop} px={px} bleed={bleed} />
+      )}
       {pairs.length > 0 && (
         <Reveal variant="still" className={bigOne ? "mt-12 sm:mt-20" : undefined}>
           <PairSlides left={left} right={right} step={step} motion={motion} seconds={seconds} />
         </Reveal>
       )}
+    </div>
+  );
+}
+
+// One card of the Spread layout: the cover, the date, the title and the text. The big card has a wide cover and a
+// big title, the small ones a lower cover. An article without a cover gets a tinted box with its title.
+// It comes in with the same rising motion as the rows of Biblia (styles/row-motion.css).
+function SpreadCard({
+  article,
+  username,
+  big,
+  index,
+  eager,
+}: {
+  article: Entry;
+  username: string;
+  big: boolean;
+  index: number;
+  eager: boolean;
+}) {
+  const cover = article.cover_url;
+  const lead = article.subtitle ?? article.excerpt;
+  const shape = big ? "aspect-4/3" : "aspect-3/2";
+  return (
+    <Reveal variant="still" delay={Math.min(index, 5) * 80}>
+      <Link href={routes.article(username, article.slug)} className="group rw-rise block">
+        {cover ? (
+          <Img
+            src={cover}
+            {...storageImage(cover, big ? SPREAD_BIG_SIZES : SPREAD_SMALL_SIZES)}
+            loading={eager ? "eager" : "lazy"}
+            className={`${shape} w-full bg-highlight object-cover`}
+          />
+        ) : (
+          <span
+            className={`${shape} flex w-full items-end bg-highlight p-4 font-display leading-tight sm:p-6 ${
+              big ? "text-3xl sm:text-5xl" : "text-xl sm:text-2xl"
+            }`}
+          >
+            {article.title}
+          </span>
+        )}
+        <span className="mt-4 block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
+          {metaOf(article)}
+        </span>
+        {cover && (
+          <span className={`mt-1 block font-display leading-tight ${big ? "text-3xl sm:text-5xl" : "text-2xl"}`}>
+            <span className="site-sweep-thin">{article.title}</span>
+          </span>
+        )}
+        {lead && (
+          <span className={`mt-2 block text-ink-soft ${big ? "max-w-xl" : "line-clamp-2 text-sm"}`}>{lead}</span>
+        )}
+      </Link>
+    </Reveal>
+  );
+}
+
+// Like a magazine spread: the newest article big on the left (8 of 12 columns), two smaller ones stacked on the
+// right (4 columns), then a row with the others. On a phone everything is one column.
+function Spread({ entries, username, px }: { entries: Entry[]; username: string; px: string }) {
+  const [first, second, third, ...rest] = entries;
+  if (!first) return null;
+  const side = [second, third].filter((article): article is Entry => Boolean(article));
+  const restSpan = rest.length === 2 ? "md:col-span-6" : "md:col-span-4";
+  return (
+    <div className={`grid gap-x-8 gap-y-12 ${px} md:grid-cols-12`}>
+      <div className={side.length > 0 ? "md:col-span-8" : "md:col-span-12"}>
+        <SpreadCard article={first} username={username} big index={0} eager />
+      </div>
+      {side.length > 0 && (
+        <div className="flex flex-col gap-10 md:col-span-4">
+          {side.map((article, i) => (
+            <SpreadCard
+              key={article.id}
+              article={article}
+              username={username}
+              big={false}
+              index={i + 1}
+              eager={i === 0}
+            />
+          ))}
+        </div>
+      )}
+      {rest.map((article, i) => (
+        <div key={article.id} className={restSpan}>
+          <SpreadCard article={article} username={username} big={false} index={i + 3} eager={false} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -457,7 +585,11 @@ export function HomeArticles({
   introFont = "default",
   introSize = "auto",
 }: Props) {
-  const wide = mode === "full";
+  // bleed = Full width (edge to edge), inBox = Wide (inside a box with space left and right).
+  // Wide and Full width both use the wide layouts.
+  const bleed = mode === "full";
+  const inBox = mode === "wide";
+  const wide = mode !== "centered";
   const original = !wide && view === "list";
   const all = articles.filter((article): article is Entry => Boolean(article.slug));
   const shown = all.slice(0, original ? 3 : 6);
@@ -465,6 +597,7 @@ export function HomeArticles({
 
   const custom = titleAlign !== "center" || titleFont !== "default" || titleSize !== "auto" || Boolean(intro);
   const top = joined ? undefined : "site-pt";
+  const px = bleed ? EDGE_PAD : "";
 
   // The original: the small label at the left and the link at the right, then the list.
   if (original && !custom) {
@@ -486,7 +619,7 @@ export function HomeArticles({
     );
   }
 
-  const heading = (
+  const headingEl = (
     <DesignHeading
       title={title}
       href={null}
@@ -496,10 +629,17 @@ export function HomeArticles({
       size={titleSize}
       introFont={introFont}
       introSize={introSize}
+      box={inBox ? WIDE_BOX : undefined}
     />
   );
+  // In Wide even the Left edge, Right edge and Full places line up with the box, not with the screen.
+  const heading = inBox ? <div className={WIDE_BOX}>{headingEl}</div> : headingEl;
   const more = (
-    <div className={`-mt-4 px-5 pb-6 text-right sm:px-8 ${wide ? "" : "mx-auto max-w-5xl"}`}>
+    <div
+      className={`-mt-4 pb-6 text-right ${
+        bleed ? EDGE_PAD : inBox ? `${WIDE_BOX} ${EDGE_PAD}` : `mx-auto max-w-5xl ${EDGE_PAD}`
+      }`}
+    >
       <Link
         href={routes.section(username, "articles")}
         className="font-mono text-xs uppercase tracking-widest hover:opacity-70"
@@ -519,57 +659,74 @@ export function HomeArticles({
     );
   }
 
+  const content = wide ? (
+    wideView === "lead" ? (
+      <Lead
+        entries={shown}
+        username={username}
+        px={px}
+        bleed={bleed}
+        settings={{
+          rows: leadRows,
+          step: leadStep,
+          motion: leadMotion,
+          seconds,
+          top: leadTop,
+          bottom: leadBottom,
+          roll: leadRoll,
+        }}
+      />
+    ) : wideView === "pair" ? (
+      <Pair
+        entries={shown}
+        username={username}
+        top={pairTop === "on"}
+        height={mediaHeight}
+        ratio={stackRatio}
+        crop={stackCrop}
+        step={leadStep}
+        motion={leadMotion}
+        seconds={seconds}
+        px={px}
+        bleed={bleed}
+      />
+    ) : wideView === "spread" ? (
+      <Spread entries={shown} username={username} px={px} />
+    ) : wideView === "stackslide" ? (
+      <Stack
+        entries={shown}
+        username={username}
+        height={mediaHeight}
+        ratio={stackRatio}
+        crop={stackCrop}
+        px={px}
+        bleed={bleed}
+        slide={{ seconds }}
+      />
+    ) : (
+      <Stack
+        entries={shown}
+        username={username}
+        height={mediaHeight}
+        ratio={stackRatio}
+        crop={stackCrop}
+        px={px}
+        bleed={bleed}
+      />
+    )
+  ) : view === "index" ? (
+    <div className="mx-auto max-w-5xl px-5 sm:px-8">
+      <IndexRows entries={shown} username={username} />
+    </div>
+  ) : (
+    <GridCards entries={shown} username={username} size={size} />
+  );
+
   return (
     <section id="articles" aria-label={title} className={`${top ? `${top} ` : ""}site-pb-m`}>
       {heading}
       {more}
-      {wide && wideView === "lead" && (
-        <Lead
-          entries={shown}
-          username={username}
-          settings={{
-            rows: leadRows,
-            step: leadStep,
-            motion: leadMotion,
-            seconds,
-            top: leadTop,
-            bottom: leadBottom,
-            roll: leadRoll,
-          }}
-        />
-      )}
-      {wide && wideView === "pair" && (
-        <Pair
-          entries={shown}
-          username={username}
-          top={pairTop === "on"}
-          height={mediaHeight}
-          ratio={stackRatio}
-          crop={stackCrop}
-          step={leadStep}
-          motion={leadMotion}
-          seconds={seconds}
-        />
-      )}
-      {wide && wideView === "stackslide" && (
-        <Stack
-          entries={shown}
-          username={username}
-          height={mediaHeight}
-          ratio={stackRatio}
-          crop={stackCrop}
-          slide={{ seconds }}
-        />
-      )}
-      {wide && wideView === "stack" && (
-        <Stack entries={shown} username={username} height={mediaHeight} ratio={stackRatio} crop={stackCrop} />
-      )}
-      {!wide && view === "index" && (
-        <div className="mx-auto max-w-5xl px-5 sm:px-8">
-          <IndexRows entries={shown} username={username} />
-        </div>
-      )}
-      {!wide && view === "grid" && <GridCards entries={shown} username={username} size={size} />}
+      {inBox ? <div className={`${WIDE_BOX} ${EDGE_PAD}`}>{content}</div> : content}
     </section>
   );
 }

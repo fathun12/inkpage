@@ -88,6 +88,9 @@ import {
   writingWideViewHints,
   writingWideViewLabels,
   writingWideViews,
+  wideModeHints,
+  wideModeLabels,
+  wideModes,
   articleViewHints,
   articleViewLabels,
   articleViews,
@@ -912,7 +915,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
     </>
   );
 
-  const writingWide = draft.style.writingMode === "full";
+  const writingWide = draft.style.writingMode !== "centered";
   const writingStack =
     writingWide && (draft.style.writingWideView === "stack" || draft.style.writingWideView === "stackslide");
   const writingControls = (
@@ -920,7 +923,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Mode on Home</span>
         <div className="flex flex-wrap gap-2">
-          {designModes.map((m) => (
+          {wideModes.map((m) => (
             <label key={m} className={pill}>
               <input
                 type="radio"
@@ -929,11 +932,11 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 onChange={() => setStyle({ writingMode: m })}
                 className="sr-only"
               />
-              {designModeLabels[m]}
+              {wideModeLabels[m]}
             </label>
           ))}
         </div>
-        <p className="text-xs text-ink-soft">{designModeHints[draft.style.writingMode]}</p>
+        <p className="text-xs text-ink-soft">{wideModeHints[draft.style.writingMode]}</p>
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Layout on Home</span>
@@ -1106,7 +1109,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       </div>
     </>
   );
-  const articlesWide = draft.style.articlesMode === "full";
+  const articlesWide = draft.style.articlesMode !== "centered";
   const articlesStack =
     articlesWide &&
     (draft.style.articlesWideView === "stack" ||
@@ -1133,7 +1136,7 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Mode on Home</span>
         <div className="flex flex-wrap gap-2">
-          {designModes.map((m) => (
+          {wideModes.map((m) => (
             <label key={m} className={pill}>
               <input
                 type="radio"
@@ -1142,11 +1145,11 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 onChange={() => setStyle({ articlesMode: m })}
                 className="sr-only"
               />
-              {designModeLabels[m]}
+              {wideModeLabels[m]}
             </label>
           ))}
         </div>
-        <p className="text-xs text-ink-soft">{designModeHints[draft.style.articlesMode]}</p>
+        <p className="text-xs text-ink-soft">{wideModeHints[draft.style.articlesMode]}</p>
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink-soft">Layout on Home</span>
