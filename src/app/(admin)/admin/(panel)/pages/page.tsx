@@ -13,7 +13,7 @@ import { requireUser } from "@/features/auth/queries";
 import { deleteBlockResult, reorderBlocksResult, setBlockFlagResult } from "@/features/blocks/actions";
 import { getOwnBlocks } from "@/features/blocks/queries";
 import { getProfileById } from "@/features/profile/queries";
-import { saveSiteAction, signSiteUploadAction } from "@/features/site/actions";
+import { saveSiteResult, signSiteUploadAction } from "@/features/site/actions";
 import { saveProjectResult, saveWritingResult } from "@/features/site/items";
 import { savedText } from "@/lib/flash";
 import { ShopTab } from "./ShopTab";
@@ -52,7 +52,7 @@ export default async function PagesPage({ searchParams }: Props) {
 
       {tab === "home" && (
         <div className="pn-row">
-          <HomeForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />
+          <HomeForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />
         </div>
       )}
 
@@ -70,7 +70,7 @@ export default async function PagesPage({ searchParams }: Props) {
               tab="projects"
               name="Projects"
               value={site.projects}
-              action={saveSiteAction}
+              action={saveSiteResult}
               closeHref={tabHref("projects")}
             />
           }
@@ -91,7 +91,7 @@ export default async function PagesPage({ searchParams }: Props) {
               tab="writing"
               name="Writing"
               value={site.writing}
-              action={saveSiteAction}
+              action={saveSiteResult}
               closeHref={tabHref("writing")}
             />
           }
@@ -100,7 +100,7 @@ export default async function PagesPage({ searchParams }: Props) {
 
       {tab === "articles" && (
         <>
-          <PageTextForm key={formKey} tab="articles" name="Articles" value={site.articles} action={saveSiteAction} />
+          <PageTextForm key={formKey} tab="articles" name="Articles" value={site.articles} action={saveSiteResult} />
           <p className="text-sm text-ink-soft">The articles themselves are written and managed in Write.</p>
           <div>
             <ButtonLink href={routes.write} size="sm">
@@ -112,12 +112,12 @@ export default async function PagesPage({ searchParams }: Props) {
 
       {tab === "shop" && (
         <div className="pn-row">
-          <ShopTab key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />
+          <ShopTab key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />
         </div>
       )}
-      {tab === "gallery" && <GalleryPageForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
-      {tab === "about" && <AboutForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
-      {tab === "footer" && <FooterForm key={formKey} action={saveSiteAction} sign={signSiteUploadAction} site={site} />}
+      {tab === "gallery" && <GalleryPageForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />}
+      {tab === "about" && <AboutForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />}
+      {tab === "footer" && <FooterForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />}
     </div>
   );
 }

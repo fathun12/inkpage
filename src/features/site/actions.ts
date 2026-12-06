@@ -1,7 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { resolveTab, tabHref, type PagesTab } from "@/config/item-data";
+import { pagesTabLabels, resolveTab, tabHref, type PagesTab } from "@/config/item-data";
+import { routes } from "@/config/site";
 import {
   emailAddress,
   fileKey,
@@ -23,6 +25,7 @@ import { field } from "@/lib/form";
 import { musicEmbed } from "@/lib/music";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, isHttpUrl } from "@/lib/validation";
+import type { ActionResult } from "@/types/form";
 import type { VideoSignInput, VideoSignResult } from "@/types/media";
 import { bannerSlots, wibToIso } from "@/config/shop-page-style";
 import { sweepKeeping } from "./sweep";
@@ -194,18 +197,27 @@ export async function signSiteUploadAction(input: VideoSignInput): Promise<Video
   return signSiteUpload(user.id, input);
 }
 
+function ok(message: string): ActionResult {
+  return { ok: true, message };
+}
+
+function fail(message: string): ActionResult {
+  return { ok: false, message };
+}
+
 // Saves ONE tab of the Pages screen (the form says which one in "tab"). The other tabs keep what they have.
-export async function saveSiteAction(formData: FormData): Promise<void> {
+// It RETURNS the result; the doors at the end of the file turn it into a redirect (old) or hand it back (new).
+// sweepOnFail: after a redirect a file that was uploaded but not saved is lost, so the old door deletes it on a
+// failure. The new door keeps the panel open with the file still in the form, so on a failure nothing is deleted.
+async function saveSite(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
   const user = await requireUser();
   const tab = resolveTab(field(formData, "tab"));
-  const back = tabHref(tab);
   const current = await getProfileById(user.id);
   const old = readSite(current?.site);
 
-  // Files uploaded but not saved are lost after a redirect, so they are deleted on every failure.
-  const abort = async (message: string): Promise<void> => {
-    await sweepKeeping(user.id, siteMediaUrls(old));
-    return redirectWithError(back, message);
+  const abort = async (message: string): Promise<ActionResult> => {
+    if (sweepOnFail) await sweepKeeping(user.id, siteMediaUrls(old));
+    return fail(message);
   };
 
   const parsed = textSchema.safeParse({
@@ -563,6 +575,23 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
   }
 
   const leftover = await sweepKeeping(user.id, siteMediaUrls(next));
-  if (leftover) return redirectWithError(back, `Saved, but old files could not be deleted from storage: ${leftover}`);
-  redirectWithSaved(back, "Saved.");
+  if (leftover) return ok(`${pagesTabLabels[tab]} saved, but old files could not be deleted from storage: ${leftover}`);
+  return ok(`${pagesTabLabels[tab]} saved.`);
+}
+
+// ---- Old door: redirect with a message (kept, no screen uses it now) ----
+
+export async function saveSiteAction(formData: FormData): Promise<void> {
+  const back = tabHref(resolveTab(field(formData, "tab")));
+  const result = await saveSite(formData, true);
+  if (result.ok) return redirectWithSaved(back, result.message);
+  return redirectWithError(back, result.message);
+}
+
+// ---- New door: returns the result, no redirect (Pages, every tab) ----
+
+export async function saveSiteResult(formData: FormData): Promise<ActionResult> {
+  const result = await saveSite(formData, false);
+  if (result.ok) revalidatePath(routes.pages.split("?")[0]);
+  return result;
 }

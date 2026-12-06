@@ -2,8 +2,9 @@ import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { mediaConfig } from "@/config/media";
 import { isoToWib } from "@/config/shop-page-style";
 import { siteLimits, type SiteSettings } from "@/config/site-content";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelForm } from "./panel/PanelForm";
 import { PanelSection as Section } from "./panel/PanelSection";
 import { BannerRows, SiteTextRows } from "./rows/ShopRows";
@@ -12,7 +13,7 @@ import { SiteMediaInput } from "./SiteMediaInput";
 const mediaHint = `JPG, PNG, WebP, GIF, MP4 or WebM, up to ${mediaConfig.siteMedia.maxMb} MB, kept in original quality. A file uploads as soon as you pick it, then press Save.`;
 
 type Props = {
-  action: FormAction;
+  action: ResultAction;
   sign: VideoSignAction;
   site: SiteSettings;
   // The active products, for the Featured products pick.
@@ -24,7 +25,7 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
   const shop = site.shopPage;
   const event = shop.event;
   return (
-    <PanelForm action={action} title="Shop page" saveLabel="Save Shop">
+    <PanelForm resultAction={action} resetKey={fingerprint([shop, site.credits])} title="Shop page" saveLabel="Save Shop">
       <input type="hidden" name="tab" value="shop" />
 
       <Section title="News bar" hint="The thin bar at the very top of the Shop page. It has its own text, apart from Home." open>

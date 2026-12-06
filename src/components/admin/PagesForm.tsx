@@ -3,14 +3,15 @@ import { Field, Input, Textarea } from "@/components/ui/Field";
 import { pagesTabLabels, type PagesTab } from "@/config/item-data";
 import { mediaConfig } from "@/config/media";
 import { siteLimits, type PageText, type SiteSettings } from "@/config/site-content";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelForm } from "./panel/PanelForm";
 import { PanelSection as Section } from "./panel/PanelSection";
 import { NewsRows, VisitRows } from "./rows/HomeRows";
 import { SiteMediaInput } from "./SiteMediaInput";
 
-type Base = { action: FormAction };
+type Base = { action: ResultAction };
 type WithMedia = Base & { sign: VideoSignAction; site: SiteSettings };
 
 const mediaHint = `JPG, PNG, WebP, GIF, MP4 or WebM, up to ${mediaConfig.siteMedia.maxMb} MB each, kept in original quality. A file uploads as soon as you pick it, then press Save. Under each file you can write a credit or source: it shows small at the bottom right of the media.`;
@@ -22,17 +23,26 @@ function TabForm({
   label,
   title,
   closeHref,
+  resetKey,
   children,
 }: {
   tab: PagesTab;
-  action: FormAction;
+  action: ResultAction;
   label: string;
   title?: string;
   closeHref?: string;
+  // A fingerprint of the saved data: after a good save the fields and the rows are made again from it.
+  resetKey: string;
   children: ReactNode;
 }) {
   return (
-    <PanelForm action={action} title={title ?? pagesTabLabels[tab]} saveLabel={label} closeHref={closeHref}>
+    <PanelForm
+      resultAction={action}
+      resetKey={resetKey}
+      title={title ?? pagesTabLabels[tab]}
+      saveLabel={label}
+      closeHref={closeHref}
+    >
       <input type="hidden" name="tab" value={tab} />
       {children}
     </PanelForm>
@@ -41,7 +51,7 @@ function TabForm({
 
 export function HomeForm({ action, sign, site }: WithMedia) {
   return (
-    <TabForm tab="home" action={action} label="Save Home">
+    <TabForm tab="home" action={action} label="Save Home" resetKey={fingerprint(site)}>
       <Section title="News bar" hint="Short lines that slide at the very top." open>
         <NewsRows site={site} />
         <label className="flex items-center gap-2 text-sm">
@@ -280,7 +290,14 @@ export function PageTextForm({
   closeHref,
 }: Base & { tab: "projects" | "writing" | "articles"; name: string; value: PageText; closeHref?: string }) {
   return (
-    <TabForm tab={tab} action={action} label="Save" title={`${name} page text`} closeHref={closeHref}>
+    <TabForm
+      tab={tab}
+      action={action}
+      label="Save"
+      title={`${name} page text`}
+      closeHref={closeHref}
+      resetKey={fingerprint(value)}
+    >
       <Section title={`${name} page`} hint="Title and text at the top of the page." open>
         <Field label="Title" htmlFor={`${tab}_title`} hint={`Optional. Default: ${name}.`}>
           <Input id={`${tab}_title`} name={`${tab}_title`} defaultValue={value.title ?? ""} maxLength={siteLimits.title} />
@@ -295,7 +312,7 @@ export function PageTextForm({
 
 export function AboutForm({ action, sign, site }: WithMedia) {
   return (
-    <TabForm tab="about" action={action} label="Save About">
+    <TabForm tab="about" action={action} label="Save About" resetKey={fingerprint(site)}>
       <Section title="About page" hint="Appears in the menu once it has text or a photo." open>
         <Field label="Title" htmlFor="about_title" hint="Optional. Default: About.">
           <Input id="about_title" name="about_title" defaultValue={site.about.title ?? ""} maxLength={siteLimits.title} />
@@ -345,7 +362,7 @@ export function AboutForm({ action, sign, site }: WithMedia) {
 
 export function FooterForm({ action, sign, site }: WithMedia) {
   return (
-    <TabForm tab="footer" action={action} label="Save Footer">
+    <TabForm tab="footer" action={action} label="Save Footer" resetKey={fingerprint(site)}>
       <Section title="Footer" hint="Social links come from your Social links block under Links." open>
         <Field label="Note" htmlFor="footer_note" hint="Optional. A short line.">
           <Textarea id="footer_note" name="footer_note" defaultValue={site.footerNote ?? ""} rows={2} maxLength={siteLimits.footerNote} />

@@ -1,19 +1,20 @@
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { mediaConfig } from "@/config/media";
 import { siteLimits, type SiteSettings } from "@/config/site-content";
-import type { FormAction } from "@/types/form";
+import type { ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 import { SiteMediaInput } from "./SiteMediaInput";
 
-type Props = { action: FormAction; sign: VideoSignAction; site: SiteSettings };
+type Props = { action: ResultAction; sign: VideoSignAction; site: SiteSettings };
 
 // The texts and the photos of the Gallery page. Width and layout are set in Customize, page Gallery.
 export function GalleryPageForm({ action, sign, site }: Props) {
   const gallery = site.galleryPage;
   return (
-    <PanelForm action={action} title="Gallery page" saveLabel="Save Gallery">
+    <PanelForm resultAction={action} resetKey={fingerprint(gallery)} title="Gallery page" saveLabel="Save Gallery">
       <input type="hidden" name="tab" value="gallery" />
 
       <PanelBlock kind="text">
