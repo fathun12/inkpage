@@ -41,6 +41,9 @@ ${stagger}
 // The numbered list under the big article. If every row fits, it is a plain list. If there are more articles than
 // rows, a window of "rows" articles changes by itself: a whole page at a time, or one article at a time, with a
 // slide or a fade. It pauses while the pointer or focus is on it and in a hidden tab.
+// The height of the list never changes while it rotates, so the page below never moves: every possible window
+// is also placed invisibly in the same box, which makes the box as tall as the tallest window from the first
+// moment (and again whenever the title size, the spacing or the screen size changes).
 export function LeadRows({ items, rows, step, motion, seconds }: Props) {
   const len = items.length;
   const shown = Math.max(1, Math.min(rows, len));
@@ -48,12 +51,8 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
   const jump = step === "page" ? shown : 1;
 
   const [state, setState] = useState<{ cur: number; prev: number | null; n: number }>({ cur: 0, prev: null, n: 0 });
-  // The height of the window on show. The list is as tall as its rows, so the space under the last row follows
-  // the rows (it never keeps the height of a taller window, or of an older size or spacing).
-  const [height, setHeight] = useState<number | null>(null);
   const paused = useRef(false);
   const last = useRef(0);
-  const layer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!sliding) return;
@@ -76,16 +75,6 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
     const t = window.setTimeout(() => setState((s) => ({ ...s, prev: null })), wait);
     return () => window.clearTimeout(t);
   }, [state.n, state.prev, motion, shown]);
-
-  // The list is exactly as tall as the window on show. It follows when the window changes, when the title size or
-  // the spacing changes and when the screen is resized.
-  useEffect(() => {
-    const el = layer.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [state.n]);
 
   if (!sliding) return <ul className="border-b border-line">{items}</ul>;
 
@@ -110,20 +99,18 @@ export function LeadRows({ items, rows, step, motion, seconds }: Props) {
       }}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div
-        className="grid overflow-hidden transition-[height] duration-500 ease-out motion-reduce:transition-none"
-        style={{ height: height ?? undefined }}
-      >
+      <div className="grid overflow-hidden">
+        {Array.from({ length: len }, (_, start) => (
+          <div key={`size-${start}`} aria-hidden inert className="lead-layer pointer-events-none invisible">
+            <ul className="border-b border-line">{windowOf(start)}</ul>
+          </div>
+        ))}
         {state.prev !== null && (
           <div key={`out-${state.n}`} aria-hidden inert className={`lead-layer ${outClass[motion]}`}>
             <ul className="border-b border-line">{windowOf(state.prev)}</ul>
           </div>
         )}
-        <div
-          key={`in-${state.n}`}
-          ref={layer}
-          className={state.prev !== null ? `lead-layer ${inClass[motion]}` : "lead-layer"}
-        >
+        <div key={`in-${state.n}`} className={state.prev !== null ? `lead-layer ${inClass[motion]}` : "lead-layer"}>
           <ul className="border-b border-line">{windowOf(state.cur)}</ul>
         </div>
       </div>
