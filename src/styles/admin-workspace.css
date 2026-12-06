@@ -114,3 +114,136 @@
     transition: none;
   }
 }
+
+
+/* ---- The canvas (A5): the work area is an open plane you can move and zoom. ----
+   AdminMain.tsx sets --cx, --cy (place) and --cz (zoom) on .cv-layer. Below 1024px there is no canvas: the page is
+   a normal scrolling page (under 768px the whole page scrolls). */
+
+.cv {
+  min-width: 0;
+  flex: 1 1 0%;
+  padding: 2rem 1.25rem;
+}
+
+.cv-hud {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .cv {
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 3rem 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* overflow: clip, not hidden: code (scrollIntoView, focus) can never scroll it, so the maths of the view stays true. */
+  .cv {
+    position: relative;
+    overflow: clip;
+    padding: 0;
+    cursor: grab;
+  }
+
+  .cv[data-panning] {
+    cursor: grabbing;
+  }
+
+  .cv-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 3rem 2.5rem 6rem;
+    transform: translate3d(var(--cx, 0px), var(--cy, 0px), 0) scale(var(--cz, 1));
+    transform-origin: 0 0;
+  }
+
+  .cv-layer .pn {
+    cursor: default;
+  }
+
+  /* A panel is at most one screen high (in canvas units, so it is also one screen at any zoom).
+     Its header stays and its body scrolls on its own: that is where the wheel scrolls. */
+  .cv-layer .pn:not(.rs-pop) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc((100dvh - 4rem) / var(--cz, 1));
+  }
+
+  .cv-layer .pn[data-h] {
+    max-height: none;
+  }
+
+  .cv-layer .pn:not(.rs-pop) > form {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  .cv-layer .pn .pn-head {
+    position: static;
+    flex: none;
+  }
+
+  .cv-layer .pn .pn-body {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cv-layer .pn .pn-foot {
+    flex: none;
+  }
+
+  /* Zoom and reset, bottom left of the canvas. */
+  .cv-hud {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
+    cursor: default;
+    font-size: 12px;
+  }
+
+  .cv-hud button {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--c-ink-soft);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .cv-hud button:hover:not(:disabled) {
+    background: var(--c-highlight);
+    color: var(--c-ink);
+  }
+
+  .cv-hud button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .cv-hud-z {
+    min-width: 44px;
+    color: var(--c-ink-soft);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-align: center;
+  }
+}

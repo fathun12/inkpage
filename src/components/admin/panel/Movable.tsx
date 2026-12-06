@@ -10,10 +10,12 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { getView } from "./canvas-view";
 import { getBoxes, setBox, subscribeBoxes, type PanelBox } from "./panel-layout";
 
 const MIN_W = 260;
 const MIN_H = 140;
+const BOUND = 6000; // the same limit as the saved layout (panel-layout.ts)
 const WIDE = "(min-width: 1024px)";
 // The panel you touched last goes on top. This is not saved.
 let topZ = 20;
@@ -25,12 +27,10 @@ type Drag = {
   startX: number;
   startY: number;
   from: PanelBox;
+  // Size of the panel in canvas units (not screen pixels), and the zoom of the canvas when the drag began.
   width: number;
   height: number;
-  minX: number;
-  maxX: number;
-  minY: number;
-  maxY: number;
+  zoom: number;
   last: PanelBox;
 };
 
@@ -48,8 +48,9 @@ type Props = {
 };
 
 // The outside of a panel. On a wide screen you drag it by its header (the element marked data-drag), make it wider
-// from its right edge, and bigger from its corner. While you drag, only the style of this one element changes;
-// the result is saved once when you let go.
+// from its right edge, and bigger from its corner. Distances are divided by the zoom of the canvas, so the panel
+// follows the pointer at any zoom. While you drag, only the style of this one element changes;
+// the result is saved once when you let go. There is no wall: the canvas is open (Reset view and Tidy up bring things back).
 export function Movable({ panelId, className, hidden, domId, children }: Props) {
   const pathname = usePathname();
   const key = `${pathname}|${panelId}`;
@@ -90,23 +91,17 @@ export function Movable({ panelId, className, hidden, domId, children }: Props) 
     if (!mode) return;
 
     const rect = el.getBoundingClientRect();
-    const from = getBoxes()[key] ?? none;
-    // Where the panel would be without any move. The limits keep a piece of it on the screen.
-    const baseLeft = rect.left - from.x;
-    const baseTop = rect.top - from.y;
+    const zoom = getView(pathname).z;
     drag.current = {
       mode,
       pointer: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
-      from,
-      width: rect.width,
-      height: rect.height,
-      minX: Math.min(from.x, 100 - rect.width - baseLeft),
-      maxX: Math.max(from.x, window.innerWidth - 100 - baseLeft),
-      minY: Math.min(from.y, -baseTop),
-      maxY: Math.max(from.y, window.innerHeight - 60 - baseTop),
-      last: from,
+      from: getBoxes()[key] ?? none,
+      width: rect.width / zoom,
+      height: rect.height / zoom,
+      zoom,
+      last: getBoxes()[key] ?? none,
     };
     el.setPointerCapture(e.pointerId);
     el.setAttribute("data-dragging", "");
@@ -117,11 +112,11 @@ export function Movable({ panelId, className, hidden, domId, children }: Props) 
     const d = drag.current;
     if (!d || e.pointerId !== d.pointer) return;
     const el = e.currentTarget;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
+    const dx = (e.clientX - d.startX) / d.zoom;
+    const dy = (e.clientY - d.startY) / d.zoom;
     if (d.mode === "move") {
-      const x = Math.round(clamp(d.from.x + dx, d.minX, d.maxX));
-      const y = Math.round(clamp(d.from.y + dy, d.minY, d.maxY));
+      const x = Math.round(clamp(d.from.x + dx, -BOUND, BOUND));
+      const y = Math.round(clamp(d.from.y + dy, -BOUND, BOUND));
       d.last = { ...d.from, x, y };
       el.style.setProperty("--mx", `${x}px`);
       el.style.setProperty("--my", `${y}px`);
