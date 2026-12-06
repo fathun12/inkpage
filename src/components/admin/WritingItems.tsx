@@ -10,6 +10,7 @@ import type { VideoSignAction } from "@/types/media";
 import { BlockTools } from "./items/BlockTools";
 import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
 import { CheckField } from "./panel/CheckField";
+import { ChildPanels } from "./panel/ChildPanels";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
@@ -67,29 +68,43 @@ function WritingPanel({ item, visible, actions, sign, base }: PanelProps) {
         </Field>
       </PanelBlock>
 
-      <PanelBlock kind="media">
-        <Field
-          label="Image"
-          htmlFor={`w-image-${uid}`}
-          hint="Optional. Uploads as soon as you pick it, then press Save at the top. Picking a new one replaces the old one."
-        >
-          <SiteMediaInput
-            slot="wimg"
-            inputId={`w-image-${uid}`}
-            current={item?.uploaded ? [item.uploaded] : []}
-            max={1}
-            sign={sign}
-            credits={{}}
-          />
-        </Field>
-        {item && (
-          <CheckField
-            name="refresh_og"
-            label="Refresh image from the link"
-            hint="Used only when no image is uploaded. Medium often blocks this: then upload an image yourself."
-          />
-        )}
-      </PanelBlock>
+      <ChildPanels
+        label="Add to this item"
+        items={[
+          {
+            id: "media",
+            label: "Media",
+            title: "Media",
+            icon: "image",
+            count: item?.uploaded ? 1 : 0,
+            children: (
+              <PanelBlock kind="media">
+                <Field
+                  label="Image"
+                  htmlFor={`w-image-${uid}`}
+                  hint="Optional. Uploads as soon as you pick it, then press Save in the item panel. Picking a new one replaces the old one."
+                >
+                  <SiteMediaInput
+                    slot="wimg"
+                    inputId={`w-image-${uid}`}
+                    current={item?.uploaded ? [item.uploaded] : []}
+                    max={1}
+                    sign={sign}
+                    credits={{}}
+                  />
+                </Field>
+                {item && (
+                  <CheckField
+                    name="refresh_og"
+                    label="Refresh image from the link"
+                    hint="Used only when no image is uploaded. Medium often blocks this: then upload an image yourself."
+                  />
+                )}
+              </PanelBlock>
+            ),
+          },
+        ]}
+      />
 
       <PanelBlock kind="options">
         <CheckField

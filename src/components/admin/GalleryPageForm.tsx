@@ -4,6 +4,7 @@ import { siteLimits, type SiteSettings } from "@/config/site-content";
 import type { ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import { fingerprint } from "./panel/fingerprint";
+import { MediaPanel } from "./panel/MediaPanel";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 import { SiteMediaInput } from "./SiteMediaInput";
@@ -26,7 +27,7 @@ export function GalleryPageForm({ action, sign, site }: Props) {
         </Field>
       </PanelBlock>
 
-      <PanelBlock kind="media">
+      <MediaPanel id="gallery-photos" title="Photos" count={gallery.photos.length}>
         <Field
           label={`Photos (up to ${siteLimits.galleryPhotos})`}
           htmlFor="site-gallerypage"
@@ -41,7 +42,7 @@ export function GalleryPageForm({ action, sign, site }: Props) {
             noCredit
           />
         </Field>
-      </PanelBlock>
+      </MediaPanel>
     </PanelForm>
   );
 }

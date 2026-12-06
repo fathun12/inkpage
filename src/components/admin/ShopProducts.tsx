@@ -9,6 +9,7 @@ import type { VideoSignAction } from "@/types/media";
 import type { ProductWithFiles, ShopSignAction } from "@/types/shop";
 import { Gap, ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
 import { CheckField } from "./panel/CheckField";
+import { ChildPanels } from "./panel/ChildPanels";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
@@ -103,31 +104,54 @@ function ProductPanel({ product, actions, base }: PanelProps) {
         </Field>
       </PanelBlock>
 
-      <PanelBlock kind="media" hint="Photos shown in the shop.">
-        <p className="text-xs text-ink-soft">
-          JPG, PNG, WebP, GIF, MP4 or WebM, up to {mediaConfig.siteMedia.maxMb} MB each, up to {L.media} files. The first
-          one is the cover. To change the cover, remove files and add them again in the order you want. Photos open a
-          crop window, square (1:1) by default. GIFs and videos are not cropped: the shop shows them cut to a square. A
-          file uploads as soon as you pick it, then press Save at the top.
-        </p>
-        <SiteMediaInput
-          slot="product"
-          current={product?.media ?? []}
-          max={L.media}
-          sign={actions.signMedia}
-          credits={{}}
-          noCredit
-          inputId={`product-media-${key}`}
-        />
-      </PanelBlock>
-
-      <PanelBlock kind="media" hint="What the buyer downloads. Private.">
-        {product ? (
-          <ShopFileInput productId={product.id} current={product.files} sign={actions.sign} />
-        ) : (
-          <p className="text-sm text-ink-soft">Save the product first. Then open it and add its files.</p>
-        )}
-      </PanelBlock>
+      <ChildPanels
+        label="Add to this product"
+        items={[
+          {
+            id: "media",
+            label: "Media",
+            title: "Shop media",
+            icon: "image",
+            count: product?.media.length ?? 0,
+            children: (
+              <PanelBlock kind="media" hint="Photos shown in the shop.">
+                <p className="text-xs text-ink-soft">
+                  JPG, PNG, WebP, GIF, MP4 or WebM, up to {mediaConfig.siteMedia.maxMb} MB each, up to {L.media} files.
+                  The first one is the cover. To change the cover, remove files and add them again in the order you
+                  want. Photos open a crop window, square (1:1) by default. GIFs and videos are not cropped: the shop
+                  shows them cut to a square. A file uploads as soon as you pick it, then press Save in the product
+                  panel.
+                </p>
+                <SiteMediaInput
+                  slot="product"
+                  current={product?.media ?? []}
+                  max={L.media}
+                  sign={actions.signMedia}
+                  credits={{}}
+                  noCredit
+                  inputId={`product-media-${key}`}
+                />
+              </PanelBlock>
+            ),
+          },
+          {
+            id: "files",
+            label: "Files",
+            title: "Files to download",
+            icon: "down",
+            count: product?.files.length ?? 0,
+            children: (
+              <PanelBlock kind="media" hint="What the buyer downloads. Private.">
+                {product ? (
+                  <ShopFileInput productId={product.id} current={product.files} sign={actions.sign} />
+                ) : (
+                  <p className="text-sm text-ink-soft">Save the product first. Then open it and add its files.</p>
+                )}
+              </PanelBlock>
+            ),
+          },
+        ]}
+      />
 
       <PanelBlock kind="options">
         <div className="grid gap-4 sm:grid-cols-2">

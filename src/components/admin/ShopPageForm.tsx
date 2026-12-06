@@ -5,6 +5,7 @@ import { siteLimits, type SiteSettings } from "@/config/site-content";
 import type { ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import { fingerprint } from "./panel/fingerprint";
+import { MediaPanel } from "./panel/MediaPanel";
 import { PanelForm } from "./panel/PanelForm";
 import { PanelSection as Section } from "./panel/PanelSection";
 import { BannerRows, SiteTextRows } from "./rows/ShopRows";
@@ -72,16 +73,18 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
       </Section>
 
       <Section title="Site-page" hint="One media (picture, GIF or video) edge to edge under the news bar.">
-        <Field label="Media" htmlFor="site-sitepage" hint={`One item. ${mediaHint}`}>
-          <SiteMediaInput
-            slot="sitepage"
-            current={shop.siteMedia ? [shop.siteMedia] : []}
-            max={1}
-            sign={sign}
-            credits={site.credits}
-            noCredit
-          />
-        </Field>
+        <MediaPanel id="sitepage-media" count={shop.siteMedia ? 1 : 0}>
+          <Field label="Media" htmlFor="site-sitepage" hint={`One item. ${mediaHint}`}>
+            <SiteMediaInput
+              slot="sitepage"
+              current={shop.siteMedia ? [shop.siteMedia] : []}
+              max={1}
+              sign={sign}
+              credits={site.credits}
+              noCredit
+            />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section
@@ -115,29 +118,33 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
       </Section>
 
       <Section title="Gallery" hint="A wide frame of photos that fade into each other. Up to 12.">
-        <Field label={`Photos (up to ${siteLimits.gallery})`} htmlFor="site-shopgallery" hint={mediaHint}>
-          <SiteMediaInput
-            slot="shopgallery"
-            current={shop.gallery}
-            max={siteLimits.gallery}
-            sign={sign}
-            credits={site.credits}
-            noCredit
-          />
-        </Field>
+        <MediaPanel id="shopgallery-media" title="Photos" count={shop.gallery.length}>
+          <Field label={`Photos (up to ${siteLimits.gallery})`} htmlFor="site-shopgallery" hint={mediaHint}>
+            <SiteMediaInput
+              slot="shopgallery"
+              current={shop.gallery}
+              max={siteLimits.gallery}
+              sign={sign}
+              credits={site.credits}
+              noCredit
+            />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section title="Second site-page" hint="One more media strip right above the footer. Turn it off in Customize.">
-        <Field label="Media" htmlFor="site-sitepage2" hint={`One item. ${mediaHint}`}>
-          <SiteMediaInput
-            slot="sitepage2"
-            current={shop.siteMedia2 ? [shop.siteMedia2] : []}
-            max={1}
-            sign={sign}
-            credits={site.credits}
-            noCredit
-          />
-        </Field>
+        <MediaPanel id="sitepage2-media" count={shop.siteMedia2 ? 1 : 0}>
+          <Field label="Media" htmlFor="site-sitepage2" hint={`One item. ${mediaHint}`}>
+            <SiteMediaInput
+              slot="sitepage2"
+              current={shop.siteMedia2 ? [shop.siteMedia2] : []}
+              max={1}
+              sign={sign}
+              credits={site.credits}
+              noCredit
+            />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section title="Featured products" hint="One or two big products. Pick them from the active products.">
@@ -156,16 +163,18 @@ export function ShopPageForm({ action, sign, site, products }: Props) {
       </Section>
 
       <Section title="Media link" hint="A wide photo with a link to the Catalog under it.">
-        <Field label="Photo" htmlFor="site-medialink" hint={`One item. ${mediaHint}`}>
-          <SiteMediaInput
-            slot="medialink"
-            current={shop.mediaLinkMedia ? [shop.mediaLinkMedia] : []}
-            max={1}
-            sign={sign}
-            credits={site.credits}
-            noCredit
-          />
-        </Field>
+        <MediaPanel id="medialink-media" title="Photo" count={shop.mediaLinkMedia ? 1 : 0}>
+          <Field label="Photo" htmlFor="site-medialink" hint={`One item. ${mediaHint}`}>
+            <SiteMediaInput
+              slot="medialink"
+              current={shop.mediaLinkMedia ? [shop.mediaLinkMedia] : []}
+              max={1}
+              sign={sign}
+              credits={site.credits}
+              noCredit
+            />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section title="Section titles" hint="All the texts of the sections of the Shop page.">

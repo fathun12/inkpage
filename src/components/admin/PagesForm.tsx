@@ -6,6 +6,7 @@ import { siteLimits, type PageText, type SiteSettings } from "@/config/site-cont
 import type { ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import { fingerprint } from "./panel/fingerprint";
+import { MediaPanel } from "./panel/MediaPanel";
 import { PanelForm } from "./panel/PanelForm";
 import { PanelSection as Section } from "./panel/PanelSection";
 import { NewsRows, VisitRows } from "./rows/HomeRows";
@@ -87,27 +88,31 @@ export function HomeForm({ action, sign, site }: WithMedia) {
         <Field label="Caption" htmlFor="hero_caption" hint="Optional. Empty uses your bio.">
           <Input id="hero_caption" name="hero_caption" defaultValue={site.heroCaption ?? ""} maxLength={siteLimits.caption} />
         </Field>
-        <Field label={`Slides (up to ${siteLimits.hero})`} htmlFor="site-hero" hint={`Several items slide one after another. ${mediaHint}`}>
-          <SiteMediaInput slot="hero" current={site.hero} max={siteLimits.hero} sign={sign} credits={site.credits} />
-        </Field>
+        <MediaPanel id="hero-media" title="Slides" count={site.hero.length}>
+          <Field label={`Slides (up to ${siteLimits.hero})`} htmlFor="site-hero" hint={`Several items slide one after another. ${mediaHint}`}>
+            <SiteMediaInput slot="hero" current={site.hero} max={siteLimits.hero} sign={sign} credits={site.credits} />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section title="Header background" hint="A picture, GIF or video behind the menu bar.">
-        <Field
-          label="Media"
-          htmlFor="site-headerbg"
-          hint={`Optional. It shows when Header background is set to Media (Customize, Bars & footer, Header background). One item. A video is silent, loops, and plays only while the bar is on the screen. ${mediaHint}`}
-        >
-          {/* "headerbg" is a new slot name, so it is cast like the Steam slot. */}
-          <SiteMediaInput
-            slot={"headerbg" as never}
-            current={site.headerMedia ? [site.headerMedia] : []}
-            max={1}
-            sign={sign}
-            credits={site.credits}
-            noCredit
-          />
-        </Field>
+        <MediaPanel id="headerbg-media" count={site.headerMedia ? 1 : 0}>
+          <Field
+            label="Media"
+            htmlFor="site-headerbg"
+            hint={`Optional. It shows when Header background is set to Media (Customize, Bars & footer, Header background). One item. A video is silent, loops, and plays only while the bar is on the screen. ${mediaHint}`}
+          >
+            {/* "headerbg" is a new slot name, so it is cast like the Steam slot. */}
+            <SiteMediaInput
+              slot={"headerbg" as never}
+              current={site.headerMedia ? [site.headerMedia] : []}
+              max={1}
+              sign={sign}
+              credits={site.credits}
+              noCredit
+            />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section title="Section titles" hint="Small labels above the sections of Home. Empty = no label.">
@@ -264,18 +269,22 @@ export function HomeForm({ action, sign, site }: WithMedia) {
       </Section>
 
       <Section title="Link list" hint="The list of links over a big media.">
-        <Field label="Media behind the list" htmlFor="site-index" hint={`One item. ${mediaHint}`}>
-          <SiteMediaInput slot="index" current={site.indexMedia ? [site.indexMedia] : []} max={1} sign={sign} credits={site.credits} />
-        </Field>
+        <MediaPanel id="index-media" count={site.indexMedia ? 1 : 0}>
+          <Field label="Media behind the list" htmlFor="site-index" hint={`One item. ${mediaHint}`}>
+            <SiteMediaInput slot="index" current={site.indexMedia ? [site.indexMedia] : []} max={1} sign={sign} credits={site.credits} />
+          </Field>
+        </MediaPanel>
         <p className="text-xs text-ink-soft">
           The links themselves are added on the Links screen, with &quot;Show on page&quot; set to Home.
         </p>
       </Section>
 
       <Section title="Gallery" hint="Full width above the footer. Photos fade in and out. No title.">
-        <Field label={`Media (up to ${siteLimits.gallery})`} htmlFor="site-gallery" hint={mediaHint}>
-          <SiteMediaInput slot="gallery" current={site.gallery} max={siteLimits.gallery} sign={sign} credits={site.credits} />
-        </Field>
+        <MediaPanel id="gallery-media" count={site.gallery.length}>
+          <Field label={`Media (up to ${siteLimits.gallery})`} htmlFor="site-gallery" hint={mediaHint}>
+            <SiteMediaInput slot="gallery" current={site.gallery} max={siteLimits.gallery} sign={sign} credits={site.credits} />
+          </Field>
+        </MediaPanel>
       </Section>
     </TabForm>
   );
@@ -327,9 +336,11 @@ export function AboutForm({ action, sign, site }: WithMedia) {
         >
           <Textarea id="alt_names" name="alt_names" defaultValue={site.alternateNames.join("\n")} rows={3} maxLength={320} />
         </Field>
-        <Field label="Photo" htmlFor="site-about" hint={`Optional. ${mediaHint}`}>
-          <SiteMediaInput slot="about" current={site.about.photo ? [site.about.photo] : []} max={1} sign={sign} credits={site.credits} />
-        </Field>
+        <MediaPanel id="about-media" title="Photo" count={site.about.photo ? 1 : 0}>
+          <Field label="Photo" htmlFor="site-about" hint={`Optional. ${mediaHint}`}>
+            <SiteMediaInput slot="about" current={site.about.photo ? [site.about.photo] : []} max={1} sign={sign} credits={site.credits} />
+          </Field>
+        </MediaPanel>
       </Section>
 
       <Section title="Steam" hint="Your Steam profile, shown on the About page.">
@@ -347,14 +358,16 @@ export function AboutForm({ action, sign, site }: WithMedia) {
         >
           <Input id="steam_id_2" name="steam_id_2" placeholder="7656119XXXXXXXXXX" defaultValue={site.steamId2 ?? ""} maxLength={120} />
         </Field>
-        <Field
-          label="Background media"
-          htmlFor="site-steam"
-          hint={`Optional. An image, GIF or video behind the Steam section. It shows when the Background of Steam is set to Media (Customize, About page, Steam). One item. ${mediaHint}`}
-        >
-          {/* "steam" is a new slot name, so it is cast: the form field names are add_steam and remove_steam. */}
-          <SiteMediaInput slot={"steam" as never} current={site.steamMedia ? [site.steamMedia] : []} max={1} sign={sign} credits={site.credits} />
-        </Field>
+        <MediaPanel id="steam-media" title="Background media" count={site.steamMedia ? 1 : 0}>
+          <Field
+            label="Background media"
+            htmlFor="site-steam"
+            hint={`Optional. An image, GIF or video behind the Steam section. It shows when the Background of Steam is set to Media (Customize, About page, Steam). One item. ${mediaHint}`}
+          >
+            {/* "steam" is a new slot name, so it is cast: the form field names are add_steam and remove_steam. */}
+            <SiteMediaInput slot={"steam" as never} current={site.steamMedia ? [site.steamMedia] : []} max={1} sign={sign} credits={site.credits} />
+          </Field>
+        </MediaPanel>
       </Section>
     </TabForm>
   );
@@ -383,20 +396,22 @@ export function FooterForm({ action, sign, site }: WithMedia) {
       </Section>
 
       <Section title="Background media" hint="A picture, GIF or video behind the footer.">
-        <Field
-          label="Media"
-          htmlFor="site-footerbg"
-          hint={`Optional. It shows when the Background of the footer is set to Media (Customize, Bars & footer, Footer, Background). One item. A video is silent, loops, and plays only while the footer is on the screen. ${mediaHint}`}
-        >
-          <SiteMediaInput
-            slot="footerbg"
-            current={site.footerMedia ? [site.footerMedia] : []}
-            max={1}
-            sign={sign}
-            credits={site.credits}
-            noCredit
-          />
-        </Field>
+        <MediaPanel id="footerbg-media" count={site.footerMedia ? 1 : 0}>
+          <Field
+            label="Media"
+            htmlFor="site-footerbg"
+            hint={`Optional. It shows when the Background of the footer is set to Media (Customize, Bars & footer, Footer, Background). One item. A video is silent, loops, and plays only while the footer is on the screen. ${mediaHint}`}
+          >
+            <SiteMediaInput
+              slot="footerbg"
+              current={site.footerMedia ? [site.footerMedia] : []}
+              max={1}
+              sign={sign}
+              credits={site.credits}
+              noCredit
+            />
+          </Field>
+        </MediaPanel>
       </Section>
     </TabForm>
   );

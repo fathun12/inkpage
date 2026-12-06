@@ -4,6 +4,7 @@ import { ImageInput } from "@/components/ui/ImageInput";
 import { mediaConfig } from "@/config/media";
 import type { ResultAction } from "@/types/form";
 import type { Profile } from "@/types/profile";
+import { ChildPanels } from "./panel/ChildPanels";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
@@ -31,22 +32,36 @@ export function ProfileForm({ action, profile }: Props) {
         </Field>
       </PanelBlock>
 
-      <PanelBlock kind="media">
-        {profile.avatar_url && <Img src={profile.avatar_url} className="size-24 rounded-full object-cover" />}
-        <Field
-          label="Avatar"
-          htmlFor="avatar"
-          hint={`JPG, PNG or WebP, up to ${mediaConfig.maxMb} MB. Leave empty to keep the current one or use your initial.`}
-        >
-          <ImageInput id="avatar" name="avatar" kind="avatar" accept={mediaConfig.accept} />
-        </Field>
-        {profile.avatar_url && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="remove_avatar" className="accent-accent" />
-            Remove the current avatar
-          </label>
-        )}
-      </PanelBlock>
+      <ChildPanels
+        label="Add to your profile"
+        items={[
+          {
+            id: "avatar",
+            label: "Avatar",
+            title: "Avatar",
+            icon: "image",
+            count: profile.avatar_url ? 1 : 0,
+            children: (
+              <PanelBlock kind="media">
+                {profile.avatar_url && <Img src={profile.avatar_url} className="size-24 rounded-full object-cover" />}
+                <Field
+                  label="Avatar"
+                  htmlFor="avatar"
+                  hint={`JPG, PNG or WebP, up to ${mediaConfig.maxMb} MB. Leave empty to keep the current one or use your initial.`}
+                >
+                  <ImageInput id="avatar" name="avatar" kind="avatar" accept={mediaConfig.accept} />
+                </Field>
+                {profile.avatar_url && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="remove_avatar" className="accent-accent" />
+                    Remove the current avatar
+                  </label>
+                )}
+              </PanelBlock>
+            ),
+          },
+        ]}
+      />
     </PanelForm>
   );
 }
