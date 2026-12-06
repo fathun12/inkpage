@@ -1,6 +1,18 @@
-/* admin-look.css: the look of the admin (page color, CSS dot background, menu fill).
-   AdminLook.tsx sets the variables (--al-*) and the marks data-bgset, data-menu, data-remap.
-   The dots are ONE gradient layer behind everything, no canvas. Colors only from theme variables (--c-*) or your choice. */
+/* admin-look.css: the look of the admin (page color, CSS dot grid, menu fill).
+   AdminLook.tsx sets the variables (--al-*) and the marks data-bgset, data-menu, data-remap, data-hot.
+   The Dot grid is a CSS version of the React Bits Dot Grid: gradients and masks, no canvas, no WebGL, no loop over dots.
+   What the original does per dot (spring, stretch) is replaced by what CSS can do: a light that follows the mouse with a
+   spring, bigger and brighter dots inside it, a ring on click, and an intro that spreads from the middle.
+   Colors only from theme variables (--c-*) or your choice. */
+
+/* Numbers that CSS can animate (inside a gradient). */
+@property --al-mx { syntax: "<length>"; inherits: false; initial-value: -9999px; }
+@property --al-my { syntax: "<length>"; inherits: false; initial-value: -9999px; }
+@property --al-pr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --al-sx { syntax: "<length>"; inherits: false; initial-value: -9999px; }
+@property --al-sy { syntax: "<length>"; inherits: false; initial-value: -9999px; }
+@property --al-sr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --al-ir { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
 .al-root {
   --al-left: 0px; /* where the canvas starts: the width of the menu (w-64 = 16rem), so the dots stay glued to the panels */
@@ -18,52 +30,153 @@
   background: var(--al-bg);
 }
 
-/* ---- Dots. The same grid moves and zooms with the canvas (--cx, --cy, --cz from canvas-view). ---- */
-.al-dots,
-.al-hot {
-  --al-g: calc(var(--al-gap, 22) * var(--cz, 1) * 1px);
-  --al-r: calc(var(--al-size, 1.5) * var(--cz, 1) * 1px);
+/* ---- The Dot grid. One box behind everything; the same grid moves and zooms with the canvas (--cx, --cy, --cz). ---- */
+.al-grid {
+  --al-g: calc(var(--al-gap, 22) * var(--cz, 1) * 1px); /* one cell */
+  --al-r: calc(var(--al-size, 3) * 0.5 * var(--cz, 1) * 1px); /* radius of a resting dot */
+  --al-band: calc(var(--al-g) * 4);
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Intro: the dots appear in a ring that spreads from the middle of the screen. */
+.al-grid[data-intro] {
+  --al-ir: 0px;
+  -webkit-mask-image:
+    radial-gradient(circle at 50% 50%, #000 calc(var(--al-ir) - var(--al-band)), transparent var(--al-ir)),
+    linear-gradient(to right, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%);
+  mask-image:
+    radial-gradient(circle at 50% 50%, #000 calc(var(--al-ir) - var(--al-band)), transparent var(--al-ir)),
+    linear-gradient(to right, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--al-fade, 0px), #000 calc(100% - var(--al-fade, 0px)), transparent 100%);
+  animation: al-intro 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes al-intro {
+  from {
+    --al-ir: 0px;
+  }
+  to {
+    --al-ir: 90vmax;
+  }
+}
+
+.al-base,
+.al-hot,
+.al-shock {
+  position: absolute;
+  inset: 0;
   background-size: var(--al-g) var(--al-g);
   background-position: calc(var(--cx, 0px) + var(--al-left)) var(--cy, 0px);
 }
 
-.al-dots {
+/* Resting dots: the text color of the page, so they follow Primary, Secondary, Tertiary and Custom by themselves. */
+.al-base {
   background-image: radial-gradient(
     circle at center,
-    color-mix(in srgb, var(--al-ink) 16%, transparent) var(--al-r),
+    color-mix(in srgb, var(--al-ink) var(--al-base, 20%), transparent) var(--al-r),
     transparent calc(var(--al-r) + 0.7px)
   );
 }
 
-/* Interactive: the same grid again, bigger and darker dots, visible only inside a soft circle around the mouse. */
-.al-hot {
-  --al-r: calc(var(--al-size, 1.5) * var(--cz, 1) * 1.8px);
+/* Lit dots: the same grid again, bigger (Swell) with a soft halo (Glow). */
+.al-hot,
+.al-shock {
+  --al-hr: calc(var(--al-r) * (1 + var(--al-swell, 0.8)));
+  --al-halo: min(calc(var(--al-hr) * (1 + var(--al-glow, 0.5) * 2.5)), calc(var(--al-g) * 0.48));
   background-image: radial-gradient(
     circle at center,
-    color-mix(in srgb, var(--al-ink) 60%, transparent) var(--al-r),
-    transparent calc(var(--al-r) + 0.7px)
+    color-mix(in srgb, var(--al-active, var(--al-ink)) 90%, transparent) var(--al-hr),
+    color-mix(in srgb, var(--al-active, var(--al-ink)) calc(var(--al-glow, 0.5) * 40%), transparent) calc(var(--al-hr) + 0.7px),
+    transparent var(--al-halo)
   );
-  -webkit-mask-image: radial-gradient(circle 170px at var(--al-mx, -400px) var(--al-my, -400px), #000 0%, transparent 100%);
-  mask-image: radial-gradient(circle 170px at var(--al-mx, -400px) var(--al-my, -400px), #000 0%, transparent 100%);
-  opacity: 0;
-  transition: opacity 250ms ease;
+}
+
+/* They show only inside a soft circle around the mouse. The circle grows with a spring when the mouse arrives and
+   shrinks without a bounce when it leaves (a radius must never be negative). The place follows the mouse a little late. */
+.al-hot {
+  --al-pr: 0px;
+  -webkit-mask-image: radial-gradient(
+    circle max(0px, var(--al-pr)) at var(--al-mx) var(--al-my),
+    #000 0%,
+    rgb(0 0 0 / 0.45) 50%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle max(0px, var(--al-pr)) at var(--al-mx) var(--al-my),
+    #000 0%,
+    rgb(0 0 0 / 0.45) 50%,
+    transparent 100%
+  );
+  transition:
+    --al-pr 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    --al-mx 140ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    --al-my 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .al-root[data-hot] .al-hot {
-  opacity: 1;
+  --al-pr: var(--al-prox, 140px);
+  transition:
+    --al-pr 700ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    --al-mx 140ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    --al-my 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .al-root[data-hot] .al-hot {
+    transition:
+      --al-pr 700ms linear(0, 0.3 8%, 0.75 16%, 1.08 28%, 1.12 34%, 0.97 50%, 1.02 66%, 1),
+      --al-mx 140ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      --al-my 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* A click sends out a ring (the animation is started by AdminLook.tsx). */
+.al-shock {
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--al-sx) var(--al-sy),
+    transparent max(0px, calc(var(--al-sr) - 36px)),
+    #000 var(--al-sr),
+    transparent calc(var(--al-sr) + 36px)
+  );
+  mask-image: radial-gradient(
+    circle at var(--al-sx) var(--al-sy),
+    transparent max(0px, calc(var(--al-sr) - 36px)),
+    #000 var(--al-sr),
+    transparent calc(var(--al-sr) + 36px)
+  );
 }
 
 /* Under 1024px there is no canvas to move, so the dots stay still. */
 @media (max-width: 1023px) {
-  .al-dots,
-  .al-hot {
+  .al-grid {
     --cx: 0px !important;
     --cy: 0px !important;
     --cz: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-grid[data-intro] {
+    animation: none;
+    --al-ir: 90vmax;
+  }
+
+  .al-hot,
+  .al-root[data-hot] .al-hot {
+    transition: none;
   }
 }
 
@@ -100,13 +213,13 @@
   .al-root[data-menu] > aside::before {
     content: "";
     position: absolute;
-    inset: 12px 8px 12px 12px;
+    inset: var(--al-inset, 12px 8px 12px 12px);
     z-index: -1;
     pointer-events: none;
     border-radius: var(--al-mr, 20px);
     background: color-mix(in srgb, var(--al-m-bg) var(--al-m-o, 100%), transparent);
-    border: 1px solid color-mix(in srgb, var(--al-m-ink) 14%, transparent);
-    box-shadow: var(--al-m-inner, 0 0 0 0 transparent), 0 8px 24px rgb(0 0 0 / 0.08);
+    border: 1px solid color-mix(in srgb, var(--al-m-ink) 12%, transparent);
+    box-shadow: var(--al-m-sh, none);
   }
 
   .al-root[data-menu="glass"] > aside::before {
@@ -114,7 +227,7 @@
     backdrop-filter: var(--al-m-bf, blur(14px) saturate(160%));
   }
 
-  /* The lens (the warp) only runs where an SVG filter works inside backdrop-filter (Chrome and Edge).
+  /* The lens (the bending) only runs where an SVG filter works inside backdrop-filter (Chrome and Edge).
      Safari and Firefox keep blur and saturate. */
   @supports (not (-webkit-hyphens: none)) and (not (-moz-appearance: none)) {
     .al-root[data-menu="glass"] > aside::before {
@@ -129,37 +242,6 @@
     backdrop-filter: none;
     background: color-mix(in srgb, var(--al-m-bg) 90%, transparent);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .al-hot {
-    transition: none;
-  }
-}
-
-/* ---- Animated background (WebGL, the same files as the hero and the footer) ----
-   Fixed to the screen, behind everything, so a long page on a phone never makes a huge canvas.
-   The animation reads the text color and --fb-color of this box (the color of the page). */
-.al-anim {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--al-ink);
-  --fb-color: var(--al-bg);
-}
-
-/* Chrome and Edge do not draw parts of a WebGL canvas that a 100% solid thing sits on (SPEC-REDESIGN, Bagian 0).
-   The panels and the solid menu are 99.9% instead. They look the same.
-   NEVER set opacity on the <aside> itself: it would stop the glass from seeing the animation behind it. */
-.al-root[data-anim] .pn,
-.al-root[data-anim] .cv-hud {
-  opacity: 0.999;
-}
-
-.al-root[data-anim][data-menu="solid"] > aside::before {
-  opacity: 0.999;
 }
 
 /* ---- The Appearance panel ---- */
