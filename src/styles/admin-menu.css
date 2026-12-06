@@ -1,0 +1,140 @@
+/* admin-menu.css: the Branched Menu of the admin. Colors only from theme variables (--c-*).
+   Lines are 1px so they stay sharp. A lit line runs from the group title down to the page you are on. */
+
+.bm-group {
+  position: relative;
+}
+
+.bm-title {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 17px;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Start of the trunk, right under the title. */
+.bm-title::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 9px;
+  bottom: 0;
+  width: 1px;
+  background: var(--c-line);
+}
+
+.bm-group[data-active] .bm-title::before {
+  background: var(--c-ink);
+}
+
+.bm-title:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.bm-chev {
+  color: var(--c-ink-soft);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.bm-group[data-open="false"] .bm-chev {
+  transform: rotate(-90deg);
+}
+
+/* Fold: the list slides shut without measuring its height. */
+.bm-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--dur-base) var(--ease-out);
+}
+
+.bm-group[data-open="false"] .bm-fold {
+  grid-template-rows: 0fr;
+}
+
+.bm-items {
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 0 7px;
+  overflow: hidden;
+  list-style: none;
+}
+
+.bm-item {
+  position: relative;
+  padding-left: 22px;
+}
+
+/* The elbow: down the trunk, then a round turn into the item. */
+.bm-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 50%;
+  border-left: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+  border-bottom-left-radius: 9px;
+}
+
+/* The trunk goes on below the elbow, except after the last item. */
+.bm-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  bottom: 0;
+  border-left: 1px solid var(--c-line);
+}
+
+.bm-item[data-lit]::before {
+  border-left-color: var(--c-ink);
+}
+
+.bm-item[data-lit="end"]::before {
+  border-bottom-color: var(--c-ink);
+}
+
+.bm-item[data-lit="path"]::after {
+  border-left-color: var(--c-ink);
+}
+
+.bm-link {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--c-ink-soft);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.bm-link:hover {
+  color: var(--c-ink);
+}
+
+.bm-link[aria-current="page"] {
+  color: var(--c-ink);
+  font-weight: 500;
+}
+
+.bm-link:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: -2px;
+}

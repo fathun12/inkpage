@@ -1,0 +1,138 @@
+/* admin-toast.css: black toast with a green check or a red cross and a thin bar of the time left.
+   The black is fixed on purpose (owner's choice), so it looks the same in every theme. */
+
+.at-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 40px));
+  pointer-events: none;
+}
+
+.at {
+  --at-bg: #121214;
+  --at-ink: #f5f5f5;
+  --at-soft: #a1a1aa;
+  --at-ok: #22c55e;
+  --at-err: #ef4444;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 44px 16px 14px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--at-bg);
+  color: var(--at-ink);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  pointer-events: auto;
+  animation: at-in var(--dur-slow) var(--ease-out) both;
+}
+
+.at-ic {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 1px;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.at[data-tone="ok"] .at-ic {
+  background: var(--at-ok);
+}
+
+.at[data-tone="error"] .at-ic {
+  background: var(--at-err);
+}
+
+.at-ic svg {
+  width: 12px;
+  height: 12px;
+}
+
+.at-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.at-body {
+  margin: 2px 0 0;
+  color: var(--at-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.at-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--at-soft);
+  cursor: pointer;
+}
+
+.at-x:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--at-ink);
+}
+
+.at-x svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* The time left. It stops while the mouse is on the toast, and the toast closes when it ends. */
+.at-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  transform-origin: left center;
+  animation: at-bar var(--at-ms, 4000ms) linear forwards;
+}
+
+.at[data-tone="ok"] .at-bar {
+  background: var(--at-ok);
+}
+
+.at[data-tone="error"] .at-bar {
+  background: var(--at-err);
+}
+
+.at:hover .at-bar {
+  animation-play-state: paused;
+}
+
+@keyframes at-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes at-bar {
+  to {
+    transform: scaleX(0);
+  }
+}
