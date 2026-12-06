@@ -3,6 +3,7 @@
 import "@/styles/admin-workspace.css";
 import { usePathname } from "next/navigation";
 import {
+  useEffect,
   useRef,
   useSyncExternalStore,
   type CSSProperties,
@@ -19,6 +20,12 @@ const BOUND = 6000; // the same limit as the saved layout (panel-layout.ts)
 const WIDE = "(min-width: 1024px)";
 // The panel you touched last goes on top. This is not saved.
 let topZ = 20;
+
+// Brings the panel with this DOM id to the front (a pill of a panel that is already open uses it).
+export function raisePanel(domId: string): void {
+  const el = document.getElementById(domId);
+  if (el) el.style.zIndex = String(++topZ);
+}
 
 type Mode = "move" | "x" | "xy";
 type Drag = {
@@ -44,6 +51,8 @@ type Props = {
   className: string;
   hidden?: boolean;
   domId?: string;
+  // Staggers where the panel first appears (0, 1, 2...), so several open panels do not sit on top of each other.
+  cascade?: number;
   children: ReactNode;
 };
 
@@ -51,7 +60,7 @@ type Props = {
 // from its right edge, and bigger from its corner. Distances are divided by the zoom of the canvas, so the panel
 // follows the pointer at any zoom. While you drag, only the style of this one element changes;
 // the result is saved once when you let go. There is no wall: the canvas is open (Reset view and Tidy up bring things back).
-export function Movable({ panelId, className, hidden, domId, children }: Props) {
+export function Movable({ panelId, className, hidden, domId, cascade, children }: Props) {
   const pathname = usePathname();
   const key = `${pathname}|${panelId}`;
   const box = useSyncExternalStore(
@@ -60,14 +69,22 @@ export function Movable({ panelId, className, hidden, domId, children }: Props) 
     () => null,
   );
   const drag = useRef<Drag | null>(null);
+  const self = useRef<HTMLElement | null>(null);
 
-  let style: CSSProperties | undefined;
+  // A panel that opens (or comes back after a reload) goes on top of the others.
+  useEffect(() => {
+    if (hidden === false && self.current) self.current.style.zIndex = String(++topZ);
+  }, [hidden]);
+
+  const vars: Record<string, string> = {};
+  if (cascade !== undefined) vars["--pn-i"] = String(cascade);
   if (box) {
-    const vars: Record<string, string> = { "--mx": `${box.x}px`, "--my": `${box.y}px` };
+    vars["--mx"] = `${box.x}px`;
+    vars["--my"] = `${box.y}px`;
     if (box.w !== null) vars["--mw"] = `${box.w}px`;
     if (box.h !== null) vars["--mh"] = `${box.h}px`;
-    style = vars as CSSProperties;
   }
+  const style = Object.keys(vars).length > 0 ? (vars as CSSProperties) : undefined;
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
@@ -155,6 +172,7 @@ export function Movable({ panelId, className, hidden, domId, children }: Props) 
 
   return (
     <section
+      ref={self}
       id={domId}
       className={className}
       hidden={hidden}

@@ -104,8 +104,8 @@ button.pn-x {
 
   /* :where keeps these as plain defaults, so a size you set always wins. */
   :where(.pn.rs-pop) {
-    top: 60px;
-    right: 12px;
+    top: calc(60px + var(--pn-i, 0) * 2.5rem);
+    right: calc(12px + var(--pn-i, 0) * 1.5rem);
     width: min(24rem, calc(100% - 24px));
     max-height: calc(100dvh - 7rem);
   }
@@ -114,9 +114,9 @@ button.pn-x {
 @media (min-width: 1280px) {
   /* From 1280: outside, at the right of the main panel, level with its top. */
   :where(.pn.rs-pop) {
-    top: 0;
+    top: calc(var(--pn-i, 0) * 2.5rem);
     right: auto;
-    left: calc(100% + 16px);
+    left: calc(100% + 16px + var(--pn-i, 0) * 2rem);
     width: 24rem;
   }
 }

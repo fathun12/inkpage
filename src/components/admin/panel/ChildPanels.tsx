@@ -2,10 +2,11 @@
 
 import "@/styles/admin-rows.css";
 import "@/styles/admin-children.css";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import type { AdminIconName } from "@/config/admin-menu";
 import { Movable } from "./Movable";
+import { useOpenPanels } from "./useOpenPanels";
 
 export type ChildDef = {
   id: string;
@@ -21,10 +22,10 @@ export type ChildDef = {
 
 // A row of pills and, for each pill, a panel of its own. The panels stay INSIDE the form of the page, so one Save
 // sends everything, also what is in a closed panel (a closed panel is only hidden). Several can be open at once.
+// Which are open is kept outside the form (panel-open.ts): a Save does not close them, only the x or the pill does.
 export function ChildPanels({ items, label }: { items: ChildDef[]; label: string }) {
-  const [open, setOpen] = useState<string[]>([]);
-  const toggle = (id: string) => setOpen((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
-  const close = (id: string) => setOpen((list) => list.filter((x) => x !== id));
+  const { open, toggle, hide } = useOpenPanels();
+  const panelOf = (id: string) => `child-${id}`;
 
   return (
     <>
@@ -34,9 +35,9 @@ export function ChildPanels({ items, label }: { items: ChildDef[]; label: string
             key={item.id}
             type="button"
             className="cp-pill"
-            data-on={open.includes(item.id) ? "" : undefined}
-            aria-expanded={open.includes(item.id)}
-            onClick={() => toggle(item.id)}
+            data-on={open.includes(panelOf(item.id)) ? "" : undefined}
+            aria-expanded={open.includes(panelOf(item.id))}
+            onClick={() => toggle(panelOf(item.id))}
           >
             <AdminIcon name="plus" className="size-3.5" />
             {item.label}
@@ -46,14 +47,19 @@ export function ChildPanels({ items, label }: { items: ChildDef[]; label: string
       </div>
 
       {items.map((item, i) => (
-        <Movable key={item.id} panelId={`child-${item.id}`} className={`pn rs-pop cp-${i + 1}`} hidden={!open.includes(item.id)}>
+        <Movable
+          key={item.id}
+          panelId={panelOf(item.id)}
+          className={`pn rs-pop cp-${i + 1}`}
+          hidden={!open.includes(panelOf(item.id))}
+        >
           <header className="pn-head" data-drag="">
             <div className="pn-head-l">
               <AdminIcon name={item.icon} className="size-4 text-ink-soft" />
               <h4 className="pn-title">{item.title}</h4>
             </div>
             <div className="pn-head-r">
-              <button type="button" className="pn-x" aria-label="Close panel" onClick={() => close(item.id)}>
+              <button type="button" className="pn-x" aria-label="Close panel" onClick={() => hide(panelOf(item.id))}>
                 <AdminIcon name="close" />
               </button>
             </div>

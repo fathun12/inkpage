@@ -26,7 +26,7 @@ function load(): Record<string, PanelBox> {
   if (boxes) return boxes;
   const out: Record<string, PanelBox> = {};
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.sessionStorage.getItem(KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : {};
     if (typeof parsed === "object" && parsed !== null) {
       for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
@@ -48,7 +48,7 @@ function emit(): void {
 function commit(next: Record<string, PanelBox>): void {
   boxes = next;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.sessionStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     // The layout then only lasts until the page is closed.
   }

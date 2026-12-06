@@ -1,10 +1,11 @@
 "use client";
 
 import "@/styles/admin-rows.css";
-import { Fragment, useContext, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { Movable } from "@/components/admin/panel/Movable";
+import { Fragment, useContext, useState, type FormEvent, type ReactNode } from "react";
+import { Movable, raisePanel } from "@/components/admin/panel/Movable";
 import { PanelBlock } from "@/components/admin/panel/PanelBlock";
 import { PanelDirty } from "@/components/admin/panel/panel-dirty";
+import { useOpenPanels } from "@/components/admin/panel/useOpenPanels";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import type { AdminIconName } from "@/config/admin-menu";
 
@@ -35,24 +36,22 @@ type Props = {
   fallbackMeta: string;
 };
 
-// Rows that you add and remove: a compact pill for each, and the form of the picked one in its OWN panel
-// (at the right of the main panel, draggable like every panel). All the rows stay inside the form of the page,
-// so one Save sends everything. Removing only takes the row out of the form: nothing changes on the website
-// until you press Save.
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+// Rows that you add and remove: a compact pill for each, and every picked row in its OWN panel (at the right of the
+// main panel, draggable like every panel). SEVERAL panels can be open at once. Which ones are open is kept outside
+// the form (panel-open.ts), so a Save, or going to another folder and back, does not close them: only the x does.
+// All the rows stay inside the form of the page, so one Save sends everything. Removing only takes the row out of
+// the form: nothing changes on the website until you press Save.
 export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbackTitle, fallbackMeta }: Props) {
   const markDirty = useContext(PanelDirty);
-  const popId = useId();
+  const { open, show, hide } = useOpenPanels();
   const [used, setUsed] = useState<number[]>(filled);
   const [dropped, setDropped] = useState<number[]>([]);
-  const [open, setOpen] = useState<number | null>(null);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const max = slots.length;
-
-  // The panel of a row can open out of sight when the page is scrolled: bring it into view.
-  useEffect(() => {
-    if (open === null) return;
-    document.getElementById(popId)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [open, popId]);
+  const scope = slug(noun);
+  const panelOf = (i: number) => `row-${scope}-${i}`;
 
   const pick = (i: number, bases: string[]): string => {
     for (const base of bases) {
@@ -68,7 +67,7 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
     const free = slots.map((_, i) => i).find((i) => !used.includes(i));
     if (free === undefined) return;
     setUsed([...used, free].sort((a, b) => a - b));
-    setOpen(free);
+    show(panelOf(free));
     markDirty();
   };
 
@@ -76,11 +75,18 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
     setUsed(used.filter((x) => x !== i));
     setDropped((d) => (d.includes(i) ? d : [...d, i]));
     setTyped((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => !key.endsWith(`_${i}`))));
-    setOpen(null);
+    hide(panelOf(i));
     markDirty();
   };
 
-  // What you type in the open row shows in its pill at once.
+  // A pill whose panel is closed opens it. A pill whose panel is already open only brings that panel to the front.
+  const openRow = (i: number) => {
+    const id = panelOf(i);
+    if (open.includes(id)) raisePanel(id);
+    else show(id);
+  };
+
+  // What you type in an open row shows in its pill at once.
   const onInput = (e: FormEvent<HTMLElement>) => {
     const target = e.target as HTMLInputElement | HTMLTextAreaElement;
     if (!target.name) return;
@@ -110,12 +116,12 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
         <ul className="rs-pills">
           {used.map((i) => (
             <li key={i}>
-              <div className="pl" data-on={open === i ? "" : undefined}>
+              <div className="pl" data-on={open.includes(panelOf(i)) ? "" : undefined}>
                 <button
                   type="button"
                   className="pl-main"
-                  aria-expanded={open === i}
-                  onClick={() => setOpen(open === i ? null : i)}
+                  aria-expanded={open.includes(panelOf(i))}
+                  onClick={() => openRow(i)}
                 >
                   {(!dropped.includes(i) && slots[i].thumb) || (
                     <span className="pl-thumb pl-thumb-empty grid place-items-center text-ink-soft">
@@ -133,21 +139,28 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
         </ul>
       </div>
 
-      {/* Its own panel. Every row stays in the form, so it is sent on Save. Only the picked one is visible. */}
-      <Movable panelId="row" domId={popId} className="pn rs-pop" hidden={open === null}>
-        <header className="pn-head" data-drag="">
-          <div className="pn-head-l">
-            <h4 className="pn-title">{open !== null ? `${noun} ${used.indexOf(open) + 1}` : noun}</h4>
-          </div>
-          <div className="pn-head-r">
-            <button type="button" className="pn-x" aria-label="Close panel" onClick={() => setOpen(null)}>
-              <AdminIcon name="close" />
-            </button>
-          </div>
-        </header>
-        <div className="pn-body">
-          {used.map((i) => (
-            <div key={i} className="rs-editor" hidden={open !== i} onInput={onInput}>
+      {/* One panel per row. Every row stays in the form, so it is sent on Save. A closed panel is only hidden. */}
+      {used.map((i) => (
+        <Movable
+          key={i}
+          panelId={panelOf(i)}
+          domId={panelOf(i)}
+          className="pn rs-pop"
+          hidden={!open.includes(panelOf(i))}
+          cascade={i}
+        >
+          <header className="pn-head" data-drag="">
+            <div className="pn-head-l">
+              <h4 className="pn-title">{`${noun} ${used.indexOf(i) + 1}`}</h4>
+            </div>
+            <div className="pn-head-r">
+              <button type="button" className="pn-x" aria-label="Close panel" onClick={() => hide(panelOf(i))}>
+                <AdminIcon name="close" />
+              </button>
+            </div>
+          </header>
+          <div className="pn-body">
+            <div className="rs-editor" onInput={onInput}>
               {dropped.includes(i) ? (slots[i].blank ?? slots[i].fields) : slots[i].fields}
               <PanelBlock kind="danger" hint="It leaves the website when you press Save.">
                 <button type="button" className="rs-remove" onClick={() => remove(i)}>
@@ -155,9 +168,9 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
                 </button>
               </PanelBlock>
             </div>
-          ))}
-        </div>
-      </Movable>
+          </div>
+        </Movable>
+      ))}
 
       {slots.map((slot, i) => (dropped.includes(i) ? <Fragment key={i}>{slot.removed}</Fragment> : null))}
     </div>
