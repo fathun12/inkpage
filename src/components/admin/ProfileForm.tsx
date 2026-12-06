@@ -1,6 +1,6 @@
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
-import { DirectImageInput, type DirectSignAction } from "./DirectImageInput";
+import { DirectImageInput, type DirectDiscardAction, type DirectSignAction } from "./DirectImageInput";
 import { mediaConfig } from "@/config/media";
 import type { ResultAction } from "@/types/form";
 import type { Profile } from "@/types/profile";
@@ -9,10 +9,10 @@ import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 
-type Props = { action: ResultAction; profile: Profile; sign: DirectSignAction };
+type Props = { action: ResultAction; profile: Profile; sign: DirectSignAction; discard?: DirectDiscardAction };
 
 // Profile only: name, bio and avatar. Looks of the page live in the Customize studio.
-export function ProfileForm({ action, profile, sign }: Props) {
+export function ProfileForm({ action, profile, sign, discard }: Props) {
   return (
     <PanelForm
       resultAction={action}
@@ -56,6 +56,7 @@ export function ProfileForm({ action, profile, sign }: Props) {
                     crop="avatar"
                     accept={mediaConfig.accept}
                     sign={sign}
+                    discard={discard}
                   />
                 </Field>
                 {profile.avatar_url && (

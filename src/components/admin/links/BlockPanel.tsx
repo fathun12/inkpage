@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { NewLink } from "@/components/admin/panel/EditLinks";
 import { PanelBlock, PanelFrame } from "@/components/admin/panel/PanelBlock";
 import { PanelForm } from "@/components/admin/panel/PanelForm";
-import type { DirectSignAction } from "@/components/admin/DirectImageInput";
+import type { DirectDiscardAction, DirectSignAction } from "@/components/admin/DirectImageInput";
 import { blockKinds, type BlockKind } from "@/config/block-kinds";
 import { routes } from "@/config/site";
 import type { BlockView } from "@/types/block";
@@ -10,7 +10,13 @@ import type { ResultAction } from "@/types/form";
 import { BlockFields } from "./BlockFields";
 import { DeleteBlock } from "./DeleteBlock";
 
-type Actions = { create: ResultAction; update: ResultAction; remove: ResultAction; sign: DirectSignAction };
+type Actions = {
+  create: ResultAction;
+  update: ResultAction;
+  remove: ResultAction;
+  sign: DirectSignAction;
+  discard?: DirectDiscardAction;
+};
 
 // A short fingerprint of what is saved in a block. When it changes (after a good Save) the inputs are made
 // again with the saved values, and a file picked before is gone. While it stays the same, what you typed stays.
@@ -47,7 +53,7 @@ export function EditPanel({ block, gifFree, actions }: { block: BlockView; gifFr
       <Fragment key={revOf(block)}>
         <input type="hidden" name="id" value={block.id} />
         <input type="hidden" name="type" value={block.type} />
-        <BlockFields type={block.type} block={block} gifFree={gifFree} sign={actions.sign} />
+        <BlockFields type={block.type} block={block} gifFree={gifFree} sign={actions.sign} discard={actions.discard} />
       </Fragment>
     </PanelForm>
   );
@@ -64,7 +70,7 @@ export function NewPanel({ kind, gifFree, actions }: { kind: BlockKind; gifFree:
       closeHref={routes.links}
     >
       <input type="hidden" name="type" value={kind.type} />
-      <BlockFields type={kind.type} block={null} gifFree={gifFree} sign={actions.sign} />
+      <BlockFields type={kind.type} block={null} gifFree={gifFree} sign={actions.sign} discard={actions.discard} />
     </PanelForm>
   );
 }

@@ -1,6 +1,6 @@
 import { Field, Select } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
-import { DirectImageInput, type DirectSignAction } from "./DirectImageInput";
+import { DirectImageInput, type DirectDiscardAction, type DirectSignAction } from "./DirectImageInput";
 import { cardRanges, mediaDefaults, mediaLabels } from "@/config/card";
 import { mediaConfig } from "@/config/media";
 import {
@@ -11,11 +11,17 @@ import {
   type CardMedia,
 } from "@/types/block";
 
-type Props = { id: string; media: CardMedia | null; allowGif: boolean; sign: DirectSignAction };
+type Props = {
+  id: string;
+  media: CardMedia | null;
+  allowGif: boolean;
+  sign: DirectSignAction;
+  discard?: DirectDiscardAction;
+};
 
 // The "Card media" panel of link and project blocks. It sits inside the block's own form,
 // so its fields are sent with it. The panel is closed by default.
-export function CardMediaFields({ id, media, allowGif, sign }: Props) {
+export function CardMediaFields({ id, media, allowGif, sign, discard }: Props) {
   const cm = mediaConfig.cardMedia;
   const v = media ?? mediaDefaults;
 
@@ -47,6 +53,7 @@ export function CardMediaFields({ id, media, allowGif, sign }: Props) {
             accept={allowGif ? cm.accept : mediaConfig.accept}
             allowGif={allowGif}
             sign={sign}
+            discard={discard}
           />
         </Field>
 

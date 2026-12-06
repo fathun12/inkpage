@@ -8,10 +8,13 @@ import { mediaConfig, type DirectKind } from "@/config/media";
 import { uploadToSignedPath } from "@/lib/direct-upload";
 import { loadImage, resizeToFile } from "@/lib/image-crop";
 import { isAnimatedWebp } from "@/lib/site-image";
+import { pushToast } from "@/components/ui/toast/toast-store";
+import type { ActionResult } from "@/types/form";
 import type { VideoSignInput, VideoSignResult } from "@/types/media";
 import { UploadBar, type UploadState } from "./UploadBar";
 
 export type DirectSignAction = (kind: DirectKind, input: VideoSignInput) => Promise<VideoSignResult>;
+export type DirectDiscardAction = (kind: DirectKind, path: string) => Promise<ActionResult>;
 
 type Props = {
   id: string;
@@ -22,6 +25,8 @@ type Props = {
   crop?: CropKind;
   accept: string;
   sign: DirectSignAction;
+  // The Discard button deletes the uploaded file from storage with this.
+  discard?: DirectDiscardAction;
   // Card media only: false when the page already has its limit of GIFs.
   allowGif?: boolean;
 };
@@ -34,7 +39,7 @@ const card = mediaConfig.cardMedia;
 
 // A picture that uploads to storage as soon as it is picked. The form only carries its storage path,
 // so Save is quick and a failed Save keeps the file (a second try needs no new upload).
-export function DirectImageInput({ id, name, kind, crop, accept, sign, allowGif = true }: Props) {
+export function DirectImageInput({ id, name, kind, crop, accept, sign, discard, allowGif = true }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const { ask, dialog } = useCrop();
   const [picked, setPicked] = useState<{ path: string; preview: string } | null>(null);
@@ -176,9 +181,14 @@ export function DirectImageInput({ id, name, kind, crop, accept, sign, allowGif 
           <button
             type="button"
             onClick={() => {
+              const path = picked.path;
               setPicked(null);
               setBar(null);
               setNote(null);
+              if (!discard) return;
+              void discard(kind, path)
+                .then((result) => pushToast(result.ok ? "ok" : "error", result.message))
+                .catch(() => pushToast("error", "Could not reach the server. The file will be cleaned up automatically."));
             }}
             className="text-xs underline underline-offset-4"
           >

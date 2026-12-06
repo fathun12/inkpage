@@ -253,3 +253,16 @@
     transition: none;
   }
 }
+
+/* A label never wraps: the rows are 32px high and the lines are drawn for that height. A label that is still
+   too long ends in "..." instead of running over the next row. The icon keeps its size. */
+.bm-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-link svg {
+  flex: none;
+}

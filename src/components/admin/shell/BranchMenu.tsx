@@ -32,7 +32,7 @@ export function BranchMenu({ brand, username, children }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
-    <aside className="px-5 pb-4 pt-6 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:px-6 md:pb-6">
+    <aside className="px-5 pb-4 pt-6 md:flex md:h-dvh md:w-72 md:shrink-0 md:flex-col md:px-6 md:pb-6">
       <div className="flex shrink-0 items-center justify-between">
         <span className="font-display text-xl font-medium tracking-tight">{brand}</span>
         <button
@@ -174,7 +174,7 @@ function Group({ group, pathname, tab, section, open, onToggle, onNavigate }: Gr
                     onClick={onNavigate}
                   >
                     <AdminIcon name={item.icon} />
-                    {item.label}
+                    <span className="bm-label">{item.label}</span>
                   </Link>
                 </li>
               ))}

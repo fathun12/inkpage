@@ -20,7 +20,7 @@ import {
   updateBlockResult,
 } from "@/features/blocks/actions";
 import { getOwnBlocks } from "@/features/blocks/queries";
-import { signDirectUploadAction } from "@/features/media/direct-actions";
+import { discardDirectUploadAction, signDirectUploadAction } from "@/features/media/direct-actions";
 
 export const metadata: Metadata = { title: "Links" };
 
@@ -44,6 +44,7 @@ export default async function LinksPage({ searchParams }: Props) {
     update: updateBlockResult,
     remove: deleteBlockResult,
     sign: signDirectUploadAction,
+    discard: discardDirectUploadAction,
   };
 
   return (

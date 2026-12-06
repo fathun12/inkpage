@@ -491,3 +491,28 @@ export async function sweepDirectFolders(userId: string, kinds: DirectKind[], ke
     );
   }
 }
+
+// Discard: deletes ONE picture that was uploaded by the browser but is not saved anywhere yet.
+// A file that the profile or a block already uses is never deleted here. Returns null when it is gone,
+// or the reason when it is not.
+export async function discardDirectUpload(userId: string, kind: DirectKind, path: string): Promise<string | null> {
+  if (!Object.prototype.hasOwnProperty.call(mediaConfig.directFolders, kind)) return "This upload is not allowed.";
+  const folder = `${userId}/${mediaConfig.directFolders[kind]}`;
+  const prefix = `${folder}/`;
+  const name = path.startsWith(prefix) ? path.slice(prefix.length) : "";
+  if (!directNameRule.test(name)) return "This file is not valid.";
+
+  const supabase = await createClient();
+  const [profile, blocks] = await Promise.all([
+    supabase.from("profiles").select("avatar_url").eq("id", userId),
+    supabase.from("blocks").select("image_url, data").eq("user_id", userId),
+  ]);
+  if (profile.error || blocks.error) return "Could not check whether the file is in use, so it was not deleted.";
+  if (JSON.stringify([profile.data, blocks.data]).includes(name)) {
+    return "This file is already saved and in use, so it was not deleted.";
+  }
+
+  const file = await locateFile(folder, name);
+  if (!file) return null;
+  return removeStored("discardDirectUpload", [file]);
+}
