@@ -23,7 +23,7 @@ import { storageImage } from "@/lib/image-srcset";
 import type { ArticleSummary } from "@/types/article";
 import { ArticleList } from "./ArticleList";
 import { DesignHeading } from "./DesignHeading";
-import { LeadRoll } from "./LeadRoll";
+import { ArticleStage } from "./ArticleStage";
 import { LeadRows } from "./LeadRows";
 import { MediaSlider } from "./MediaSlider";
 import { PairSlides } from "./PairSlides";
@@ -284,8 +284,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
   const cover = first.cover_url;
   const lead = first.subtitle ?? first.excerpt;
   return (
-    <Reveal variant="still" by="section">
-      <LeadRoll enabled={settings.roll === "on"} />
+    <ArticleStage roll={settings.roll === "on"}>
       <Link href={routes.article(username, first.slug)} className="group grid md:grid-cols-2 md:items-stretch">
         <span className="lm-cover relative z-10 block aspect-4/3 w-full bg-surface md:aspect-auto md:min-h-120">
           {cover && (
@@ -334,7 +333,7 @@ function Lead({ entries, username, settings }: { entries: Entry[]; username: str
           />
         </div>
       )}
-    </Reveal>
+    </ArticleStage>
   );
 }
 
