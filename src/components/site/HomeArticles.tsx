@@ -312,8 +312,15 @@ function Lead({
   const lead = first.subtitle ?? first.excerpt;
   return (
     <ArticleStage roll={settings.roll === "on"}>
-      <Link href={routes.article(username, first.slug)} className="group grid md:grid-cols-2 md:items-stretch">
-        <span className="lm-cover relative z-10 block aspect-4/3 w-full bg-surface md:aspect-auto md:min-h-120">
+      <Link
+        href={routes.article(username, first.slug)}
+        className={`group grid md:grid-cols-2 ${bleed ? "md:items-stretch" : "md:items-end md:gap-10"}`}
+      >
+        <span
+          className={`lm-cover relative z-10 block aspect-4/3 w-full bg-surface ${
+            bleed ? "md:aspect-auto md:min-h-120" : ""
+          }`}
+        >
           {cover && (
             <Img
               src={cover}
@@ -325,7 +332,7 @@ function Lead({
         </span>
         <span
           className={`flex flex-col justify-end ${
-            bleed ? "px-5 py-8 sm:px-8 md:py-12" : "py-8 md:py-12 md:pl-10"
+            bleed ? "px-5 py-8 sm:px-8 md:py-12" : "pt-6 md:pt-0"
           }`}
         >
           <span
@@ -334,7 +341,11 @@ function Lead({
           >
             {metaOf(first)}
           </span>
-          <span className="lm-title mt-3 block font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+          <span
+            className={`lm-title mt-3 block font-display leading-[1.05] ${
+              bleed ? "text-4xl sm:text-5xl lg:text-6xl" : "text-3xl sm:text-4xl"
+            }`}
+          >
             <span className="site-sweep-thin">{first.title}</span>
           </span>
           {lead && (
