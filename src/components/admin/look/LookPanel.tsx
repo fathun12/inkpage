@@ -7,6 +7,8 @@ import {
   activeColors,
   bgModeLabels,
   bgModes,
+  bgShapeLabels,
+  bgShapes,
   lookDefaults,
   lookRanges,
   menuModeLabels,
@@ -59,23 +61,26 @@ export function LookPanel() {
         <Pills label="Background" value={bg.mode} options={bgModes} labels={bgModeLabels} onChange={(mode) => setBg({ mode })} />
         {dots && (
           <>
+            <Pills label="Dot shape" value={bg.shape} options={bgShapes} labels={bgShapeLabels} onChange={(shape) => setBg({ shape })} />
             <Slider label="Dot size" range={lookRanges.size} value={bg.size} unit="px" onChange={(size) => setBg({ size })} />
             <Slider label="Gap" range={lookRanges.gap} value={bg.gap} unit="px" onChange={(gap) => setBg({ gap })} />
             <Slider label="Dot strength" range={lookRanges.base} value={bg.base} unit="%" onChange={(base) => setBg({ base })} />
             <Slider label="Edge fade" range={lookRanges.fade} value={bg.fade} onChange={(fade) => setBg({ fade })} />
             <Pills label="Lit dot color" value={bg.active} options={activeColors} labels={activeColorLabels} onChange={(active) => setBg({ active })} />
-            <Slider label="Light radius (mouse)" range={lookRanges.prox} value={bg.prox} unit="px" onChange={(prox) => setBg({ prox })} />
-            <Slider label="Swell" range={lookRanges.swell} value={bg.swell} unit="%" onChange={(swell) => setBg({ swell })} />
-            <Slider label="Glow" range={lookRanges.glow} value={bg.glow} onChange={(glow) => setBg({ glow })} />
             <h3 className="lk-title">Mouse reaction</h3>
-            <Pills label="Dots light up near the mouse" value={bg.hover ? "on" : "off"} options={onOff} labels={onOffLabels} onChange={(v) => setBg({ hover: v === "on" })} />
-            <h3 className="lk-title">Click ring</h3>
-            <Pills label="Ring on click" value={bg.shock ? "on" : "off"} options={onOff} labels={onOffLabels} onChange={(v) => setBg({ shock: v === "on" })} />
+            <Pills label="The dots react to the mouse" value={bg.hover ? "on" : "off"} options={onOff} labels={onOffLabels} onChange={(v) => setBg({ hover: v === "on" })} />
+            <Slider label="Reach" range={lookRanges.prox} value={bg.prox} unit="px" onChange={(prox) => setBg({ prox })} />
+            <Slider label="Swell" range={lookRanges.swell} value={bg.swell} unit="%" onChange={(swell) => setBg({ swell })} />
+            <Slider label="Stretch" range={lookRanges.stretch} value={bg.stretch} onChange={(stretch) => setBg({ stretch })} />
+            <Slider label="Glow" range={lookRanges.glow} value={bg.glow} onChange={(glow) => setBg({ glow })} />
+            <Slider label="Bounce" range={lookRanges.bounce} value={bg.bounce} onChange={(bounce) => setBg({ bounce })} />
+            <h3 className="lk-title">Click wave</h3>
+            <Pills label="A click sends a wave" value={bg.shock ? "on" : "off"} options={onOff} labels={onOffLabels} onChange={(v) => setBg({ shock: v === "on" })} />
             <h3 className="lk-title">Intro</h3>
-            <Pills label="Dots spread from the middle" value={bg.intro ? "on" : "off"} options={onOff} labels={onOffLabels} onChange={(v) => setBg({ intro: v === "on" })} />
+            <Pills label="The dots spread from the middle" value={bg.intro ? "on" : "off"} options={onOff} labels={onOffLabels} onChange={(v) => setBg({ intro: v === "on" })} />
             <p className="lk-hint">
-              Made with CSS, no canvas. The mouse reaction is for a mouse (touch screens show plain dots). Reduced motion
-              turns the movement off.
+              The Dot Grid of React Bits. It sleeps when the dots are still, when the tab is hidden and when it is off the
+              screen. Reduced motion turns the movement off. The intro starts the next time the page opens.
             </p>
           </>
         )}
@@ -116,8 +121,9 @@ export function LookPanel() {
             <Slider label="Inner shadow" range={lookRanges.effect} value={menu.inner} onChange={(inner) => tune({ inner })} />
             <Slider label="Shadow" range={lookRanges.effect} value={menu.shadow} onChange={(shadow) => tune({ shadow })} />
             <p className="lk-hint">
-              Glass bends and blurs what is behind the menu, so choose Dot grid to see it. The bending runs in Chrome and
-              Edge (other browsers keep the blur). Dispersion splits the colors and costs a little more; 0 is the lightest.
+              Glass bends and blurs what is behind the menu, so choose Dot grid to see it. A big Frost blurs the dots away
+              and the glass looks solid: keep Frost small for a clear glass. The bending runs in Chrome and Edge (other
+              browsers keep the blur). Dispersion splits the colors and costs a little more; 0 is the lightest.
             </p>
           </>
         )}

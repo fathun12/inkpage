@@ -140,11 +140,25 @@
 
 @media (min-width: 1024px) {
   /* overflow: clip, not hidden: code (scrollIntoView, focus) can never scroll it, so the maths of the view stays true. */
+  /* The canvas is the whole screen and runs UNDER the menu: panels can be behind it, and glass shows them.
+     AdminLook.tsx measures the menu (--al-aside-w). The menu floats above; its empty space lets clicks through,
+     so a drag from there still moves the canvas. */
   .cv {
     position: relative;
+    margin-left: calc(-1 * var(--al-aside-w, 16rem));
     overflow: clip;
     padding: 0;
     cursor: grab;
+  }
+
+  .al-root > aside {
+    position: relative;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .al-root > aside * {
+    pointer-events: auto;
   }
 
   .cv[data-panning] {
@@ -156,7 +170,7 @@
     top: 0;
     left: 0;
     width: 100%;
-    padding: 3rem 2.5rem 6rem;
+    padding: 3rem 2.5rem 6rem calc(var(--al-aside-w, 16rem) + 2.5rem);
     transform: translate3d(var(--cx, 0px), var(--cy, 0px), 0) scale(var(--cz, 1));
     transform-origin: 0 0;
   }
@@ -204,7 +218,7 @@
   .cv-hud {
     position: absolute;
     bottom: 16px;
-    left: 16px;
+    left: calc(var(--al-aside-w, 16rem) + 16px);
     z-index: 30;
     display: flex;
     align-items: center;
