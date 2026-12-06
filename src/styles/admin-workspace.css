@@ -184,7 +184,7 @@
   .cv-layer .pn:not(.rs-pop) {
     display: flex;
     flex-direction: column;
-    max-height: calc((100dvh - 4rem) / var(--cz, 1));
+    max-height: min(38rem, calc((100dvh - 4rem) / var(--cz, 1)));
   }
 
   .cv-layer .pn[data-h] {
