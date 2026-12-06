@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { routes, siteConfig } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
 import { filesFrom, removeImages, uploadImage } from "@/features/media/upload";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
+import { redirectWithError } from "@/lib/flash";
 import { field } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 import { firstError } from "@/lib/validation";
@@ -87,14 +87,7 @@ async function updateProfile(formData: FormData): Promise<ActionResult> {
   return ok("Profile saved.");
 }
 
-// Old door: redirect with a message (kept, no screen uses it now).
-export async function updateProfileAction(formData: FormData): Promise<void> {
-  const result = await updateProfile(formData);
-  if (result.ok) return redirectWithSaved(routes.profileEdit, result.message);
-  return redirectWithError(routes.profileEdit, result.message);
-}
-
-// New door: returns the result, no redirect (Profile).
+// The door for Profile: returns the result, no redirect.
 export async function updateProfileResult(formData: FormData): Promise<ActionResult> {
   const result = await updateProfile(formData);
   if (result.ok) revalidatePath(routes.profileEdit.split("?")[0]);

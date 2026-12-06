@@ -59,19 +59,7 @@ function fail(message: string): ActionResult {
   return { ok: false, message };
 }
 
-// Old doors turn the result into a redirect with a message.
-function redirectWith(back: string, result: ActionResult): never {
-  if (result.ok) return redirectWithSaved(result.href ?? back, result.message);
-  return redirectWithError(back, result.message);
-}
-
-// Where an old door sends the browser: the open product, or the list when no id came.
-function backOf(formData: FormData): string {
-  const id = field(formData, "id");
-  return id ? shopHref("products", id) : shopHref("products");
-}
-
-// New doors: after a good result the screen must show the new data.
+// After a good result the screen must show the new data.
 function refresh(result: ActionResult): ActionResult {
   if (result.ok) revalidatePath(routes.shop.split("?")[0]);
   return result;
@@ -290,29 +278,7 @@ async function saveShopSettings(formData: FormData): Promise<ActionResult> {
   return ok("Settings saved.");
 }
 
-// ---- Old doors: redirect with a message (kept for any screen that still sends the form the old way) ----
-
-export async function createProductAction(formData: FormData): Promise<void> {
-  redirectWith(shopHref("products"), await createProduct(formData, true));
-}
-
-export async function saveProductAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await saveProduct(formData, true));
-}
-
-export async function deleteProductAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await deleteProduct(formData, true));
-}
-
-export async function moveProductAction(formData: FormData): Promise<void> {
-  redirectWith(shopHref("products"), await moveProduct(formData));
-}
-
-export async function saveShopSettingsAction(formData: FormData): Promise<void> {
-  redirectWith(shopHref("settings"), await saveShopSettings(formData));
-}
-
-// Quick refill from the product list. Empty = unlimited. (No screen uses it now.)
+// Quick refill from the product list. Empty = unlimited. It still redirects (the Products screen receives it).
 export async function setStockAction(formData: FormData): Promise<void> {
   const user = await requireUser();
   const back = shopHref("products");

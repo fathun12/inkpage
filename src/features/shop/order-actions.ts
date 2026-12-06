@@ -1,17 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ordersHref, shopConfig } from "@/config/shop";
+import { shopConfig } from "@/config/shop";
 import { routes } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
 import { getProfileById } from "@/features/profile/queries";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
 import { field } from "@/lib/form";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/types/form";
 import { sendReceipt } from "./email";
-import { resolveOrderFilter } from "./orders";
 import { hashToken, newToken } from "./token";
 
 function ok(message: string): ActionResult {
@@ -22,16 +20,7 @@ function fail(message: string): ActionResult {
   return { ok: false, message };
 }
 
-// The Orders screen with the filter that was open.
-function backOf(formData: FormData): string {
-  return ordersHref(resolveOrderFilter(field(formData, "filter")));
-}
-
-function redirectWith(back: string, result: ActionResult): never {
-  return result.ok ? redirectWithSaved(back, result.message) : redirectWithError(back, result.message);
-}
-
-// New doors: after a good result the screen must show the new data.
+// After a good result the screen must show the new data.
 function refresh(result: ActionResult): ActionResult {
   if (result.ok) revalidatePath(routes.shop.split("?")[0]);
   return result;
@@ -132,17 +121,7 @@ async function refundOrder(formData: FormData, requireTick: boolean): Promise<Ac
   return ok("Marked as refunded. Downloads are blocked. Remember to refund the money in your payment dashboard.");
 }
 
-// ---- Old doors: redirect with a message ----
-
-export async function sendOrderLinkAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await sendOrderLink(formData));
-}
-
-export async function refundOrderAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await refundOrder(formData, true));
-}
-
-// ---- New doors: return the result, no redirect (Store, tab Orders) ----
+// ---- Doors: return the result, no redirect (Store, tab Orders) ----
 
 export async function sendOrderLinkResult(formData: FormData): Promise<ActionResult> {
   return refresh(await sendOrderLink(formData));

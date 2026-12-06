@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/queries";
 import { filesFrom, removeImages, uploadCardMedia, uploadImages } from "@/features/media/upload";
@@ -9,7 +8,6 @@ import { resolveTab, tabHref } from "@/config/item-data";
 import { mediaConfig } from "@/config/media";
 import { routes } from "@/config/site";
 import { localInputToIso } from "@/lib/datetime";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
 import { field } from "@/lib/form";
 import { splitLines, toSocialItems } from "@/lib/social";
 import { createClient } from "@/lib/supabase/server";
@@ -42,10 +40,6 @@ function ok(message: string): ActionResult {
 
 function fail(message: string): ActionResult {
   return { ok: false, message };
-}
-
-function redirectWith(path: string, result: ActionResult): never {
-  return result.ok ? redirectWithSaved(path, result.message) : redirectWithError(path, result.message);
 }
 
 // After a good result the screen that sent the form must show the new data: Links, or a tab of Pages (return_to).
@@ -348,32 +342,7 @@ async function setBlockFlag(formData: FormData): Promise<ActionResult> {
   return ok(text);
 }
 
-// ---- Old doors: redirect with a message (Pages screens) ----
-
-export async function createBlockAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await createBlock(formData));
-}
-
-export async function updateBlockAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await updateBlock(formData));
-}
-
-export async function deleteBlockAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await deleteBlock(formData));
-}
-
-export async function reorderBlocksAction(formData: FormData): Promise<void> {
-  const result = await reorderBlocks(formData);
-  const to = backOf(formData);
-  if (!result.ok) return redirectWithError(to, result.message);
-  revalidatePath(to.split("?")[0]);
-}
-
-export async function setBlockFlagAction(formData: FormData): Promise<void> {
-  redirectWith(backOf(formData), await setBlockFlag(formData));
-}
-
-// ---- New doors: return the result, no redirect (Links) ----
+// ---- Doors: return the result, no redirect (Links and the Pages screens) ----
 
 export async function createBlockResult(formData: FormData): Promise<ActionResult> {
   return refresh(await createBlock(formData), formData);
@@ -393,39 +362,4 @@ export async function reorderBlocksResult(formData: FormData): Promise<ActionRes
 
 export async function setBlockFlagResult(formData: FormData): Promise<ActionResult> {
   return refresh(await setBlockFlag(formData), formData);
-}
-
-// ---- Moving one step (used by the Pages screens, still redirects) ----
-
-const moveSchema = z.object({ id: z.string().min(1), direction: z.enum(["up", "down"]) });
-
-export async function moveBlockAction(formData: FormData): Promise<void> {
-  const user = await requireUser();
-  const parsed = moveSchema.safeParse({
-    id: field(formData, "id"),
-    direction: field(formData, "direction"),
-  });
-  if (!parsed.success) return redirect(back);
-
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("blocks")
-    .select("id")
-    .eq("user_id", user.id)
-    .order("position", { ascending: true });
-
-  const rows = (data ?? []) as { id: string }[];
-  const i = rows.findIndex((r) => r.id === parsed.data.id);
-  const j = parsed.data.direction === "up" ? i - 1 : i + 1;
-  if (i < 0 || j < 0 || j >= rows.length) return redirect(back);
-
-  [rows[i], rows[j]] = [rows[j], rows[i]];
-  const results = await Promise.all(
-    rows.map((r, index) =>
-      supabase.from("blocks").update({ position: index }).eq("id", r.id).eq("user_id", user.id),
-    ),
-  );
-  const bad = results.find((r) => r.error);
-  if (bad?.error) return redirectWithError(back, `Could not move the block: ${bad.error.message}`);
-  redirect(back);
 }

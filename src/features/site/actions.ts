@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { pagesTabLabels, resolveTab, tabHref, type PagesTab } from "@/config/item-data";
+import { pagesTabLabels, resolveTab, type PagesTab } from "@/config/item-data";
 import { routes } from "@/config/site";
 import {
   emailAddress,
@@ -20,7 +20,6 @@ import {
 import { requireUser } from "@/features/auth/queries";
 import { findSitePaths, signSiteUpload } from "@/features/media/upload";
 import { getProfileById } from "@/features/profile/queries";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
 import { field } from "@/lib/form";
 import { musicEmbed } from "@/lib/music";
 import { createClient } from "@/lib/supabase/server";
@@ -579,16 +578,7 @@ async function saveSite(formData: FormData, sweepOnFail: boolean): Promise<Actio
   return ok(`${pagesTabLabels[tab]} saved.`);
 }
 
-// ---- Old door: redirect with a message (kept, no screen uses it now) ----
-
-export async function saveSiteAction(formData: FormData): Promise<void> {
-  const back = tabHref(resolveTab(field(formData, "tab")));
-  const result = await saveSite(formData, true);
-  if (result.ok) return redirectWithSaved(back, result.message);
-  return redirectWithError(back, result.message);
-}
-
-// ---- New door: returns the result, no redirect (Pages, every tab) ----
+// ---- The door: returns the result, no redirect (Pages, every tab) ----
 
 export async function saveSiteResult(formData: FormData): Promise<ActionResult> {
   const result = await saveSite(formData, false);

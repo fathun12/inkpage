@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { articleLimits } from "@/config/article";
 import { routes } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
@@ -17,7 +16,6 @@ import {
   slugify,
   wordCount,
 } from "@/lib/article-doc";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/server";
 import { cleanTags } from "@/lib/tags";
 import { firstError } from "@/lib/validation";
@@ -49,12 +47,7 @@ function fail(message: string): ActionResult {
   return { ok: false, message };
 }
 
-// Old doors turn the result into a redirect with a message.
-function redirectWith(back: string, result: ActionResult): never {
-  return result.ok ? redirectWithSaved(back, result.message) : redirectWithError(back, result.message);
-}
-
-// New doors: after a good result the editor and the list must show the new data.
+// After a good result the editor and the list must show the new data.
 function refresh(id: string, result: ActionResult): ActionResult {
   if (result.ok) {
     revalidatePath(routes.write.split("?")[0]);
@@ -82,20 +75,7 @@ function prepareContent(raw: unknown, userId: string): Prepared | { error: strin
   return { doc, text, words, minutes: readingMinutes(words) };
 }
 
-// Called by "Write a new article": makes an empty draft and opens the editor.
-export async function createArticleAction(): Promise<void> {
-  const user = await requireUser();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("articles")
-    .insert({ user_id: user.id, content: emptyDoc })
-    .select("id")
-    .single();
-  if (error || !data) return redirectWithError(routes.write, error ? dbMessage(error) : "Could not create the article.");
-  redirect(routes.writeEdit(data.id as string));
-}
-
-// The new door for the Write workspace: makes an empty draft and tells the browser which panel to open.
+// Makes an empty draft and tells the browser which panel to open.
 export async function createArticleResult(): Promise<ActionResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -297,22 +277,7 @@ async function deleteArticle(id: string): Promise<ActionResult> {
   return ok("Article deleted.");
 }
 
-// ---- Old doors: redirect with a message (kept, no screen uses them now) ----
-
-export async function publishArticleAction(id: string, formData: FormData): Promise<void> {
-  redirectWith(routes.writeEdit(id), await publishArticle(id, formData));
-}
-
-export async function unpublishArticleAction(id: string): Promise<void> {
-  redirectWith(routes.writeEdit(id), await unpublishArticle(id));
-}
-
-export async function deleteArticleAction(id: string): Promise<void> {
-  const result = await deleteArticle(id);
-  redirectWith(result.ok ? routes.write : routes.writeEdit(id), result);
-}
-
-// ---- New doors: return the result, no redirect (the editor) ----
+// ---- Doors: return the result, no redirect (the editor) ----
 
 export async function publishArticleResult(id: string, formData: FormData): Promise<ActionResult> {
   return refresh(id, await publishArticle(id, formData));

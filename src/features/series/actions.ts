@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { routes } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
 import { isUuid, slugify } from "@/lib/article-doc";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/server";
 import { firstError } from "@/lib/validation";
 import type { ActionResult } from "@/types/form";
@@ -27,12 +26,7 @@ function fail(message: string): ActionResult {
   return { ok: false, message };
 }
 
-// Old doors turn the result into a redirect with a message.
-function redirectWith(back: string, result: ActionResult): never {
-  return result.ok ? redirectWithSaved(back, result.message) : redirectWithError(back, result.message);
-}
-
-// New doors: after a good result the screen must show the new data.
+// After a good result the screen must show the new data.
 function refresh(result: ActionResult): ActionResult {
   if (result.ok) revalidatePath(routes.series.split("?")[0]);
   return result;
@@ -108,21 +102,7 @@ async function deleteSeries(id: string): Promise<ActionResult> {
   return ok("Series deleted. Its articles are kept.");
 }
 
-// ---- Old doors: redirect with a message (kept for any screen that still sends the form the old way) ----
-
-export async function createSeriesAction(formData: FormData): Promise<void> {
-  redirectWith(routes.series, await createSeries(formData));
-}
-
-export async function updateSeriesAction(id: string, formData: FormData): Promise<void> {
-  redirectWith(routes.series, await updateSeries(id, formData));
-}
-
-export async function deleteSeriesAction(id: string): Promise<void> {
-  redirectWith(routes.series, await deleteSeries(id));
-}
-
-// ---- New doors: return the result, no redirect (Series) ----
+// ---- Doors: return the result, no redirect (Series) ----
 
 export async function createSeriesResult(formData: FormData): Promise<ActionResult> {
   return refresh(await createSeries(formData));

@@ -1,13 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { itemLimits, tabHref } from "@/config/item-data";
+import { itemLimits } from "@/config/item-data";
 import { routes } from "@/config/site";
 import { fileKey, readSite, siteMediaUrls } from "@/config/site-content";
 import { requireUser } from "@/features/auth/queries";
 import { findSitePaths, removeImages } from "@/features/media/upload";
 import { getProfileById } from "@/features/profile/queries";
-import { redirectWithError, redirectWithSaved } from "@/lib/flash";
 import { field } from "@/lib/form";
 import { detectLogo, readProjectItem } from "@/lib/item-data";
 import { socialLabel } from "@/lib/social";
@@ -282,21 +281,7 @@ async function saveWriting(formData: FormData, sweepOnFail: boolean): Promise<Ac
   return ok(`${current ? "Writing item saved." : "Writing item added."}${note}`);
 }
 
-function redirectWith(path: string, result: ActionResult): never {
-  return result.ok ? redirectWithSaved(path, result.message) : redirectWithError(path, result.message);
-}
-
-// ---- Old doors: redirect with a message (kept for any screen that still sends the form the old way) ----
-
-export async function saveProjectAction(formData: FormData): Promise<void> {
-  redirectWith(tabHref("projects"), await saveProject(formData, true));
-}
-
-export async function saveWritingAction(formData: FormData): Promise<void> {
-  redirectWith(tabHref("writing"), await saveWriting(formData, true));
-}
-
-// ---- New doors: return the result, no redirect (Pages, tabs Projects and Writing) ----
+// ---- Doors: return the result, no redirect (Pages, tabs Projects and Writing) ----
 
 export async function saveProjectResult(formData: FormData): Promise<ActionResult> {
   const result = await saveProject(formData, false);
