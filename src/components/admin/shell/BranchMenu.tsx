@@ -12,15 +12,19 @@ import { TidyButton } from "./TidyButton";
 
 type Props = { brand: string; username: string; children: ReactNode };
 
-// Geometry of the branch lines. ROW must be the same as the height of .bm-link in admin-menu.css.
+// Geometry of the branch lines. ROW must be the same as the height of .bm-link and .bm-title in admin-menu.css.
 const ROW = 32;
 const R = 9; // radius of the round turn
-const TRUNK = 0.5; // x of the trunk (half a pixel keeps a 1px line sharp)
-const END = 14; // x where the branch reaches the item
+const TRUNK = 0.5; // x of a trunk (half a pixel keeps a 1px line sharp)
+const END = 13; // x where a child branch reaches its item
+const T_END = 14; // x where the elbow of a group reaches its title
+const T_Y = ROW / 2 - 0.5; // vertical middle of a title
 
 const rowY = (k: number) => k * ROW + ROW / 2 - 0.5;
 const branch = (k: number) => `M ${TRUNK} ${rowY(k) - R} A ${R} ${R} 0 0 0 ${TRUNK + R} ${rowY(k)} H ${END}`;
 const reach = (k: number) => `M ${TRUNK} 0 V ${rowY(k) - R} A ${R} ${R} 0 0 0 ${TRUNK + R} ${rowY(k)} H ${END}`;
+// The elbow from the main trunk (at the left) to the title of a group.
+const elbow = `M ${TRUNK} 0 V ${T_Y - R} A ${R} ${R} 0 0 0 ${TRUNK + R} ${T_Y} H ${T_END}`;
 
 // Left column of the admin: brand, the branched tree (it scrolls on its own, without a scrollbar),
 // your page address and the log out button. On a phone it folds into a "Menu" button.
@@ -88,7 +92,7 @@ function Tree({ onNavigate }: { onNavigate: () => void }) {
   }, [pathname, tab, section]);
 
   return (
-    <nav ref={navRef} aria-label="Admin" className="flex flex-col gap-3">
+    <nav ref={navRef} aria-label="Admin" className="flex flex-col">
       {adminMenu.map((group) => (
         <Group
           key={group.id}
@@ -118,17 +122,24 @@ type GroupProps = {
 function Group({ group, pathname, tab, section, open, onToggle, onNavigate }: GroupProps) {
   const activeIdx = group.items.findIndex((item) => isItemActive(item, pathname, tab, section));
   const count = group.items.length;
+  const on = activeIdx >= 0 ? "" : undefined;
 
   return (
-    <section className="bm-group" data-open={open} data-active={activeIdx >= 0 ? "" : undefined}>
+    <section className="bm-group" data-open={open} data-active={on}>
       <button type="button" className="bm-title" aria-expanded={open} onClick={onToggle}>
+        <svg className="bm-elbow" width={T_END + 1} height={ROW} aria-hidden="true">
+          <path className="bm-base" d={elbow} />
+          <path className="bm-reach bm-reach-parent" pathLength={1} d={elbow} data-on={on} />
+        </svg>
         <span>{group.label}</span>
-        <AdminIcon name="chevron" className="bm-chev size-3.5" />
+        <span className="bm-count" aria-hidden="true">
+          {count}
+        </span>
       </button>
       <div className="bm-fold" inert={!open}>
         <div className="bm-clip">
           <div className="bm-tree">
-            <svg className="bm-lines" width={END + 1} height={count * ROW} aria-hidden="true">
+            <svg className="bm-lines" width={END + 3} height={count * ROW} aria-hidden="true">
               <path className="bm-base" d={`M ${TRUNK} 0 V ${rowY(count - 1) - R}`} />
               {group.items.map((item, k) => (
                 <path key={item.id} className="bm-base" d={branch(k)} />
@@ -139,6 +150,16 @@ function Group({ group, pathname, tab, section, open, onToggle, onNavigate }: Gr
                   className="bm-reach"
                   pathLength={1}
                   d={reach(k)}
+                  data-on={k === activeIdx ? "" : undefined}
+                />
+              ))}
+              {group.items.map((item, k) => (
+                <circle
+                  key={item.id}
+                  className="bm-dot"
+                  cx={END}
+                  cy={rowY(k)}
+                  r={2.5}
                   data-on={k === activeIdx ? "" : undefined}
                 />
               ))}

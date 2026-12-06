@@ -1,12 +1,26 @@
 /* admin-menu.css: the Branched Menu of the admin. Colors only from theme variables (--c-*).
-   Motion follows the React Bits Branched Menu, done in CSS: the group folds (grid rows 0fr to 1fr),
-   the lines fade in after the fold starts, and a lit line is drawn from the trunk to the page you are on. */
+   Two levels of lines: ONE main trunk at the left that never breaks (every group turns off it with its own elbow),
+   and a second trunk under each open group that runs to its pages. The line of the page you are on is drawn in
+   order: the elbow of the group first, then the trunk of the pages down to the item. */
 
 .bm-group {
   --bm-fold: 300ms;
   --bm-draw: 400ms;
+  --bm-lag: 200ms;
   --bm-ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
+  padding-bottom: 6px;
+}
+
+/* The main trunk runs through the whole group (title, pages and the space under them). The last group ends in its elbow. */
+.bm-group:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 1px;
+  background: var(--c-line);
 }
 
 /* The tree scrolls on its own. No scrollbar, and the wheel never moves the work area. */
@@ -36,7 +50,7 @@
   height: 32px;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px 0 17px;
+  padding: 0 8px 0 27px;
   border: 0;
   background: none;
   color: var(--c-ink);
@@ -47,35 +61,33 @@
   cursor: pointer;
 }
 
-/* Start of the trunk, right under the title. */
-.bm-title::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 9px;
-  bottom: 0;
-  width: 1px;
-  background: var(--c-line);
-  transition: background-color 200ms ease;
-}
-
-.bm-group[data-active] .bm-title::before {
-  background: var(--c-ink);
-}
-
 .bm-title:focus-visible {
   outline: 2px solid var(--c-ink);
   outline-offset: -2px;
   border-radius: 8px;
 }
 
-.bm-chev {
-  color: var(--c-ink-soft);
-  transition: transform var(--bm-fold) var(--bm-ease);
+/* The elbow from the main trunk to the title. */
+.bm-elbow {
+  position: absolute;
+  top: 0;
+  left: 7px;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.bm-group[data-open="false"] .bm-chev {
-  transform: rotate(-90deg);
+/* How many pages the group holds. Only shown while it is closed (there is no arrow any more). */
+.bm-count {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--c-ink-soft);
+  opacity: 0.8;
+  transition: opacity 200ms ease;
+}
+
+.bm-group[data-open="true"] .bm-count {
+  opacity: 0;
 }
 
 /* Fold: the list slides shut without measuring its height. */
@@ -98,11 +110,11 @@
   position: relative;
 }
 
-/* The lines of the tree. They fade in a moment after the fold starts, and out fast. */
+/* The lines of the pages. They fade in a moment after the fold starts, and out fast. */
 .bm-lines {
   position: absolute;
   top: 0;
-  left: 7px;
+  left: 30px;
   overflow: visible;
   pointer-events: none;
   opacity: 1;
@@ -127,26 +139,45 @@
 }
 
 /* The lit line. Its length is normalized to 1 (pathLength), so it is drawn by moving the dash.
-   1.05 and not 1, so the round cap of a hidden line does not leave a dot. */
+   1.05 and not 1, so the round cap of a hidden line does not leave a dot.
+   Going out is quick; coming in waits until the elbow of the group is drawn. */
 .bm-reach {
   stroke: var(--c-ink);
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1.05;
-  transition: stroke-dashoffset var(--bm-draw) var(--bm-ease);
+  transition: stroke-dashoffset 250ms ease-in;
 }
 
 .bm-reach[data-on] {
   stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--bm-draw) var(--bm-ease) var(--bm-lag);
+}
+
+/* The elbow of the group is the first part of the line, so it draws at once and quickly. */
+.bm-reach-parent[data-on] {
+  transition: stroke-dashoffset 220ms var(--bm-ease);
+}
+
+/* The dot at the end of the line shows up after the line has arrived. */
+.bm-dot {
+  fill: var(--c-ink);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.bm-dot[data-on] {
+  opacity: 1;
+  transition: opacity 200ms ease calc(var(--bm-lag) + var(--bm-draw) - 100ms);
 }
 
 .bm-items {
   margin: 0;
-  padding: 0 0 0 7px;
+  padding: 0 0 0 30px;
   list-style: none;
 }
 
 .bm-item {
-  padding-left: 22px;
+  padding-left: 17px;
 }
 
 .bm-link {
@@ -160,7 +191,9 @@
   font-size: 14px;
   text-decoration: none;
   scroll-margin-block: 40px;
-  transition: color 200ms ease;
+  transition:
+    color 200ms ease,
+    background-color 150ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -172,6 +205,10 @@
 .bm-link[aria-current="page"] {
   color: var(--c-ink);
   font-weight: 500;
+  background-color: color-mix(in srgb, var(--c-ink) 7%, transparent);
+  transition:
+    color 200ms ease,
+    background-color 250ms ease calc(var(--bm-lag) + var(--bm-draw) - 150ms);
 }
 
 .bm-link:focus-visible {
@@ -181,11 +218,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bm-fold,
-  .bm-chev,
+  .bm-count,
   .bm-lines,
   .bm-reach,
+  .bm-reach[data-on],
+  .bm-reach-parent[data-on],
+  .bm-dot,
+  .bm-dot[data-on],
   .bm-link,
-  .bm-title::before {
+  .bm-link[aria-current="page"] {
     transition: none;
   }
 }
