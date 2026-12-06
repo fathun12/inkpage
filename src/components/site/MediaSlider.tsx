@@ -60,11 +60,9 @@ export function MediaSlider({
     const observer = new ResizeObserver(schedule);
     observer.observe(el);
     Array.from(el.children).forEach((child) => observer.observe(child));
-    el.addEventListener("scroll", schedule, { passive: true });
     schedule();
     return () => {
       observer.disconnect();
-      el.removeEventListener("scroll", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [count, track]);

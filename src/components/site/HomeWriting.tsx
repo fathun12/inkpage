@@ -13,6 +13,7 @@ import {
   type WritingWideView,
 } from "@/config/layout";
 import { routes } from "@/config/site";
+import { storageImage } from "@/lib/image-srcset";
 import { readWritingItem } from "@/lib/item-data";
 import type { Block } from "@/types/block";
 import { CardSlider } from "./CardSlider";
@@ -23,6 +24,9 @@ import { WritingCard } from "./WritingCard";
 import "@/styles/writing-motion.css";
 
 type Entry = { block: Block; item: ReturnType<typeof readWritingItem> };
+
+// The Stack photo is drawn across the whole screen.
+const WIDE_SIZES = "100vw";
 
 // Cards per row in the Grid layout.
 const gridColumns: Record<WritingSize, string> = {
@@ -154,6 +158,7 @@ function Stack({
               {image ? (
                 <Img
                   src={image}
+                  {...storageImage(image, WIDE_SIZES)}
                   loading={i === 0 ? "eager" : "lazy"}
                   className="absolute inset-0 size-full object-cover [object-position:var(--crop,50%_50%)]"
                 />
