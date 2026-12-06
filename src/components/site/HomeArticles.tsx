@@ -339,11 +339,17 @@ function Lead({
     <ArticleStage roll={settings.roll === "on"}>
       <Link
         href={routes.article(username, first.slug)}
-        className={`group grid md:grid-cols-2 ${bleed ? "md:items-stretch" : "md:items-end md:gap-10"}`}
+        className={`group grid ${
+          bleed
+            ? "md:grid-cols-2 md:items-stretch"
+            : "@container md:grid-cols-[minmax(0,1fr)_fit-content(50%)] md:items-end md:gap-10"
+        }`}
       >
         <span
           className={`lm-cover relative z-10 block aspect-4/3 w-full bg-surface ${
-            bleed ? "md:aspect-auto md:min-h-120" : ""
+            bleed
+              ? "md:aspect-auto md:min-h-120"
+              : "md:aspect-auto md:h-[calc((100cqw_-_2.5rem)*0.375)]"
           }`}
         >
           {cover && (
