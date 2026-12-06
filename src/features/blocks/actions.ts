@@ -19,7 +19,6 @@ import type { ActionResult } from "@/types/form";
 import { parseBlockForm, parseMediaSettings, type BlockInput } from "./schema";
 
 const back = routes.links;
-const linksPath = routes.links.split("?")[0];
 
 // Forms on the Pages screen send return_to=pages, so they come back there and not to Links.
 // return_to is "pages" or "pages:projects" (a tab of the Pages screen).
@@ -49,9 +48,9 @@ function redirectWith(path: string, result: ActionResult): never {
   return result.ok ? redirectWithSaved(path, result.message) : redirectWithError(path, result.message);
 }
 
-// After a good result the Links screen must show the new data.
-function refresh(result: ActionResult): ActionResult {
-  if (result.ok) revalidatePath(linksPath);
+// After a good result the screen that sent the form must show the new data: Links, or a tab of Pages (return_to).
+function refresh(result: ActionResult, formData: FormData): ActionResult {
+  if (result.ok) revalidatePath(backOf(formData).split("?")[0]);
   return result;
 }
 
@@ -377,23 +376,23 @@ export async function setBlockFlagAction(formData: FormData): Promise<void> {
 // ---- New doors: return the result, no redirect (Links) ----
 
 export async function createBlockResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await createBlock(formData));
+  return refresh(await createBlock(formData), formData);
 }
 
 export async function updateBlockResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await updateBlock(formData));
+  return refresh(await updateBlock(formData), formData);
 }
 
 export async function deleteBlockResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await deleteBlock(formData));
+  return refresh(await deleteBlock(formData), formData);
 }
 
 export async function reorderBlocksResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await reorderBlocks(formData));
+  return refresh(await reorderBlocks(formData), formData);
 }
 
 export async function setBlockFlagResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await setBlockFlag(formData));
+  return refresh(await setBlockFlag(formData), formData);
 }
 
 // ---- Moving one step (used by the Pages screens, still redirects) ----

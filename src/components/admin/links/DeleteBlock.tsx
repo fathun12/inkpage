@@ -6,16 +6,18 @@ import { HoldToDelete } from "@/components/admin/panel/HoldToDelete";
 import { pushToast } from "@/components/ui/toast/toast-store";
 import type { ResultAction } from "@/types/form";
 
-type Props = { action: ResultAction; id: string; doneHref: string };
+// fields: more values sent with the id (Projects and Writing send return_to).
+type Props = { action: ResultAction; id: string; doneHref: string; fields?: Record<string, string> };
 
 // Deletes one block when the button was held long enough. The result comes back as a toast, no redirect.
-export function DeleteBlock({ action, id, doneHref }: Props) {
+export function DeleteBlock({ action, id, doneHref, fields = {} }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   const run = () => {
     const data = new FormData();
     data.set("id", id);
+    for (const [name, value] of Object.entries(fields)) data.set(name, value);
     startTransition(async () => {
       try {
         const result = await action(data);

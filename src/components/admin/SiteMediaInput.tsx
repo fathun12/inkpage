@@ -13,6 +13,7 @@ import { prepareSiteImage } from "@/lib/site-image";
 import { mediaKind, type MediaKind } from "@/lib/site-view";
 import { itemRatios, type ItemFile, type ItemRatio } from "@/types/block";
 import type { VideoSignAction } from "@/types/media";
+import { UploadBar, type UploadState } from "./UploadBar";
 
 type Props = {
   slot: string;
@@ -57,6 +58,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
   const [removed, setRemoved] = useState<string[]>([]);
   const [added, setAdded] = useState<Added[]>([]);
   const [note, setNote] = useState<Note>(null);
+  const [bar, setBar] = useState<UploadState | null>(null);
   const [entries, setEntries] = useState<Entry[]>(() =>
     (files ?? []).map((f) => ({
       token: f.url,
@@ -90,6 +92,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
     if (picked.length === 0) return;
 
     setNote(null);
+    setBar(null);
     lockSave(true);
     const done: Added[] = [];
     const problems: string[] = [];
@@ -121,15 +124,18 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
                 note: picked.length > 1 ? `Image ${picked.indexOf(file) + 1} of ${picked.length}` : undefined,
               });
         if (!chosen) continue;
-        setNote({ tone: "info", text: `Preparing ${file.name}...` });
+        const step = picked.length > 1 ? ` (${picked.indexOf(file) + 1} of ${picked.length})` : "";
+        setBar({ phase: "prep", pct: null, label: `Preparing ${file.name}${step}` });
         const ready = chosen === file ? await prepareSiteImage(file) : chosen;
-        setNote({ tone: "info", text: `Uploading ${file.name}... keep this page open.` });
+        setBar({ phase: "up", pct: null, label: `Uploading ${file.name}${step}, keep this page open` });
         const signed = await sign({ name: ready.name, type: ready.type, size: ready.size });
         if ("error" in signed) {
           problems.push(`${file.name}: ${signed.error}`);
           continue;
         }
-        const failure = await uploadToSignedPath(mediaConfig.bucket, signed.path, signed.token, ready);
+        const failure = await uploadToSignedPath(mediaConfig.bucket, signed.path, signed.token, ready, (pct) =>
+          setBar({ phase: "up", pct, label: `Uploading ${file.name}${step}, keep this page open` }),
+        );
         if (failure) {
           problems.push(`${file.name}: upload failed, ${failure}`);
           continue;
@@ -165,9 +171,18 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
     } else if (done.length > 0) {
       setAdded((list) => (single ? [done[done.length - 1]] : [...list, ...done]));
     }
-    if (problems.length > 0) setNote({ tone: "error", text: problems.join(" ") });
-    else if (done.length === 0) setNote(null);
-    else {
+    if (problems.length > 0) {
+      setBar({
+        phase: "error",
+        pct: 100,
+        label: done.length > 0 ? `${done.length} uploaded, some failed` : "Upload failed",
+      });
+      setNote({ tone: "error", text: problems.join(" ") });
+    } else if (done.length === 0) {
+      setBar(null);
+      setNote(null);
+    } else {
+      setBar({ phase: "ok", pct: 100, label: `${done.length} uploaded` });
       const smaller = shrunk.length > 0 ? ` Made smaller: ${shrunk.join(" ")}` : "";
       setNote({
         tone: "info",
@@ -301,6 +316,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
           <input key={`r-${url}`} type="hidden" name={`remove_${slot}`} value={url} />
         ))}
         {picker}
+        {bar && <UploadBar state={bar} />}
         {message}
       </div>
     );
@@ -371,6 +387,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
       ))}
 
       {picker}
+      {bar && <UploadBar state={bar} />}
       {message}
     </div>
   );

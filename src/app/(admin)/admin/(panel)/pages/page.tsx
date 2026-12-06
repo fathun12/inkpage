@@ -10,11 +10,11 @@ import { resolveTab, tabHref } from "@/config/item-data";
 import { routes } from "@/config/site";
 import { readSite } from "@/config/site-content";
 import { requireUser } from "@/features/auth/queries";
-import { deleteBlockAction, reorderBlocksAction, setBlockFlagAction } from "@/features/blocks/actions";
+import { deleteBlockResult, reorderBlocksResult, setBlockFlagResult } from "@/features/blocks/actions";
 import { getOwnBlocks } from "@/features/blocks/queries";
 import { getProfileById } from "@/features/profile/queries";
 import { saveSiteAction, signSiteUploadAction } from "@/features/site/actions";
-import { saveProjectAction, saveWritingAction } from "@/features/site/items";
+import { saveProjectResult, saveWritingResult } from "@/features/site/items";
 import { savedText } from "@/lib/flash";
 import { ShopTab } from "./ShopTab";
 
@@ -31,7 +31,7 @@ type Props = {
   }>;
 };
 
-const barActions = { remove: deleteBlockAction, setFlag: setBlockFlagAction, reorder: reorderBlocksAction };
+const barActions = { remove: deleteBlockResult, setFlag: setBlockFlagResult, reorder: reorderBlocksResult };
 
 export default async function PagesPage({ searchParams }: Props) {
   const { error, saved, t, tab: rawTab, edit, new: addRaw } = await searchParams;
@@ -42,7 +42,6 @@ export default async function PagesPage({ searchParams }: Props) {
   const blocks = await getOwnBlocks(user.id);
   const site = readSite(profile.site);
   const formKey = `${tab}-${t ?? "initial"}`;
-  const stamp = t ?? "0";
   const editId = edit ?? null;
   const adding = addRaw !== undefined;
 
@@ -60,12 +59,11 @@ export default async function PagesPage({ searchParams }: Props) {
       {tab === "projects" && (
         <ProjectItems
           blocks={blocks}
-          actions={{ ...barActions, save: saveProjectAction }}
+          actions={{ ...barActions, save: saveProjectResult }}
           sign={signSiteUploadAction}
           base={tabHref("projects")}
           editId={editId}
           adding={adding}
-          stamp={stamp}
           textPanel={
             <PageTextForm
               key={`text-${formKey}`}
@@ -82,12 +80,11 @@ export default async function PagesPage({ searchParams }: Props) {
       {tab === "writing" && (
         <WritingItems
           blocks={blocks}
-          actions={{ ...barActions, save: saveWritingAction }}
+          actions={{ ...barActions, save: saveWritingResult }}
           sign={signSiteUploadAction}
           base={tabHref("writing")}
           editId={editId}
           adding={adding}
-          stamp={stamp}
           textPanel={
             <PageTextForm
               key={`text-${formKey}`}

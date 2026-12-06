@@ -1,22 +1,22 @@
 import type { ReactNode } from "react";
+import { DeleteBlock } from "@/components/admin/links/DeleteBlock";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { itemLimits, logoLabels } from "@/config/item-data";
 import { resolvePage } from "@/config/site-content";
 import { readProjectItem, type ProjectItem } from "@/lib/item-data";
 import { downloadLogos, type BlockView } from "@/types/block";
-import type { FormAction } from "@/types/form";
+import type { BarActions, ResultAction } from "@/types/form";
 import type { VideoSignAction } from "@/types/media";
 import { DownloadLogoInput } from "./DownloadLogoInput";
 import { BlockTools } from "./items/BlockTools";
 import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
-import type { BarActions } from "./ItemParts";
 import { CheckField } from "./panel/CheckField";
-import { DangerBlock } from "./panel/DangerBlock";
+import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 import { SiteMediaInput } from "./SiteMediaInput";
 
-type Actions = BarActions & { save: FormAction };
+type Actions = BarActions & { save: ResultAction };
 
 type Props = {
   blocks: BlockView[];
@@ -26,7 +26,6 @@ type Props = {
   base: string;
   editId: string | null;
   adding: boolean;
-  stamp: string;
   // The panel for the title and text of the Projects page (shown when the first pill is picked).
   textPanel: ReactNode;
 };
@@ -41,18 +40,17 @@ function ProjectPanel({ item, visible, actions, sign, base }: PanelProps) {
   const files = item?.files ?? [];
   return (
     <PanelForm
-      action={actions.save}
+      resultAction={actions.save}
+      doneHref={item ? undefined : base}
+      resetKey={fingerprint([item, visible])}
       title={item?.title ?? "New project"}
       saveLabel={item ? "Save project" : "Add project"}
       closeHref={base}
       footer={
         item ? (
-          <DangerBlock
-            action={actions.remove}
-            fields={{ id: item.id, return_to: returnTo }}
-            summary="Delete this project"
-            button="Confirm delete"
-          />
+          <PanelBlock kind="danger" hint="Press and hold the button to delete this project.">
+            <DeleteBlock action={actions.remove} id={item.id} fields={{ return_to: returnTo }} doneHref={base} />
+          </PanelBlock>
         ) : undefined
       }
     >
@@ -173,7 +171,7 @@ function ProjectPanel({ item, visible, actions, sign, base }: PanelProps) {
   );
 }
 
-export function ProjectItems({ blocks, actions, sign, base, editId, adding, stamp, textPanel }: Props) {
+export function ProjectItems({ blocks, actions, sign, base, editId, adding, textPanel }: Props) {
   const items = blocks.filter(
     (b) => (b.type === "project" || b.type === "link") && resolvePage(b.page) === "projects",
   );
@@ -210,7 +208,7 @@ export function ProjectItems({ blocks, actions, sign, base, editId, adding, stam
   else if (editing) {
     panel = (
       <ProjectPanel
-        key={`e-${editing.id}-${stamp}`}
+        key={`e-${editing.id}`}
         item={readProjectItem(editing)}
         visible={editing.is_visible}
         actions={actions}
@@ -219,7 +217,7 @@ export function ProjectItems({ blocks, actions, sign, base, editId, adding, stam
       />
     );
   } else if (adding) {
-    panel = <ProjectPanel key={`n-${stamp}`} item={null} visible actions={actions} sign={sign} base={base} />;
+    panel = <ProjectPanel key="new" item={null} visible actions={actions} sign={sign} base={base} />;
   }
 
   return (

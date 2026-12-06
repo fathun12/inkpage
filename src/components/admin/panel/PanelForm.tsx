@@ -25,6 +25,9 @@ type Props = {
   closeHref?: string;
   // Names the panel on its screen, so its place is remembered.
   panelId?: string;
+  // When this text changes, the inputs are made again from the saved data. Give it a fingerprint of the saved
+  // data: after a good save the fields show what was saved and a file picked before is gone.
+  resetKey?: string;
   // Outside the form but inside the panel (for example the delete button).
   footer?: ReactNode;
   children: ReactNode;
@@ -54,6 +57,7 @@ export function PanelForm({
   saveLabel,
   closeHref,
   panelId = "form",
+  resetKey,
   footer,
   children,
 }: Props) {
@@ -136,7 +140,9 @@ export function PanelForm({
           </div>
         </header>
         <div className="pn-body">
-          <PanelDirty.Provider value={() => setDirty(true)}>{children}</PanelDirty.Provider>
+          <PanelDirty.Provider key={resetKey} value={() => setDirty(true)}>
+            {children}
+          </PanelDirty.Provider>
         </div>
       </form>
       {footer && <div className="pn-foot">{footer}</div>}

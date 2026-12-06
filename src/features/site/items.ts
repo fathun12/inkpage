@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { itemLimits, tabHref } from "@/config/item-data";
+import { routes } from "@/config/site";
 import { fileKey, readSite, siteMediaUrls } from "@/config/site-content";
 import { requireUser } from "@/features/auth/queries";
 import { findSitePaths, removeImages } from "@/features/media/upload";
@@ -21,6 +23,7 @@ import {
   type ItemLink,
   type ItemRatio,
 } from "@/types/block";
+import type { ActionResult } from "@/types/form";
 import { fetchOgImage } from "./og";
 import { sweepKeeping } from "./sweep";
 
@@ -49,17 +52,26 @@ async function findOwn(supabase: Db, userId: string, id: string): Promise<Block 
   return (data as Block | null) ?? null;
 }
 
+function ok(message: string): ActionResult {
+  return { ok: true, message };
+}
+
+function fail(message: string): ActionResult {
+  return { ok: false, message };
+}
+
 // Add or save one Projects item: title, description, media list (order, ratio, credit),
-// Download buttons, text links and where it shows.
-export async function saveProjectAction(formData: FormData): Promise<void> {
+// Download buttons, text links and where it shows. It RETURNS the result; the doors at the end of the file
+// turn it into a redirect (old) or hand it back as it is (new).
+// sweepOnFail: after a redirect a file that was uploaded but not saved is lost, so the old door deletes it on a failure.
+// The new door keeps the panel open with the file still in the form, so on a failure nothing is deleted.
+async function saveProject(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
   const user = await requireUser();
-  const back = tabHref("projects");
   const profile = await getProfileById(user.id);
 
-  // Files uploaded but not saved are lost after a redirect, so they are deleted on every failure.
-  const abort = async (message: string): Promise<void> => {
-    await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
-    return redirectWithError(back, message);
+  const abort = async (message: string): Promise<ActionResult> => {
+    if (sweepOnFail) await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
+    return fail(message);
   };
 
   const supabase = await createClient();
@@ -188,18 +200,18 @@ export async function saveProjectAction(formData: FormData): Promise<void> {
 
   await removeImages(user.id, [...oldUrls].filter((url) => !ordered.includes(url)));
   await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
-  redirectWithSaved(back, current ? "Project saved." : "Project added.");
+  return ok(current ? "Project saved." : "Project added.");
 }
 
 // Add or save one Writing item: a link to an article with an optional image and short text.
-export async function saveWritingAction(formData: FormData): Promise<void> {
+// Returns the result, like saveProject (see there for sweepOnFail).
+async function saveWriting(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
   const user = await requireUser();
-  const back = tabHref("writing");
   const profile = await getProfileById(user.id);
 
-  const abort = async (message: string): Promise<void> => {
-    await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
-    return redirectWithError(back, message);
+  const abort = async (message: string): Promise<ActionResult> => {
+    if (sweepOnFail) await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
+    return fail(message);
   };
 
   const supabase = await createClient();
@@ -267,5 +279,33 @@ export async function saveWritingAction(formData: FormData): Promise<void> {
 
   if (oldImage && oldImage !== imageUrl) await removeImages(user.id, [oldImage]);
   await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
-  redirectWithSaved(back, `${current ? "Writing item saved." : "Writing item added."}${note}`);
+  return ok(`${current ? "Writing item saved." : "Writing item added."}${note}`);
+}
+
+function redirectWith(path: string, result: ActionResult): never {
+  return result.ok ? redirectWithSaved(path, result.message) : redirectWithError(path, result.message);
+}
+
+// ---- Old doors: redirect with a message (kept for any screen that still sends the form the old way) ----
+
+export async function saveProjectAction(formData: FormData): Promise<void> {
+  redirectWith(tabHref("projects"), await saveProject(formData, true));
+}
+
+export async function saveWritingAction(formData: FormData): Promise<void> {
+  redirectWith(tabHref("writing"), await saveWriting(formData, true));
+}
+
+// ---- New doors: return the result, no redirect (Pages, tabs Projects and Writing) ----
+
+export async function saveProjectResult(formData: FormData): Promise<ActionResult> {
+  const result = await saveProject(formData, false);
+  if (result.ok) revalidatePath(routes.pages.split("?")[0]);
+  return result;
+}
+
+export async function saveWritingResult(formData: FormData): Promise<ActionResult> {
+  const result = await saveWriting(formData, false);
+  if (result.ok) revalidatePath(routes.pages.split("?")[0]);
+  return result;
 }

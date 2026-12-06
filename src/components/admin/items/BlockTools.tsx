@@ -1,6 +1,6 @@
-import { PillForm } from "@/components/admin/panel/PillForm";
+import { ResultPillForm } from "@/components/admin/panel/PillForm";
 import type { BlockView } from "@/types/block";
-import type { BarActions } from "../ItemParts";
+import type { BarActions } from "@/types/form";
 import { Gap, swapOrder } from "./ItemWorkspace";
 
 type Props = {
@@ -12,12 +12,12 @@ type Props = {
   returnTo: string;
 };
 
-// Up, down and hide of a Projects or Writing pill. They send the same fields as the old buttons did.
+// Up, down and hide of a Projects or Writing pill. They send the same fields as before; the result is a toast.
 export function BlockTools({ block, all, prev, next, actions, returnTo }: Props) {
   return (
     <>
       {prev ? (
-        <PillForm
+        <ResultPillForm
           action={actions.reorder}
           id={block.id}
           fields={{ order: swapOrder(all, block.id, prev.id), return_to: returnTo }}
@@ -28,7 +28,7 @@ export function BlockTools({ block, all, prev, next, actions, returnTo }: Props)
         <Gap />
       )}
       {next ? (
-        <PillForm
+        <ResultPillForm
           action={actions.reorder}
           id={block.id}
           fields={{ order: swapOrder(all, block.id, next.id), return_to: returnTo }}
@@ -38,7 +38,7 @@ export function BlockTools({ block, all, prev, next, actions, returnTo }: Props)
       ) : (
         <Gap />
       )}
-      <PillForm
+      <ResultPillForm
         action={actions.setFlag}
         id={block.id}
         fields={{ flag: "is_visible", value: String(!block.is_visible), return_to: returnTo }}
