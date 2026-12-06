@@ -1,0 +1,85 @@
+/* admin-children.css: the pills that open the child panels of a form (Projects: Download button, Text link, Media).
+   The panels themselves reuse .pn.rs-pop from admin-rows.css. Colors only from theme variables (--c-*). */
+
+.cp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cp-pill {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.cp-pill:hover {
+  border-color: var(--c-ink);
+}
+
+.cp-pill[data-on] {
+  border-color: var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-bg);
+}
+
+.cp-pill:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+}
+
+.cp-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* Where each child panel first appears, so several open panels do not sit exactly on top of each other. */
+@media (min-width: 1024px) {
+  :where(.pn.rs-pop.cp-1) {
+    top: 60px;
+  }
+  .pn.rs-pop.cp-2 {
+    top: 96px;
+    right: 36px;
+  }
+  .pn.rs-pop.cp-3 {
+    top: 132px;
+    right: 60px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pn.rs-pop.cp-1 {
+    top: 0;
+  }
+  .pn.rs-pop.cp-2 {
+    top: 3rem;
+    right: auto;
+    left: calc(100% + 2.5rem);
+  }
+  .pn.rs-pop.cp-3 {
+    top: 6rem;
+    right: auto;
+    left: calc(100% + 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-pill {
+    transition: none;
+  }
+}

@@ -10,6 +10,7 @@ import type { VideoSignAction } from "@/types/media";
 import { DownloadLogoInput } from "./DownloadLogoInput";
 import { BlockTools } from "./items/BlockTools";
 import { ItemWorkspace, type ItemRow } from "./items/ItemWorkspace";
+import { ChildPanels } from "./panel/ChildPanels";
 import { CheckField } from "./panel/CheckField";
 import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
@@ -34,7 +35,10 @@ const returnTo = "pages:projects";
 
 type PanelProps = { item: ProjectItem | null; visible: boolean; actions: Actions; sign: VideoSignAction; base: string };
 
-// One panel for adding and for editing a project. Levels: Text, Link, Media, Options.
+// The panel of a project. It only holds the Text and the Options. Download buttons, text links and media each
+// have a panel of their own (opened by the pills), but they stay in this form, so one Save sends everything.
+// The address fields are type="text" (not "url"): a closed panel with a wrong address would make the browser refuse
+// the Save without a message. The server still checks them and shows the reason.
 function ProjectPanel({ item, visible, actions, sign, base }: PanelProps) {
   const uid = item?.id ?? "new";
   const files = item?.files ?? [];
@@ -65,92 +69,122 @@ function ProjectPanel({ item, visible, actions, sign, base }: PanelProps) {
         </Field>
       </PanelBlock>
 
-      <PanelBlock
-        kind="link"
-        hint={`Download buttons, up to ${itemLimits.downloads}. A filled row becomes a button with the word Download and a logo. Leave a row empty to skip it.`}
-      >
-        {Array.from({ length: itemLimits.downloads }, (_, i) => {
-          const d = item?.downloads[i];
-          return (
-            <div key={i} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
-              <Field label={`Link ${i + 1}`} htmlFor={`p-dl-url-${uid}-${i}`}>
-                <Input
-                  id={`p-dl-url-${uid}-${i}`}
-                  name={`dl_url_${i}`}
-                  type="url"
-                  placeholder="https://"
-                  defaultValue={d?.url ?? ""}
-                />
-              </Field>
-              <Field label="Logo" htmlFor={`p-dl-logo-${uid}-${i}`}>
-                <Select id={`p-dl-logo-${uid}-${i}`} name={`dl_logo_${i}`} defaultValue={d?.logo ?? "auto"}>
-                  <option value="auto">Automatic (from the link)</option>
-                  {downloadLogos.map((l) => (
-                    <option key={l} value={l}>
-                      {logoLabels[l]}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <div className="sm:col-span-2">
+      <ChildPanels
+        label="Add to this project"
+        items={[
+          {
+            id: "download",
+            label: "Download button",
+            title: "Download buttons",
+            icon: "down",
+            count: item?.downloads.length ?? 0,
+            children: (
+              <PanelBlock
+                kind="link"
+                hint={`Up to ${itemLimits.downloads}. A filled row becomes a button with the word Download and a logo. Leave a row empty to skip it.`}
+              >
+                {Array.from({ length: itemLimits.downloads }, (_, i) => {
+                  const d = item?.downloads[i];
+                  return (
+                    <div key={i} className="flex flex-col gap-3">
+                      <Field label={`Link ${i + 1}`} htmlFor={`p-dl-url-${uid}-${i}`}>
+                        <Input
+                          id={`p-dl-url-${uid}-${i}`}
+                          name={`dl_url_${i}`}
+                          type="text"
+                          inputMode="url"
+                          placeholder="https://"
+                          defaultValue={d?.url ?? ""}
+                        />
+                      </Field>
+                      <Field label="Logo" htmlFor={`p-dl-logo-${uid}-${i}`}>
+                        <Select id={`p-dl-logo-${uid}-${i}`} name={`dl_logo_${i}`} defaultValue={d?.logo ?? "auto"}>
+                          <option value="auto">Automatic (from the link)</option>
+                          {downloadLogos.map((l) => (
+                            <option key={l} value={l}>
+                              {logoLabels[l]}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <Field
+                        label="Own logo (optional)"
+                        htmlFor={`p-dl-file-${uid}-${i}`}
+                        hint={`PNG or WebP, up to ${itemLimits.logoKb} KB. It keeps its own colors and replaces the logo picked above.`}
+                      >
+                        <DownloadLogoInput index={i} id={`p-dl-file-${uid}-${i}`} current={d?.logoUrl ?? null} sign={sign} />
+                      </Field>
+                    </div>
+                  );
+                })}
+              </PanelBlock>
+            ),
+          },
+          {
+            id: "links",
+            label: "Text link",
+            title: "Text links",
+            icon: "link",
+            count: item?.links.length ?? 0,
+            children: (
+              <PanelBlock kind="link" hint={`Up to ${itemLimits.links}. For example "Visit website". Shown as underlined text.`}>
+                {Array.from({ length: itemLimits.links }, (_, i) => {
+                  const l = item?.links[i];
+                  return (
+                    <div key={i} className="flex flex-col gap-3">
+                      <Field label={`Label ${i + 1}`} htmlFor={`p-ln-label-${uid}-${i}`}>
+                        <Input
+                          id={`p-ln-label-${uid}-${i}`}
+                          name={`ln_label_${i}`}
+                          defaultValue={l?.label ?? ""}
+                          maxLength={itemLimits.label}
+                        />
+                      </Field>
+                      <Field label="Link" htmlFor={`p-ln-url-${uid}-${i}`}>
+                        <Input
+                          id={`p-ln-url-${uid}-${i}`}
+                          name={`ln_url_${i}`}
+                          type="text"
+                          inputMode="url"
+                          placeholder="https://"
+                          defaultValue={l?.url ?? ""}
+                        />
+                      </Field>
+                    </div>
+                  );
+                })}
+              </PanelBlock>
+            ),
+          },
+          {
+            id: "media",
+            label: "Media",
+            title: "Media",
+            icon: "image",
+            count: files.length,
+            children: (
+              <PanelBlock kind="media">
                 <Field
-                  label="Own logo (optional)"
-                  htmlFor={`p-dl-file-${uid}-${i}`}
-                  hint={`PNG or WebP, up to ${itemLimits.logoKb} KB. It keeps its own colors and replaces the logo picked above.`}
+                  label={`Photos, GIFs and videos (up to ${itemLimits.files})`}
+                  htmlFor={`p-files-${uid}`}
+                  hint="A file uploads as soon as you pick it, then press Save in the project panel. The label above each file says where it is used. Ratio is the frame shape: Portrait or Landscape. Credit shows small on the media."
                 >
-                  <DownloadLogoInput index={i} id={`p-dl-file-${uid}-${i}`} current={d?.logoUrl ?? null} sign={sign} />
+                  <SiteMediaInput
+                    slot="files"
+                    inputId={`p-files-${uid}`}
+                    current={files.map((f) => f.url)}
+                    files={files}
+                    stackUrl={item?.stackMedia ?? null}
+                    max={itemLimits.files}
+                    sign={sign}
+                    credits={{}}
+                  />
                 </Field>
-              </div>
-            </div>
-          );
-        })}
-      </PanelBlock>
-
-      <PanelBlock kind="link" hint={`Text links, up to ${itemLimits.links}. For example "Visit website". Shown as underlined text.`}>
-        {Array.from({ length: itemLimits.links }, (_, i) => {
-          const l = item?.links[i];
-          return (
-            <div key={i} className="grid gap-3 sm:grid-cols-2">
-              <Field label={`Label ${i + 1}`} htmlFor={`p-ln-label-${uid}-${i}`}>
-                <Input
-                  id={`p-ln-label-${uid}-${i}`}
-                  name={`ln_label_${i}`}
-                  defaultValue={l?.label ?? ""}
-                  maxLength={itemLimits.label}
-                />
-              </Field>
-              <Field label="Link" htmlFor={`p-ln-url-${uid}-${i}`}>
-                <Input
-                  id={`p-ln-url-${uid}-${i}`}
-                  name={`ln_url_${i}`}
-                  type="url"
-                  placeholder="https://"
-                  defaultValue={l?.url ?? ""}
-                />
-              </Field>
-            </div>
-          );
-        })}
-      </PanelBlock>
-
-      <PanelBlock kind="media">
-        <Field
-          label={`Photos, GIFs and videos (up to ${itemLimits.files})`}
-          htmlFor={`p-files-${uid}`}
-          hint="A file uploads as soon as you pick it, then press Save at the top. The label above each file says where it is used. Ratio is the frame shape: Portrait or Landscape. Credit shows small on the media."
-        >
-          <SiteMediaInput
-            slot="files"
-            inputId={`p-files-${uid}`}
-            current={files.map((f) => f.url)}
-            files={files}
-            stackUrl={item?.stackMedia ?? null}
-            max={itemLimits.files}
-            sign={sign}
-            credits={{}}
-          />
-        </Field>
-      </PanelBlock>
+              </PanelBlock>
+            ),
+          },
+        ]}
+      />
 
       <PanelBlock kind="options">
         <CheckField name="visible" label="Visible" hint="Untick to hide it everywhere." checked={visible} />
