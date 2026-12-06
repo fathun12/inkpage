@@ -6,7 +6,7 @@
 .bm-group {
   --bm-fold: 300ms;
   --bm-draw: 400ms;
-  --bm-lag: 200ms;
+  --bm-lag: 380ms;
   --bm-ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
   padding-bottom: 6px;
@@ -21,6 +21,28 @@
   left: 7px;
   width: 1px;
   background: var(--c-line);
+}
+
+/* The lit part of the main trunk: every group ABOVE the group you are in lights its whole piece of trunk, so the line
+   is black all the way from the top down to the elbow of your group (the elbow and the pages' trunk continue it).
+   It is drawn downward from the top. */
+.bm-group:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 1px;
+  background: var(--c-ink);
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 160ms ease-in;
+}
+
+.bm-group:not(:last-child):has(~ .bm-group .bm-reach-parent[data-on])::after {
+  transform: scaleY(1);
+  transition: transform 220ms var(--bm-ease);
 }
 
 /* The tree scrolls on its own. No scrollbar, and the wheel never moves the work area. */
@@ -155,7 +177,7 @@
 
 /* The elbow of the group is the first part of the line, so it draws at once and quickly. */
 .bm-reach-parent[data-on] {
-  transition: stroke-dashoffset 220ms var(--bm-ease);
+  transition: stroke-dashoffset 220ms var(--bm-ease) 160ms;
 }
 
 /* The dot at the end of the line shows up after the line has arrived. */
@@ -217,6 +239,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bm-group::after,
   .bm-fold,
   .bm-count,
   .bm-lines,
