@@ -205,19 +205,15 @@ function fail(message: string): ActionResult {
 }
 
 // Saves ONE tab of the Pages screen (the form says which one in "tab"). The other tabs keep what they have.
-// It RETURNS the result; the doors at the end of the file turn it into a redirect (old) or hand it back (new).
-// sweepOnFail: after a redirect a file that was uploaded but not saved is lost, so the old door deletes it on a
-// failure. The new door keeps the panel open with the file still in the form, so on a failure nothing is deleted.
-async function saveSite(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
+// It RETURNS the result; the door at the end of the file hands it back (no redirect).
+// A file that was uploaded but not saved stays in the form (the panel stays open), so a failure deletes nothing.
+async function saveSite(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const tab = resolveTab(field(formData, "tab"));
   const current = await getProfileById(user.id);
   const old = readSite(current?.site);
 
-  const abort = async (message: string): Promise<ActionResult> => {
-    if (sweepOnFail) await sweepKeeping(user.id, siteMediaUrls(old));
-    return fail(message);
-  };
+  const abort = (message: string): ActionResult => fail(message);
 
   const parsed = textSchema.safeParse({
     hero_caption: field(formData, "hero_caption"),
@@ -581,7 +577,7 @@ async function saveSite(formData: FormData, sweepOnFail: boolean): Promise<Actio
 // ---- The door: returns the result, no redirect (Pages, every tab) ----
 
 export async function saveSiteResult(formData: FormData): Promise<ActionResult> {
-  const result = await saveSite(formData, false);
+  const result = await saveSite(formData);
   if (result.ok) revalidatePath(routes.pages.split("?")[0]);
   return result;
 }

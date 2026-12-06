@@ -72,10 +72,9 @@ export async function signShopFileAction(input: ShopSignInput): Promise<ShopSign
 }
 
 // ---- Cores: each one RETURNS the result. The doors at the end of the file use them. ----
-// sweepOnFail: after a redirect a file that was uploaded but not saved is lost, so the old door deletes it on a
-// failure. The new door keeps the panel open with the file still in the form, so on a failure nothing is deleted.
+// A file that was uploaded but not saved stays in the form (the panel stays open), so a failure deletes nothing.
 
-async function createProduct(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
+async function createProduct(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const read = readProductForm(formData);
   if ("error" in read) return fail(read.error);
@@ -90,24 +89,18 @@ async function createProduct(formData: FormData, sweepOnFail: boolean): Promise<
     .maybeSingle();
   const slug = await uniqueSlug(supabase, user.id, read.data.title);
   const media = await readProductMedia(user.id, formData, []);
-  if ("error" in media) {
-    if (sweepOnFail) await sweepSiteFiles(user.id);
-    return fail(media.error);
-  }
+  if ("error" in media) return fail(media.error);
   const { data, error } = await supabase
     .from("products")
     .insert({ user_id: user.id, slug, position: (last?.position ?? -1) + 1, ...read.data, media: media.list })
     .select("id")
     .single();
-  if (error || !data) {
-    if (sweepOnFail) await sweepSiteFiles(user.id);
-    return fail(dbMessage(error ?? { message: "No row came back." }));
-  }
+  if (error || !data) return fail(dbMessage(error ?? { message: "No row came back." }));
   await sweepSiteFiles(user.id);
   return ok("Product created. You can add files now.", shopHref("products", data.id));
 }
 
-async function saveProduct(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
+async function saveProduct(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const id = field(formData, "id");
   if (!id) return fail("The product id is missing.");
@@ -121,13 +114,7 @@ async function saveProduct(formData: FormData, sweepOnFail: boolean): Promise<Ac
     .maybeSingle();
   if (!product) return fail("That product does not exist anymore.");
 
-  const abort = async (message: string): Promise<ActionResult> => {
-    if (sweepOnFail) {
-      await sweepProductFiles(user.id, id, await savedPaths(supabase, id));
-      await sweepSiteFiles(user.id);
-    }
-    return fail(message);
-  };
+  const abort = (message: string): ActionResult => fail(message);
 
   const read = readProductForm(formData);
   if ("error" in read) return abort(read.error);
@@ -203,14 +190,11 @@ async function saveProduct(formData: FormData, sweepOnFail: boolean): Promise<Ac
   return ok("Product saved.");
 }
 
-// requireTick: the old door wants the confirm box ticked. The new door asks for a held button instead.
-async function deleteProduct(formData: FormData, requireTick: boolean): Promise<ActionResult> {
+// The Delete button of the panel is a held button, so no confirm box is needed here.
+async function deleteProduct(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const id = field(formData, "id");
   if (!id) return fail("The product id is missing.");
-  if (requireTick && formData.get("confirm") !== "on") {
-    return fail("Tick the box to confirm that you want to delete this product.");
-  }
 
   const supabase = await createClient();
   const { count, error: countError } = await supabase
@@ -306,15 +290,15 @@ export async function setStockAction(formData: FormData): Promise<void> {
 // ---- New doors: return the result, no redirect (Store, tabs Products and Settings) ----
 
 export async function createProductResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await createProduct(formData, false));
+  return refresh(await createProduct(formData));
 }
 
 export async function saveProductResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await saveProduct(formData, false));
+  return refresh(await saveProduct(formData));
 }
 
 export async function deleteProductResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await deleteProduct(formData, false));
+  return refresh(await deleteProduct(formData));
 }
 
 export async function moveProductResult(formData: FormData): Promise<ActionResult> {

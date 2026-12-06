@@ -60,18 +60,14 @@ function fail(message: string): ActionResult {
 }
 
 // Add or save one Projects item: title, description, media list (order, ratio, credit),
-// Download buttons, text links and where it shows. It RETURNS the result; the doors at the end of the file
-// turn it into a redirect (old) or hand it back as it is (new).
-// sweepOnFail: after a redirect a file that was uploaded but not saved is lost, so the old door deletes it on a failure.
-// The new door keeps the panel open with the file still in the form, so on a failure nothing is deleted.
-async function saveProject(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
+// Download buttons, text links and where it shows. It RETURNS the result; the door at the end of the file
+// hands it back as it is (no redirect).
+// A file that was uploaded but not saved stays in the form (the panel stays open), so a failure deletes nothing.
+async function saveProject(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const profile = await getProfileById(user.id);
 
-  const abort = async (message: string): Promise<ActionResult> => {
-    if (sweepOnFail) await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
-    return fail(message);
-  };
+  const abort = (message: string): ActionResult => fail(message);
 
   const supabase = await createClient();
   const id = field(formData, "id");
@@ -203,15 +199,12 @@ async function saveProject(formData: FormData, sweepOnFail: boolean): Promise<Ac
 }
 
 // Add or save one Writing item: a link to an article with an optional image and short text.
-// Returns the result, like saveProject (see there for sweepOnFail).
-async function saveWriting(formData: FormData, sweepOnFail: boolean): Promise<ActionResult> {
+// Returns the result, like saveProject.
+async function saveWriting(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const profile = await getProfileById(user.id);
 
-  const abort = async (message: string): Promise<ActionResult> => {
-    if (sweepOnFail) await sweepKeeping(user.id, siteMediaUrls(readSite(profile?.site)));
-    return fail(message);
-  };
+  const abort = (message: string): ActionResult => fail(message);
 
   const supabase = await createClient();
   const id = field(formData, "id");
@@ -284,13 +277,13 @@ async function saveWriting(formData: FormData, sweepOnFail: boolean): Promise<Ac
 // ---- Doors: return the result, no redirect (Pages, tabs Projects and Writing) ----
 
 export async function saveProjectResult(formData: FormData): Promise<ActionResult> {
-  const result = await saveProject(formData, false);
+  const result = await saveProject(formData);
   if (result.ok) revalidatePath(routes.pages.split("?")[0]);
   return result;
 }
 
 export async function saveWritingResult(formData: FormData): Promise<ActionResult> {
-  const result = await saveWriting(formData, false);
+  const result = await saveWriting(formData);
   if (result.ok) revalidatePath(routes.pages.split("?")[0]);
   return result;
 }

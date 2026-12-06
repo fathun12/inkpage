@@ -97,14 +97,11 @@ async function sendOrderLink(formData: FormData): Promise<ActionResult> {
 }
 
 // Marks an order as refunded and blocks its downloads. It does NOT move money: refund in the payment dashboard.
-// requireTick: the old door wants the confirm box ticked. The new door asks for a held button instead.
-async function refundOrder(formData: FormData, requireTick: boolean): Promise<ActionResult> {
+// The Refund button of the panel is a held button, so no confirm box is needed here.
+async function refundOrder(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
   const id = field(formData, "id");
   if (!id) return fail("The order id is missing.");
-  if (requireTick && formData.get("confirm") !== "on") {
-    return fail("Tick the box to confirm that you want to mark this order as refunded.");
-  }
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -128,5 +125,5 @@ export async function sendOrderLinkResult(formData: FormData): Promise<ActionRes
 }
 
 export async function refundOrderResult(formData: FormData): Promise<ActionResult> {
-  return refresh(await refundOrder(formData, false));
+  return refresh(await refundOrder(formData));
 }
