@@ -110,8 +110,16 @@
   }
 
   .al-root[data-menu="glass"] > aside::before {
-    -webkit-backdrop-filter: blur(var(--al-m-frost, 14px)) saturate(var(--al-m-sat, 160%));
-    backdrop-filter: blur(var(--al-m-frost, 14px)) saturate(var(--al-m-sat, 160%));
+    -webkit-backdrop-filter: var(--al-m-bf, blur(14px) saturate(160%));
+    backdrop-filter: var(--al-m-bf, blur(14px) saturate(160%));
+  }
+
+  /* The lens (the warp) only runs where an SVG filter works inside backdrop-filter (Chrome and Edge).
+     Safari and Firefox keep blur and saturate. */
+  @supports (not (-webkit-hyphens: none)) and (not (-moz-appearance: none)) {
+    .al-root[data-menu="glass"] > aside::before {
+      backdrop-filter: var(--al-m-bf-lens, var(--al-m-bf, blur(14px) saturate(160%)));
+    }
   }
 }
 
@@ -127,6 +135,31 @@
   .al-hot {
     transition: none;
   }
+}
+
+/* ---- Animated background (WebGL, the same files as the hero and the footer) ----
+   Fixed to the screen, behind everything, so a long page on a phone never makes a huge canvas.
+   The animation reads the text color and --fb-color of this box (the color of the page). */
+.al-anim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--al-ink);
+  --fb-color: var(--al-bg);
+}
+
+/* Chrome and Edge do not draw parts of a WebGL canvas that a 100% solid thing sits on (SPEC-REDESIGN, Bagian 0).
+   The panels and the solid menu are 99.9% instead. They look the same.
+   NEVER set opacity on the <aside> itself: it would stop the glass from seeing the animation behind it. */
+.al-root[data-anim] .pn,
+.al-root[data-anim] .cv-hud {
+  opacity: 0.999;
+}
+
+.al-root[data-anim][data-menu="solid"] > aside::before {
+  opacity: 0.999;
 }
 
 /* ---- The Appearance panel ---- */
