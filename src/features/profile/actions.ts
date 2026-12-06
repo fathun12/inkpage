@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { routes, siteConfig } from "@/config/site";
 import { requireUser } from "@/features/auth/queries";
-import { filesFrom, removeImages, uploadImage } from "@/features/media/upload";
+import { findDirectUpload, removeImages, sweepDirectFolders } from "@/features/media/upload";
 import { redirectWithError } from "@/lib/flash";
 import { field } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
@@ -43,8 +43,8 @@ export async function createProfileAction(formData: FormData): Promise<void> {
 }
 
 // Profile only: name, bio, avatar. Theme and background are saved by features/appearance.
-// The avatar goes up with the form. When saving fails, the uploaded copy is deleted again; the file is still in the
-// form, so a second try uploads it again. That is why there is no sweepOnFail here.
+// The browser uploads the avatar as soon as it is picked; the form carries its storage path (add_avatar).
+// When saving fails the file stays in the form, so a second try needs no new upload.
 async function updateProfile(formData: FormData): Promise<ActionResult> {
   const user = await requireUser();
 
@@ -56,15 +56,13 @@ async function updateProfile(formData: FormData): Promise<ActionResult> {
 
   const current = await getProfileById(user.id);
   const oldAvatar = current?.avatar_url ?? null;
-  const avatarFile = filesFrom(formData, "avatar")[0];
+  const avatarPath = field(formData, "add_avatar");
 
   let avatarUrl = oldAvatar;
-  const fresh: string[] = [];
-  if (avatarFile) {
-    const result = await uploadImage(user.id, avatarFile);
-    if ("error" in result) return fail(result.error);
-    avatarUrl = result.url;
-    fresh.push(result.url);
+  if (avatarPath) {
+    const found = await findDirectUpload(user.id, "avatar", avatarPath);
+    if ("error" in found) return fail(found.error);
+    avatarUrl = found.url;
   } else if (formData.get("remove_avatar") === "on") {
     avatarUrl = null;
   }
@@ -78,12 +76,10 @@ async function updateProfile(formData: FormData): Promise<ActionResult> {
       avatar_url: avatarUrl,
     })
     .eq("id", user.id);
-  if (error) {
-    await removeImages(user.id, fresh);
-    return fail(`Could not save: ${error.message}`);
-  }
+  if (error) return fail(`Could not save: ${error.message}`);
 
   await removeImages(user.id, [avatarUrl !== oldAvatar ? oldAvatar : null]);
+  await sweepDirectFolders(user.id, ["avatar"], avatarUrl ? [avatarUrl] : []);
   return ok("Profile saved.");
 }
 

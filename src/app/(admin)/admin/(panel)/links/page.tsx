@@ -18,6 +18,7 @@ import {
   updateBlockResult,
 } from "@/features/blocks/actions";
 import { getOwnBlocks } from "@/features/blocks/queries";
+import { signDirectUploadAction } from "@/features/media/direct-actions";
 
 export const metadata: Metadata = { title: "Links" };
 
@@ -35,7 +36,12 @@ export default async function LinksPage({ searchParams }: Props) {
   const editing = edit ? (blocks.find((b) => b.id === edit) ?? null) : null;
   const adding = !editing && addRaw !== undefined;
   const kind = adding ? resolveBlockKind(addRaw) : null;
-  const panelActions = { create: createBlockResult, update: updateBlockResult, remove: deleteBlockResult };
+  const panelActions = {
+    create: createBlockResult,
+    update: updateBlockResult,
+    remove: deleteBlockResult,
+    sign: signDirectUploadAction,
+  };
 
   return (
     <div className="flex flex-col gap-6">

@@ -51,4 +51,11 @@ export const mediaConfig = {
       { mime: "video/webm", ext: "webm" },
     ],
   },
+  // Pictures the browser uploads straight to storage (Links card photo and card media, the avatar).
+  // Each kind has its own folder under <user id>/. Photo and avatar use maxMb above, card media uses cardMedia.
+  directFolders: { avatar: "avatar", photo: "photos", cardmedia: "cards" },
+  // A picture that was uploaded but never saved is deleted after this many hours.
+  directSweepHours: 6,
 } as const;
+
+export type DirectKind = keyof typeof mediaConfig.directFolders;

@@ -4,6 +4,7 @@ import { CardMediaFields } from "@/components/admin/CardMediaFields";
 import { PageSelect } from "@/components/admin/PageSelect";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
+import { DirectImageInput, type DirectSignAction } from "@/components/admin/DirectImageInput";
 import { ImageInput } from "@/components/ui/ImageInput";
 import { countdownConfig } from "@/config/countdown";
 import { mediaConfig } from "@/config/media";
@@ -13,7 +14,7 @@ import { readMedia } from "@/lib/card-media";
 import { isoToLocalInput } from "@/lib/datetime";
 import type { BlockType, BlockView } from "@/types/block";
 
-type Props = { type: BlockType; block: BlockView | null; gifFree: boolean };
+type Props = { type: BlockType; block: BlockView | null; gifFree: boolean; sign: DirectSignAction };
 
 const imageHint = `JPG, PNG or WebP, up to ${mediaConfig.maxMb} MB.`;
 
@@ -31,7 +32,7 @@ function Check({ name, value, label }: { name: string; value?: string; label: st
 // opened by a pill above Options. The panels stay inside the form, so one Save sends everything.
 // Fields that are required stay in the main panel: a required input in a closed panel would make the browser
 // refuse the Save without a message.
-export function BlockFields({ type, block, gifFree }: Props) {
+export function BlockFields({ type, block, gifFree, sign }: Props) {
   const uid = block?.id ?? `new-${type}`;
   const editing = block !== null;
   const hasUrl = type === "link" || type === "project" || type === "embed";
@@ -60,15 +61,17 @@ export function BlockFields({ type, block, gifFree }: Props) {
             htmlFor={`${uid}-image`}
             hint={`${block?.image_url ? "Choose a file to replace it. " : "Optional. "}${imageHint}`}
           >
-            <ImageInput
+            <DirectImageInput
               id={`${uid}-image`}
-              name="image"
-              kind={type === "project" ? "cover" : "photo"}
+              name="add_image"
+              kind="photo"
+              crop={type === "project" ? "cover" : "photo"}
               accept={mediaConfig.accept}
+              sign={sign}
             />
           </Field>
           {block?.image_url && <Check name="remove_image" label="Remove the current image" />}
-          <CardMediaFields id={`${uid}-media`} media={media} allowGif={allowGif} />
+          <CardMediaFields id={`${uid}-media`} media={media} allowGif={allowGif} sign={sign} />
         </PanelBlock>
       ),
     });

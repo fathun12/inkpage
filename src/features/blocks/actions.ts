@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/queries";
-import { filesFrom, removeImages, uploadCardMedia, uploadImages } from "@/features/media/upload";
+import { filesFrom, findDirectUpload, removeImages, sweepDirectFolders, uploadImages } from "@/features/media/upload";
 import { resolveTab, tabHref } from "@/config/item-data";
 import { mediaConfig } from "@/config/media";
 import { routes } from "@/config/site";
@@ -57,13 +57,39 @@ async function countAnimated(supabase: Db, userId: string, exceptId: string | nu
   return rows.filter((r) => r.id !== exceptId && r.data?.media?.kind === "gif").length;
 }
 
+// The photo of a link or project card: the browser uploaded it, the form carries its storage path (add_image).
+async function readPhoto(
+  userId: string,
+  type: BlockInput["type"],
+  formData: FormData,
+): Promise<{ url: string | null } | { error: string }> {
+  if (type !== "link" && type !== "project") return { url: null };
+  const path = field(formData, "add_image");
+  if (!path) return { url: null };
+  const found = await findDirectUpload(userId, "photo", path);
+  return "error" in found ? found : { url: found.url };
+}
+
+// Pictures that were uploaded from the browser but never saved are deleted after a few hours.
+// Kept: every photo and card media that a block of this user uses.
+async function sweepCardFiles(supabase: Db, userId: string): Promise<void> {
+  const { data } = await supabase.from("blocks").select("image_url, data").eq("user_id", userId);
+  const keep: string[] = [];
+  for (const row of (data ?? []) as { image_url: string | null; data: BlockData | null }[]) {
+    if (row.image_url) keep.push(row.image_url);
+    if (row.data?.media?.url) keep.push(row.data.media.url);
+  }
+  await sweepDirectFolders(userId, ["photo", "cardmedia"], keep);
+}
+
 type MediaPlan = { media: CardMedia | null; fresh: string[]; removed: string[] } | { error: string };
 
 // Decides what happens to the card media of a link or project block:
-//   new file picked  -> upload it; the old file is deleted after saving
+//   new file picked  -> the browser already uploaded it (path in add_media); the old file is deleted after saving
 //   "Remove" ticked  -> no media; the old file is deleted after saving
 //   nothing picked   -> keep the file, only update the settings (opacity, fit ...)
-// fresh = files uploaded now (delete them again if saving fails). removed = old files to delete after saving.
+// fresh stays empty: a file the browser uploaded stays in the form, so a second try needs no new upload.
+// removed = old files to delete after saving.
 async function planMedia(
   supabase: Db,
   userId: string,
@@ -77,11 +103,13 @@ async function planMedia(
   const settings = parseMediaSettings(formData);
   if (!settings.success) return { error: firstError(settings.error) };
 
-  const file = filesFrom(formData, "media")[0];
+  const path = field(formData, "add_media");
   const oldUrl = current ? [current.url] : [];
 
-  if (file) {
-    if (file.type === "image/gif") {
+  if (path) {
+    const up = await findDirectUpload(userId, "cardmedia", path);
+    if ("error" in up) return { error: up.error };
+    if (up.kind === "gif") {
       const used = await countAnimated(supabase, userId, blockId);
       if (used >= mediaConfig.cardMedia.maxAnimatedPerPage) {
         return {
@@ -89,9 +117,7 @@ async function planMedia(
         };
       }
     }
-    const up = await uploadCardMedia(userId, file);
-    if ("error" in up) return { error: up.error };
-    return { media: { url: up.url, kind: up.kind, ...settings.data }, fresh: [up.url], removed: oldUrl };
+    return { media: { url: up.url, kind: up.kind, ...settings.data }, fresh: [], removed: oldUrl };
   }
 
   if (formData.get("remove_media") === "on") return { media: null, fresh: [], removed: oldUrl };
@@ -154,16 +180,18 @@ async function createBlock(formData: FormData): Promise<ActionResult> {
   if (!parsed.success) return fail(firstError(parsed.error));
   const v = parsed.data;
 
-  const single = v.type === "link" || v.type === "project" ? filesFrom(formData, "image").slice(0, 1) : [];
   const multi = v.type === "gallery" ? filesFrom(formData, "images") : [];
   if (v.type === "gallery") {
     if (multi.length === 0) return fail(galleryEmpty);
     if (multi.length > mediaConfig.maxGallery) return fail(galleryFull);
   }
 
-  const uploaded = await uploadImages(user.id, [...single, ...multi]);
+  const photo = await readPhoto(user.id, v.type, formData);
+  if ("error" in photo) return fail(photo.error);
+
+  const uploaded = await uploadImages(user.id, multi);
   if ("error" in uploaded) return fail(uploaded.error);
-  const imageUrl = single.length > 0 ? (uploaded.urls[0] ?? null) : null;
+  const imageUrl = photo.url;
   const images = v.type === "gallery" ? uploaded.urls : [];
 
   const supabase = await createClient();
@@ -189,6 +217,7 @@ async function createBlock(formData: FormData): Promise<ActionResult> {
     return fail(`Could not add the block: ${error.message}`);
   }
 
+  await sweepCardFiles(supabase, user.id);
   return ok("Block added.");
 }
 
@@ -211,15 +240,16 @@ async function updateBlock(formData: FormData): Promise<ActionResult> {
   const current = found as Block;
   if (current.type !== v.type) return fail("A block's type cannot be changed.");
 
-  const single = v.type === "link" || v.type === "project" ? filesFrom(formData, "image").slice(0, 1) : [];
   const multi = v.type === "gallery" ? filesFrom(formData, "images") : [];
+  const photo = await readPhoto(user.id, v.type, formData);
+  if ("error" in photo) return fail(photo.error);
 
   let imageUrl = current.image_url;
   let images = current.data.images ?? [];
   const removed: string[] = [];
 
   if (v.type === "link" || v.type === "project") {
-    if (single.length > 0 || formData.get("remove_image") === "on") {
+    if (photo.url || formData.get("remove_image") === "on") {
       if (current.image_url) removed.push(current.image_url);
       imageUrl = null;
     }
@@ -234,9 +264,9 @@ async function updateBlock(formData: FormData): Promise<ActionResult> {
     if (images.length + multi.length > mediaConfig.maxGallery) return fail(galleryFull);
   }
 
-  const uploaded = await uploadImages(user.id, [...single, ...multi]);
+  const uploaded = await uploadImages(user.id, multi);
   if ("error" in uploaded) return fail(uploaded.error);
-  if (single.length > 0) imageUrl = uploaded.urls[0] ?? null;
+  if (photo.url) imageUrl = photo.url;
   if (v.type === "gallery") images = [...images, ...uploaded.urls];
 
   const plan = await planMedia(supabase, user.id, formData, v.type, current.data.media ?? null, id);
@@ -256,6 +286,7 @@ async function updateBlock(formData: FormData): Promise<ActionResult> {
   }
 
   await removeImages(user.id, [...removed, ...plan.removed]);
+  await sweepCardFiles(supabase, user.id);
   return ok("Block saved.");
 }
 

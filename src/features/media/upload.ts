@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mediaConfig } from "@/config/media";
+import { mediaConfig, type DirectKind } from "@/config/media";
 import { videoConfig, videoTypes } from "@/config/video";
 import {
   r2Configured,
@@ -405,4 +405,89 @@ export async function findSitePaths(
 // files that were uploaded but never saved, and files that were replaced or removed.
 export async function sweepSiteMedia(userId: string, keepUrls: string[]): Promise<string | null> {
   return sweepPublicFolder("sweepSiteMedia", `${userId}/${siteRules.folder}`, keepUrls);
+}
+
+// ---- Small pictures that go straight from the browser to storage: Links card photo, card media, avatar ----
+// The form only carries the storage path. The server checks the claim here, like it does for site media.
+
+const stillTypes: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const directTypes: Record<DirectKind, Record<string, string>> = {
+  avatar: stillTypes,
+  photo: stillTypes,
+  cardmedia: { ...stillTypes, "image/gif": "gif" },
+};
+const directNameRule = /^[0-9a-f-]{36}\.(jpg|png|webp|gif)$/;
+
+function extensionOf(types: Record<string, string>, type: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(types, type) ? types[type] : undefined;
+}
+
+// Avatar and photo use the general limit. Card media has its own: a GIF may be bigger than a still picture.
+function directLimitMb(kind: DirectKind, ext: string): number {
+  if (kind !== "cardmedia") return mediaConfig.maxMb;
+  return ext === "gif" ? mediaConfig.cardMedia.maxGifMb : mediaConfig.cardMedia.maxImageMb;
+}
+
+export async function signDirectUpload(
+  userId: string,
+  kind: DirectKind,
+  input: VideoSignInput,
+): Promise<VideoSignResult> {
+  if (!Object.prototype.hasOwnProperty.call(mediaConfig.directFolders, kind)) {
+    return { error: "This upload is not allowed." };
+  }
+  const type = typeof input?.type === "string" ? input.type : "";
+  const size = typeof input?.size === "number" ? input.size : 0;
+  const ext = extensionOf(directTypes[kind], type);
+  if (!ext) {
+    return { error: kind === "cardmedia" ? "Card media must be a JPG, PNG, WebP or GIF file." : "Images must be JPG, PNG or WebP." };
+  }
+  const limitMb = directLimitMb(kind, ext);
+  if (!Number.isFinite(size) || size <= 0 || size > limitMb * 1024 * 1024) {
+    return { error: `This file is too large. The limit is ${limitMb} MB.` };
+  }
+
+  const made = await createPublicUpload(`${userId}/${mediaConfig.directFolders[kind]}/${randomUUID()}.${ext}`, type);
+  if ("error" in made) return made;
+  return { path: made.path, token: made.token };
+}
+
+// Checks that a picture uploaded by the browser really exists, belongs to this user and is small enough.
+export async function findDirectUpload(
+  userId: string,
+  kind: DirectKind,
+  path: string,
+): Promise<{ url: string; kind: "image" | "gif" } | { error: string }> {
+  const folder = `${userId}/${mediaConfig.directFolders[kind]}`;
+  const prefix = `${folder}/`;
+  const name = path.startsWith(prefix) ? path.slice(prefix.length) : "";
+  const ext = name.slice(name.lastIndexOf(".") + 1);
+  if (!directNameRule.test(name) || !Object.values(directTypes[kind]).includes(ext)) {
+    return { error: "The uploaded picture is not valid. Pick it again." };
+  }
+
+  const file = await locateFile(folder, name);
+  if (!file) {
+    return { error: "The uploaded picture was not found. Pick it again and wait until it says Uploaded." };
+  }
+  const limitMb = directLimitMb(kind, ext);
+  if (file.size > limitMb * 1024 * 1024) {
+    await removeStored("findDirectUpload", [file]);
+    return { error: `The uploaded picture is larger than ${limitMb} MB.` };
+  }
+  return { url: file.url, kind: ext === "gif" ? "gif" : "image" };
+}
+
+// Deletes the pictures of these kinds that were uploaded but never saved (older than directSweepHours),
+// keeping every address in keepUrls. A very new file is never touched, so an upload in progress is safe.
+export async function sweepDirectFolders(userId: string, kinds: DirectKind[], keepUrls: string[]): Promise<void> {
+  const ageMs = mediaConfig.directSweepHours * 3600 * 1000;
+  for (const kind of kinds) {
+    await sweepPublicFolder(
+      `sweepDirectFolders:${kind}`,
+      `${userId}/${mediaConfig.directFolders[kind]}`,
+      keepUrls,
+      ageMs,
+    );
+  }
 }

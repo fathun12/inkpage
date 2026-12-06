@@ -1,6 +1,6 @@
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
-import { ImageInput } from "@/components/ui/ImageInput";
+import { DirectImageInput, type DirectSignAction } from "./DirectImageInput";
 import { mediaConfig } from "@/config/media";
 import type { ResultAction } from "@/types/form";
 import type { Profile } from "@/types/profile";
@@ -9,10 +9,10 @@ import { fingerprint } from "./panel/fingerprint";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
 
-type Props = { action: ResultAction; profile: Profile };
+type Props = { action: ResultAction; profile: Profile; sign: DirectSignAction };
 
 // Profile only: name, bio and avatar. Looks of the page live in the Customize studio.
-export function ProfileForm({ action, profile }: Props) {
+export function ProfileForm({ action, profile, sign }: Props) {
   return (
     <PanelForm
       resultAction={action}
@@ -49,7 +49,14 @@ export function ProfileForm({ action, profile }: Props) {
                   htmlFor="avatar"
                   hint={`JPG, PNG or WebP, up to ${mediaConfig.maxMb} MB. Leave empty to keep the current one or use your initial.`}
                 >
-                  <ImageInput id="avatar" name="avatar" kind="avatar" accept={mediaConfig.accept} />
+                  <DirectImageInput
+                    id="avatar"
+                    name="add_avatar"
+                    kind="avatar"
+                    crop="avatar"
+                    accept={mediaConfig.accept}
+                    sign={sign}
+                  />
                 </Field>
                 {profile.avatar_url && (
                   <label className="flex items-center gap-2 text-sm">

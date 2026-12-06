@@ -1,6 +1,6 @@
 import { Field, Select } from "@/components/ui/Field";
 import { Img } from "@/components/ui/Img";
-import { MediaInput } from "@/components/ui/MediaInput";
+import { DirectImageInput, type DirectSignAction } from "./DirectImageInput";
 import { cardRanges, mediaDefaults, mediaLabels } from "@/config/card";
 import { mediaConfig } from "@/config/media";
 import {
@@ -11,11 +11,11 @@ import {
   type CardMedia,
 } from "@/types/block";
 
-type Props = { id: string; media: CardMedia | null; allowGif: boolean };
+type Props = { id: string; media: CardMedia | null; allowGif: boolean; sign: DirectSignAction };
 
 // The "Card media" panel of link and project blocks. It sits inside the block's own form,
 // so its fields are sent with it. The panel is closed by default.
-export function CardMediaFields({ id, media, allowGif }: Props) {
+export function CardMediaFields({ id, media, allowGif, sign }: Props) {
   const cm = mediaConfig.cardMedia;
   const v = media ?? mediaDefaults;
 
@@ -40,7 +40,14 @@ export function CardMediaFields({ id, media, allowGif }: Props) {
           htmlFor={`${id}-file`}
           hint={`JPG, PNG, WebP or GIF. Images up to ${cm.maxImageMb} MB, GIFs up to ${cm.maxGifMb} MB (${cm.maxAnimatedPerPage} GIFs per page). The whole file is kept, it is not cropped.`}
         >
-          <MediaInput id={`${id}-file`} name="media" allowGif={allowGif} />
+          <DirectImageInput
+            id={`${id}-file`}
+            name="add_media"
+            kind="cardmedia"
+            accept={allowGif ? cm.accept : mediaConfig.accept}
+            allowGif={allowGif}
+            sign={sign}
+          />
         </Field>
 
         <Field
