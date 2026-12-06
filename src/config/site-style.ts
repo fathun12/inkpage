@@ -27,6 +27,7 @@ import {
   articleLeadSteps,
   articleLeadMotions,
   articleLeadRolls,
+  articleLeadSizes,
   articlePairTops,
   countdownWideViews,
   projectWideViews,
@@ -75,6 +76,7 @@ import {
   type ArticleLeadStep,
   type ArticleLeadMotion,
   type ArticleLeadRoll,
+  type ArticleLeadSize,
   type ArticlePairTop,
   type ProjectWideView,
   type BibliaMode,
@@ -186,6 +188,7 @@ export const styleRanges = {
   articlesMedia: { min: 0, max: 60, step: 2 },
   articlesLeadRows: { min: 1, max: 5, step: 1 },
   articlesLeadSpace: { min: -1, max: 4, step: 0.5 },
+  articlesSpreadRow: { min: 0, max: 6, step: 1 },
   shopMedia: { min: 0, max: 60, step: 2 },
   stackCrop: { min: 0, max: 100, step: 5 },
   steamOpacity: { min: 10, max: 100, step: 5 },
@@ -270,6 +273,8 @@ export type SiteStyle = {
   articlesLeadStep: ArticleLeadStep;
   articlesLeadMotion: ArticleLeadMotion;
   articlesLeadRoll: ArticleLeadRoll;
+  articlesLeadSize: ArticleLeadSize;
+  articlesSpreadRow: number;
   articlesPairTop: ArticlePairTop;
   articlesLeadTop: number;
   articlesLeadBottom: number;
@@ -438,6 +443,8 @@ export const siteStyleDefaults: SiteStyle = {
   articlesLeadStep: layoutDefaults.articlesLeadStep,
   articlesLeadMotion: layoutDefaults.articlesLeadMotion,
   articlesLeadRoll: "off",
+  articlesLeadSize: "large",
+  articlesSpreadRow: 6,
   articlesPairTop: "on",
   articlesLeadTop: layoutDefaults.articlesLeadTop,
   articlesLeadBottom: layoutDefaults.articlesLeadBottom,
@@ -615,6 +622,8 @@ smoothScroll: readChoice(r.smoothScroll, smoothScrollModes, d.smoothScroll),
     articlesLeadMotion: readChoice(r.articlesLeadMotion, articleLeadMotions, d.articlesLeadMotion),
     articlesLeadRoll: readChoice(r.articlesLeadRoll, articleLeadRolls, d.articlesLeadRoll),
     articlesPairTop: readChoice(r.articlesPairTop, articlePairTops, d.articlesPairTop),
+    articlesLeadSize: readChoice(r.articlesLeadSize, articleLeadSizes, d.articlesLeadSize),
+    articlesSpreadRow: num(r.articlesSpreadRow, styleRanges.articlesSpreadRow, d.articlesSpreadRow),
     articlesLeadTop: num(r.articlesLeadTop, styleRanges.articlesLeadSpace, d.articlesLeadTop),
     articlesLeadBottom: num(r.articlesLeadBottom, styleRanges.articlesLeadSpace, d.articlesLeadBottom),
     projectMode: readChoice(r.projectMode, designModes, d.projectMode),

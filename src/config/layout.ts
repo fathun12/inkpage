@@ -359,6 +359,10 @@ export type ArticleLeadRoll = (typeof articleLeadRolls)[number];
 export const articlePairTops = ["on", "off"] as const;
 export type ArticlePairTop = (typeof articlePairTops)[number];
 
+// Lead: the size of the titles in the list under the big article. Large is the original.
+export const articleLeadSizes = ["large", "medium", "small"] as const;
+export type ArticleLeadSize = (typeof articleLeadSizes)[number];
+
 // The Projects section of Home. List, Grid and Slider (Centered) are the original forms.
 // Mode (Centered or Full width), the title place, the fonts, the title sizes and the Stack ratio reuse the names above.
 export const projectWideViews = ["stack", "stackslide", "split", "filmstrip", "sheet", "line"] as const;

@@ -1131,6 +1131,20 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
     ["slide", "Slide", "The covers slide sideways, like the other sliders."],
     ["fade", "Fade", "The covers fade into the next ones."],
   ] as const;
+  const articlesLeadSizeChoices = [
+    ["large", "Large", "The original size."],
+    ["medium", "Medium", "A little smaller."],
+    ["small", "Small", "Much smaller, a quiet list."],
+  ] as const;
+  const spreadSteps = [
+    ["page", "Whole page", "The three cards of the row change together."],
+    ["one", "One by one", "One card of the row changes at a time."],
+  ] as const;
+  const spreadMotions = [
+    ["slide", "Slide", "Cards slide sideways."],
+    ["fade", "Fade", "Cards fade into each other."],
+  ] as const;
+
   const articlesControls = (
     <>
       <div className="flex flex-col gap-2">
@@ -1211,6 +1225,27 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
           <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">
             List under the big article
           </span>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink-soft">Title size</span>
+            <div className="flex flex-wrap gap-2">
+              {articlesLeadSizeChoices.map(([m, label]) => (
+                <label key={m} className={pill}>
+                  <input
+                    type="radio"
+                    value={m}
+                    checked={draft.style.articlesLeadSize === m}
+                    onChange={() => setStyle({ articlesLeadSize: m })}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">
+              {articlesLeadSizeChoices.find(([m]) => m === draft.style.articlesLeadSize)?.[2]} Only the titles of the
+              list under the big article.
+            </p>
+          </div>
           <Slider
             id="ui_articles_lead_rows"
             label="Rows shown"
@@ -1301,6 +1336,64 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
             On: when most of the Lead has left the screen it rolls away (the list goes up, the title goes back behind the
             cover, the cover slides out to the left). When most of it is back, it arrives again.
           </p>
+        </div>
+      )}
+      {articlesWide && draft.style.articlesWideView === "spread" && (
+        <div className="flex flex-col gap-4 border-t border-line pt-4">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-ink-soft">
+            Row under the big article
+          </span>
+          <Slider
+            id="ui_articles_spread_row"
+            label="Articles in the row"
+            value={draft.style.articlesSpreadRow}
+            range={styleRanges.articlesSpreadRow}
+            format={(v) => (v === 0 ? "Off" : `${v}`)}
+            hint="Off hides the row. Three cards show at once; with 4 to 6 articles the row slides by itself."
+            onChange={(articlesSpreadRow) => setStyle({ articlesSpreadRow })}
+          />
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink-soft">Change by</span>
+            <div className="flex flex-wrap gap-2">
+              {spreadSteps.map(([m, label]) => (
+                <label key={m} className={pill}>
+                  <input
+                    type="radio"
+                    value={m}
+                    checked={draft.style.articlesLeadStep === m}
+                    onChange={() => setStyle({ articlesLeadStep: m })}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">
+              {spreadSteps.find(([m]) => m === draft.style.articlesLeadStep)?.[2]}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink-soft">Change with</span>
+            <div className="flex flex-wrap gap-2">
+              {spreadMotions.map(([m, label]) => (
+                <label key={m} className={pill}>
+                  <input
+                    type="radio"
+                    value={m}
+                    checked={draft.style.articlesLeadMotion === m}
+                    onChange={() => setStyle({ articlesLeadMotion: m })}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-ink-soft">
+              {spreadMotions.find(([m]) => m === draft.style.articlesLeadMotion)?.[2]} The two cards beside the big
+              article change by themselves too, each with another article at random. Nothing repeats on the screen, and
+              every article comes round before one shows again.
+            </p>
+          </div>
         </div>
       )}
       {articlesWide && draft.style.articlesWideView === "pair" && (
@@ -2172,6 +2265,8 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
       <input type="hidden" name="site_articles_lead_bottom" value={draft.style.articlesLeadBottom} />
       <input type="hidden" name="site_articles_lead_roll" value={draft.style.articlesLeadRoll} />
       <input type="hidden" name="site_articles_pair_top" value={draft.style.articlesPairTop} />
+      <input type="hidden" name="site_articles_lead_size" value={draft.style.articlesLeadSize} />
+      <input type="hidden" name="site_articles_spread_row" value={draft.style.articlesSpreadRow} />
       <input type="hidden" name="site_project_mode" value={draft.style.projectMode} />
       <input type="hidden" name="site_project_wide_view" value={draft.style.projectWideView} />
       <input type="hidden" name="site_project_title_align" value={draft.style.projectTitleAlign} />
@@ -2413,6 +2508,8 @@ export function CustomizeStudio({ action, username, fonts, style, notice }: Prop
                 articlesLeadBottom: siteStyleDefaults.articlesLeadBottom,
                 articlesLeadRoll: siteStyleDefaults.articlesLeadRoll,
                 articlesPairTop: siteStyleDefaults.articlesPairTop,
+                articlesLeadSize: siteStyleDefaults.articlesLeadSize,
+                articlesSpreadRow: siteStyleDefaults.articlesSpreadRow,
                 projectMode: siteStyleDefaults.projectMode,
                 projectWideView: siteStyleDefaults.projectWideView,
                 projectTitleAlign: siteStyleDefaults.projectTitleAlign,

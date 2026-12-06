@@ -5,6 +5,7 @@ import {
   stackAspect,
   type ArticleLeadMotion,
   type ArticleLeadRoll,
+  type ArticleLeadSize,
   type ArticlePairTop,
   type ArticleLeadStep,
   type ArticleView,
@@ -27,6 +28,7 @@ import { ArticleStage } from "./ArticleStage";
 import { LeadRows } from "./LeadRows";
 import { MediaSlider } from "./MediaSlider";
 import { PairSlides } from "./PairSlides";
+import { SpreadSlides } from "./SpreadSlides";
 import { Reveal } from "./Reveal";
 import "@/styles/lead-motion.css";
 import "@/styles/pair-motion.css";
@@ -48,6 +50,13 @@ const PAIR_BIG_SIZES = "60vw";
 const PAIR_SMALL_SIZES = "42vw";
 const SPREAD_BIG_SIZES = "(min-width: 768px) 60vw, 100vw";
 const SPREAD_SMALL_SIZES = "(min-width: 768px) 30vw, 100vw";
+
+// The titles of the list under the big article (Lead). Large is the original size.
+const leadTitleSize: Record<ArticleLeadSize, string> = {
+  large: "text-2xl sm:text-4xl",
+  medium: "text-xl sm:text-3xl",
+  small: "text-lg sm:text-2xl",
+};
 
 // Wide mode: a box a little wider than Centered, with space left and right (the same box as the Shop page).
 const WIDE_BOX = "mx-auto max-w-[max(72rem,74vw)]";
@@ -81,6 +90,10 @@ type Props = {
   leadRoll?: ArticleLeadRoll;
   // Pair: show the newest article big above the two covers. How the covers change uses leadStep and leadMotion.
   pairTop?: ArticlePairTop;
+  // Lead: the size of the titles in the list under the big article.
+  leadSize?: ArticleLeadSize;
+  // Spread: how many articles the row under the big one holds (0 = no row). How it changes uses leadStep and leadMotion.
+  spreadRow?: number;
   // Seconds between slides (Stack slide, Lead list).
   seconds?: number;
   intro?: string | null;
@@ -118,6 +131,7 @@ function indexRow(
   vars: boolean,
   reveal: boolean,
   chain = false,
+  size: ArticleLeadSize = "large",
 ) {
   const lead = article.subtitle ?? article.excerpt;
   const link = (
@@ -129,7 +143,7 @@ function indexRow(
     >
       <span className="pt-2 font-mono text-[11px] tracking-widest text-ink-soft">{two(start + i)}</span>
       <span className="block min-w-0">
-        <span className="block font-display text-2xl leading-tight sm:text-4xl">
+        <span className={`block font-display leading-tight ${leadTitleSize[size]}`}>
           <span className="site-sweep-thin">{article.title}</span>
         </span>
         {lead && <span className="mt-2 line-clamp-2 max-w-xl text-sm text-ink-soft">{lead}</span>}
@@ -283,6 +297,7 @@ type LeadSettings = {
   top: number;
   bottom: number;
   roll: ArticleLeadRoll;
+  size: ArticleLeadSize;
 };
 
 function Lead({
@@ -302,7 +317,7 @@ function Lead({
   if (!first) return null;
   // Each row arrives by itself, one after the other (styles/lead-motion.css). When the list changes by itself,
   // every window counts its rows from the first one, so any window arrives from the top row down.
-  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, true));
+  const items = rest.map((article, i) => indexRow(article, i, username, 2, true, false, true, settings.size));
   const vars = {
     "--row-top": `calc(var(--row-base) + ${settings.top}rem)`,
     "--row-bot": `calc(var(--row-base) + ${settings.bottom}rem)`,
@@ -480,90 +495,85 @@ function Pair({
 
 // One card of the Spread layout: the cover, the date, the title and the text. The big card has a wide cover and a
 // big title, the small ones a lower cover. An article without a cover gets a tinted box with its title.
-// It comes in with the same rising motion as the rows of Biblia (styles/row-motion.css).
-function SpreadCard({
-  article,
-  username,
-  big,
-  index,
-  eager,
-}: {
-  article: Entry;
-  username: string;
-  big: boolean;
-  index: number;
-  eager: boolean;
-}) {
+// The rising motion and the changing of the cards are done by SpreadSlides around it.
+function SpreadCard({ article, username, big }: { article: Entry; username: string; big: boolean }) {
   const cover = article.cover_url;
   const lead = article.subtitle ?? article.excerpt;
   const shape = big ? "aspect-4/3" : "aspect-3/2";
   return (
-    <Reveal variant="still" delay={Math.min(index, 5) * 80}>
-      <Link href={routes.article(username, article.slug)} className="group rw-rise block">
-        {cover ? (
-          <Img
-            src={cover}
-            {...storageImage(cover, big ? SPREAD_BIG_SIZES : SPREAD_SMALL_SIZES)}
-            loading={eager ? "eager" : "lazy"}
-            className={`${shape} w-full bg-highlight object-cover`}
-          />
-        ) : (
-          <span
-            className={`${shape} flex w-full items-end bg-highlight p-4 font-display leading-tight sm:p-6 ${
-              big ? "text-3xl sm:text-5xl" : "text-xl sm:text-2xl"
-            }`}
-          >
-            {article.title}
-          </span>
-        )}
-        <span className="mt-4 block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
-          {metaOf(article)}
+    <Link href={routes.article(username, article.slug)} className="group block">
+      {cover ? (
+        <Img
+          src={cover}
+          {...storageImage(cover, big ? SPREAD_BIG_SIZES : SPREAD_SMALL_SIZES)}
+          loading="eager"
+          className={`${shape} w-full bg-highlight object-cover`}
+        />
+      ) : (
+        <span
+          className={`${shape} flex w-full items-end bg-highlight p-4 font-display leading-tight sm:p-6 ${
+            big ? "text-3xl sm:text-5xl" : "text-xl sm:text-2xl"
+          }`}
+        >
+          {article.title}
         </span>
-        {cover && (
-          <span className={`mt-1 block font-display leading-tight ${big ? "text-3xl sm:text-5xl" : "text-2xl"}`}>
-            <span className="site-sweep-thin">{article.title}</span>
-          </span>
-        )}
-        {lead && (
-          <span className={`mt-2 block text-ink-soft ${big ? "max-w-xl" : "line-clamp-2 text-sm"}`}>{lead}</span>
-        )}
-      </Link>
-    </Reveal>
+      )}
+      <span className="mt-4 block font-mono text-[11px] uppercase tracking-widest text-ink-soft">
+        {metaOf(article)}
+      </span>
+      {cover && (
+        <span className={`mt-1 block font-display leading-tight ${big ? "text-3xl sm:text-5xl" : "text-2xl"}`}>
+          <span className="site-sweep-thin">{article.title}</span>
+        </span>
+      )}
+      {lead && (
+        <span className={`mt-2 block text-ink-soft ${big ? "max-w-xl" : "line-clamp-2 text-sm"}`}>{lead}</span>
+      )}
+    </Link>
   );
 }
 
-// Like a magazine spread: the newest article big on the left (8 of 12 columns), two smaller ones stacked on the
-// right (4 columns), then a row with the others. On a phone everything is one column.
-function Spread({ entries, username, px }: { entries: Entry[]; username: string; px: string }) {
-  const [first, second, third, ...rest] = entries;
+// Like a magazine spread: the newest article big on the left, two cards on the right and a row under them.
+// The articles are shared out like this: the newest is the big one, the next two start on the right, the next
+// "rowTotal" (0 to 6) go to the row, and the rest wait on the right as spare cards. So every article has a place,
+// and with fewer articles the row and the right side simply get smaller (no empty boxes).
+function Spread({
+  entries,
+  username,
+  px,
+  rowTotal,
+  step,
+  motion,
+  seconds,
+}: {
+  entries: Entry[];
+  username: string;
+  px: string;
+  rowTotal: number;
+  step: ArticleLeadStep;
+  motion: ArticleLeadMotion;
+  seconds: number;
+}) {
+  const [first, ...rest] = entries;
   if (!first) return null;
-  const side = [second, third].filter((article): article is Entry => Boolean(article));
-  const restSpan = rest.length === 2 ? "md:col-span-6" : "md:col-span-4";
+  const sideMin = Math.min(2, rest.length);
+  const rowCount = Math.max(0, Math.min(rowTotal, rest.length - sideMin));
+  const sideEntries = [...rest.slice(0, sideMin), ...rest.slice(sideMin + rowCount)];
+  const rowEntries = rest.slice(sideMin, sideMin + rowCount);
+  const card = (article: Entry, big: boolean) => (
+    <SpreadCard key={article.id} article={article} username={username} big={big} />
+  );
   return (
-    <div className={`grid gap-x-8 gap-y-12 ${px} md:grid-cols-12`}>
-      <div className={side.length > 0 ? "md:col-span-8" : "md:col-span-12"}>
-        <SpreadCard article={first} username={username} big index={0} eager />
-      </div>
-      {side.length > 0 && (
-        <div className="flex flex-col gap-10 md:col-span-4">
-          {side.map((article, i) => (
-            <SpreadCard
-              key={article.id}
-              article={article}
-              username={username}
-              big={false}
-              index={i + 1}
-              eager={i === 0}
-            />
-          ))}
-        </div>
-      )}
-      {rest.map((article, i) => (
-        <div key={article.id} className={restSpan}>
-          <SpreadCard article={article} username={username} big={false} index={i + 3} eager={false} />
-        </div>
-      ))}
-    </div>
+    <SpreadSlides
+      key={`${sideEntries.length}-${rowEntries.length}-${step}-${motion}`}
+      big={card(first, true)}
+      side={sideEntries.map((article) => card(article, false))}
+      row={rowEntries.map((article) => card(article, false))}
+      step={step}
+      motion={motion}
+      seconds={seconds}
+      px={px}
+    />
   );
 }
 
@@ -589,6 +599,8 @@ export function HomeArticles({
   leadBottom = 0,
   leadRoll = "off",
   pairTop = "on",
+  leadSize = "large",
+  spreadRow = 6,
   intro = null,
   titleAlign = "center",
   titleFont = "default",
@@ -603,7 +615,9 @@ export function HomeArticles({
   const wide = mode !== "centered";
   const original = !wide && view === "list";
   const all = articles.filter((article): article is Entry => Boolean(article.slug));
-  const shown = all.slice(0, original ? 3 : 6);
+  // Spread draws from many articles (its cards change by themselves); the other layouts show a few.
+  const limit = original ? 3 : wide && wideView === "spread" ? 24 : 6;
+  const shown = all.slice(0, limit);
   if (shown.length === 0) return null;
 
   const custom = titleAlign !== "center" || titleFont !== "default" || titleSize !== "auto" || Boolean(intro);
@@ -685,6 +699,7 @@ export function HomeArticles({
           top: leadTop,
           bottom: leadBottom,
           roll: leadRoll,
+          size: leadSize,
         }}
       />
     ) : wideView === "pair" ? (
@@ -702,7 +717,15 @@ export function HomeArticles({
         bleed={bleed}
       />
     ) : wideView === "spread" ? (
-      <Spread entries={shown} username={username} px={px} />
+      <Spread
+        entries={shown}
+        username={username}
+        px={px}
+        rowTotal={spreadRow}
+        step={leadStep}
+        motion={leadMotion}
+        seconds={seconds}
+      />
     ) : wideView === "stackslide" ? (
       <Stack
         entries={shown}
