@@ -473,7 +473,9 @@ async function createDots(cx: GlContext, get: () => Settings): Promise<GlLayer |
       const s = get();
       if (`${s.dotSize}|${s.gap}` !== key) rebuild();
     },
-    draw: () => render(performance.now()),
+    // The loop draws the next frame by itself (tick = step + render). Drawing here too made two draws per frame
+    // while the canvas moves or zooms, because every move changes the settings and the hook calls draw().
+    draw: () => cx.wake(),
     pointer: {
       move: (event) => {
         if (!get().mouseInteraction) return;
