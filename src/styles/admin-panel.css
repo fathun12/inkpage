@@ -408,3 +408,9 @@
     width: min(100%, 26rem);
   }
 }
+
+/* A long list of thumbnails (Gallery photos): rows out of view are not drawn until they scroll in. */
+.pn-media > ul.grid > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 7rem;
+}

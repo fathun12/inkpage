@@ -6,6 +6,28 @@
   position: relative;
 }
 
+/* These must not be inherited: a panel inside another panel would otherwise copy the place of the outer one. */
+@property --mx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --my {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --cdx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --cdy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .pn-edge,
 .pn-grip {
   display: none;
@@ -13,7 +35,7 @@
 
 @media (min-width: 1024px) {
   [data-movable][data-moved] {
-    translate: var(--mx, 0px) var(--my, 0px);
+    translate: calc(var(--mx, 0px) + var(--cdx, 0px)) calc(var(--my, 0px) + var(--cdy, 0px));
   }
 
   [data-movable][data-w] {

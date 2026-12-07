@@ -42,6 +42,8 @@ type Drag = {
   height: number;
   zoom: number;
   last: PanelBox;
+  // The child panels that are open inside this panel when a move begins.
+  kids: HTMLElement[];
 };
 
 const none: PanelBox = { x: 0, y: 0, w: null, h: null };
@@ -116,6 +118,13 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
 
     const rect = el.getBoundingClientRect();
     const zoom = getView(pathname).z;
+    // Child panels that are open stay where they are on screen while this panel is moved.
+    const kids =
+      mode === "move"
+        ? Array.from(el.querySelectorAll<HTMLElement>("[data-movable]")).filter(
+            (n) => !n.hidden && n.parentElement?.closest("[data-movable]") === el,
+          )
+        : [];
     drag.current = {
       mode,
       pointer: e.pointerId,
@@ -126,6 +135,7 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
       height: rect.height / zoom,
       zoom,
       last: getBoxes()[key] ?? none,
+      kids,
     };
     el.setPointerCapture(e.pointerId);
     el.setAttribute("data-dragging", "");
@@ -145,6 +155,12 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
       el.style.setProperty("--mx", `${x}px`);
       el.style.setProperty("--my", `${y}px`);
       el.setAttribute("data-moved", "");
+      // Each open child moves the opposite way, so on screen it does not move.
+      for (const kid of d.kids) {
+        kid.style.setProperty("--cdx", `${d.from.x - x}px`);
+        kid.style.setProperty("--cdy", `${d.from.y - y}px`);
+        kid.setAttribute("data-moved", "");
+      }
       return;
     }
     const w = Math.round(clamp((d.from.w ?? d.width) + dx, MIN_W, 3000));
@@ -167,6 +183,26 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
     el.removeAttribute("data-dragging");
     document.body.style.userSelect = "";
     if (d.last !== d.from) setBox(key, d.last);
+    // The saved place of a child is measured from this panel, so it takes the shift that this panel made.
+    const dx = d.last.x - d.from.x;
+    const dy = d.last.y - d.from.y;
+    for (const kid of d.kids) {
+      kid.style.removeProperty("--cdx");
+      kid.style.removeProperty("--cdy");
+      const kidKey = kid.dataset.pkey;
+      if (!kidKey) continue;
+      const cur = getBoxes()[kidKey];
+      if (dx !== 0 || dy !== 0) {
+        setBox(kidKey, {
+          x: clamp(Math.round((cur?.x ?? 0) - dx), -BOUND, BOUND),
+          y: clamp(Math.round((cur?.y ?? 0) - dy), -BOUND, BOUND),
+          w: cur?.w ?? null,
+          h: cur?.h ?? null,
+        });
+      } else if (!cur) {
+        kid.removeAttribute("data-moved");
+      }
+    }
   };
 
   // Double click on the corner or the edge: back to the size the panel had at first (the place stays).
@@ -185,6 +221,7 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
       hidden={hidden}
       style={style}
       data-movable=""
+      data-pkey={key}
       data-moved={box ? "" : undefined}
       data-w={box && box.w !== null ? "" : undefined}
       data-h={box && box.h !== null ? "" : undefined}
