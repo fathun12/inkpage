@@ -297,7 +297,15 @@ export function PageTextForm({
   value,
   action,
   closeHref,
-}: Base & { tab: "projects" | "writing" | "articles"; name: string; value: PageText; closeHref?: string }) {
+  extra,
+}: Base & {
+  tab: "projects" | "writing" | "articles";
+  name: string;
+  value: PageText;
+  closeHref?: string;
+  // Optional: more inside the same panel, in its own Section (the Articles tab puts its Write buttons here).
+  extra?: ReactNode;
+}) {
   return (
     <TabForm
       tab={tab}
@@ -315,6 +323,11 @@ export function PageTextForm({
           <Textarea id={`${tab}_intro`} name={`${tab}_intro`} defaultValue={value.intro ?? ""} rows={3} maxLength={siteLimits.intro} />
         </Field>
       </Section>
+      {extra && (
+        <Section title="Write" hint="Write and manage the articles themselves." open>
+          {extra}
+        </Section>
+      )}
     </TabForm>
   );
 }

@@ -2,13 +2,14 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { mergeTarget } from "@/components/admin/panel/edit-list";
+import { addEditId, hrefWith, mergeTarget, parseEditIds } from "@/components/admin/panel/edit-list";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { pushToast } from "@/components/ui/toast/toast-store";
 import type { ActionResult } from "@/types/form";
 
 // Makes an empty draft and opens its panel next to the ones that are open. A failure is a red toast.
-export function NewArticleButton({ action }: { action: () => Promise<ActionResult> }) {
+// local = the button is not on the Write screen: the new draft opens as a panel on the screen you are on.
+export function NewArticleButton({ action, local = false }: { action: () => Promise<ActionResult>; local?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -19,7 +20,16 @@ export function NewArticleButton({ action }: { action: () => Promise<ActionResul
       try {
         const result = await action();
         if (!result.ok) pushToast("error", result.message);
-        else if (result.href) router.replace(mergeTarget(result.href, pathname, params), { scroll: false });
+        else if (result.href) {
+          const href = result.href;
+          const to = local
+            ? hrefWith(pathname, params, (next) => {
+                const made = new URL(href, "http://admin.local").searchParams.get("edit");
+                for (const id of parseEditIds(made)) addEditId(next, id);
+              })
+            : mergeTarget(href, pathname, params);
+          router.replace(to, { scroll: false });
+        }
       } catch {
         pushToast("error", "Could not reach the server. Check your connection and try again.");
       }

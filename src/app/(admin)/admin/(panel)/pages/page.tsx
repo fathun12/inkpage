@@ -5,7 +5,6 @@ import { AboutForm, FooterForm, HomeForm, PageTextForm } from "@/components/admi
 import { parseEditIds } from "@/components/admin/panel/edit-list";
 import { ProjectItems } from "@/components/admin/ProjectItems";
 import { WritingItems } from "@/components/admin/WritingItems";
-import { ButtonLink } from "@/components/ui/Button";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { resolveTab, tabHref } from "@/config/item-data";
 import { routes } from "@/config/site";
@@ -17,6 +16,7 @@ import { getProfileById } from "@/features/profile/queries";
 import { saveSiteResult, signSiteUploadAction } from "@/features/site/actions";
 import { saveProjectResult, saveWritingResult } from "@/features/site/items";
 import { savedText } from "@/lib/flash";
+import { ArticlesTab } from "./ArticlesTab";
 import { ShopTab } from "./ShopTab";
 
 export const metadata: Metadata = { title: "Pages" };
@@ -29,13 +29,14 @@ type Props = {
     tab?: string;
     edit?: string;
     new?: string;
+    list?: string;
   }>;
 };
 
 const barActions = { remove: deleteBlockResult, setFlag: setBlockFlagResult, reorder: reorderBlocksResult };
 
 export default async function PagesPage({ searchParams }: Props) {
-  const { error, saved, t, tab: rawTab, edit, new: addRaw } = await searchParams;
+  const { error, saved, t, tab: rawTab, edit, new: addRaw, list: listRaw } = await searchParams;
   const tab = resolveTab(rawTab);
   const user = await requireUser();
   const profile = await getProfileById(user.id);
@@ -100,15 +101,14 @@ export default async function PagesPage({ searchParams }: Props) {
       )}
 
       {tab === "articles" && (
-        <>
-          <PageTextForm key={formKey} tab="articles" name="Articles" value={site.articles} action={saveSiteResult} />
-          <p className="text-sm text-ink-soft">The articles themselves are written and managed in Write.</p>
-          <div>
-            <ButtonLink href={routes.write} size="sm">
-              Open Write
-            </ButtonLink>
-          </div>
-        </>
+        <ArticlesTab
+          userId={user.id}
+          username={profile.username}
+          site={site}
+          formKey={formKey}
+          editRaw={edit}
+          listOpen={listRaw === "1"}
+        />
       )}
 
       {tab === "shop" && (
