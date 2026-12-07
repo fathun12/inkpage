@@ -4,6 +4,7 @@ import "@/styles/admin-menu.css";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { askReveal } from "@/components/admin/panel/canvas-reveal";
 import { adminMenu, isItemActive, type MenuGroup } from "@/config/admin-menu";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -171,7 +172,12 @@ function Group({ group, pathname, tab, section, open, onToggle, onNavigate }: Gr
                     href={item.href}
                     className="bm-link"
                     aria-current={i === activeIdx ? "page" : undefined}
-                    onClick={onNavigate}
+                    onClick={() => {
+                      // The main panel of the screen you go to is brought into view when it appears.
+                      askReveal("list");
+                      askReveal("form");
+                      onNavigate();
+                    }}
                   >
                     <AdminIcon name={item.icon} />
                     <span className="bm-label">{item.label}</span>

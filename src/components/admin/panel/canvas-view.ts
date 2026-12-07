@@ -28,7 +28,13 @@ function load(): Record<string, CanvasView> {
   if (views) return views;
   const out: Record<string, CanvasView> = {};
   try {
-    const raw = window.localStorage.getItem(KEY);
+    // The view lives only as long as this tab (sessionStorage). The old permanent copy is removed once.
+    try {
+      window.localStorage.removeItem(KEY);
+    } catch {
+      // Nothing to remove.
+    }
+    const raw = window.sessionStorage.getItem(KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : {};
     if (typeof parsed === "object" && parsed !== null) {
       for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
@@ -45,7 +51,7 @@ function load(): Record<string, CanvasView> {
 
 function save(): void {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(load()));
+    window.sessionStorage.setItem(KEY, JSON.stringify(load()));
   } catch {
     // The view then only lasts until the page is closed.
   }

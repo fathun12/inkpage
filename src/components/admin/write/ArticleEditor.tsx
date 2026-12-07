@@ -12,6 +12,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import "katex/dist/katex.min.css";
 import { Button } from "@/components/ui/Button";
+import { askReveal } from "@/components/admin/panel/canvas-reveal";
 import { CloseEdit } from "@/components/admin/panel/EditLinks";
 import { FlashNotice } from "@/components/ui/FlashNotice";
 import { Toaster } from "@/components/ui/toast/Toaster";
@@ -376,6 +377,7 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
 
   function openDrawer() {
     if (!editor) return;
+    if (panel) askReveal(articleId ? `write-publish-${articleId}` : "write-publish");
     setDrawer({ title, subtitle, content: JSON.stringify(docOf(editor)) });
   }
 

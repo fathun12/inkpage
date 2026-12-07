@@ -9,7 +9,7 @@
 
 @media (min-width: 1024px) {
   .pn-row[data-split] {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    grid-template-columns: 26rem minmax(26rem, 1fr);
   }
   .pn-row:not([data-split]) {
     max-width: 34rem;
