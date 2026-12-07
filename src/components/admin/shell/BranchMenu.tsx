@@ -60,7 +60,7 @@ export function BranchMenu({ brand, username, children }: Props) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 font-mono text-sm text-ink-soft hover:text-ink"
           >
-            /{username}
+            Visit web
             <AdminIcon name="external" className="size-3.5" />
           </a>
           {children}
