@@ -29,9 +29,9 @@ export default async function OverviewPage() {
         <div>
           <h1 className="font-display text-4xl font-black">Overview</h1>
           <p className="mt-2 text-ink-soft">
-            Your page is live at{" "}
-            <a href={routes.profile(profile.username)} target="_blank" rel="noopener noreferrer" className="font-mono underline underline-offset-4">
-              /{profile.username}
+            Your page is live.{" "}
+            <a href={routes.profile(profile.username)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              Visit site
             </a>
           </p>
         </div>
