@@ -2,6 +2,7 @@
 
 import "@/styles/admin-rows.css";
 import { Fragment, useContext, useState, type FormEvent, type ReactNode } from "react";
+import { askReveal } from "@/components/admin/panel/canvas-reveal";
 import { Movable, raisePanel } from "@/components/admin/panel/Movable";
 import { PanelBlock } from "@/components/admin/panel/PanelBlock";
 import { PanelDirty } from "@/components/admin/panel/panel-dirty";
@@ -67,6 +68,7 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
     const free = slots.map((_, i) => i).find((i) => !used.includes(i));
     if (free === undefined) return;
     setUsed([...used, free].sort((a, b) => a - b));
+    askReveal(panelOf(free));
     show(panelOf(free));
     markDirty();
   };
@@ -83,7 +85,10 @@ export function RowSet({ noun, icon, filled, slots, titleFrom, metaFrom, fallbac
   const openRow = (i: number) => {
     const id = panelOf(i);
     if (open.includes(id)) raisePanel(id);
-    else show(id);
+    else {
+      askReveal(id);
+      show(id);
+    }
   };
 
   // What you type in an open row shows in its pill at once.

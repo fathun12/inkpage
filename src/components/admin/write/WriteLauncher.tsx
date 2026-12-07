@@ -3,6 +3,7 @@
 import "@/styles/admin-children.css";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { askReveal } from "@/components/admin/panel/canvas-reveal";
 import { hrefWith } from "@/components/admin/panel/edit-list";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 
@@ -31,7 +32,16 @@ export function WriteLauncher({ writeHref }: { writeHref: string }) {
         list of articles.
       </p>
       <div className="cp-pills">
-        <Link href={toggled} replace scroll={false} className="cp-pill" data-on={open ? "" : undefined}>
+        <Link
+          href={toggled}
+          replace
+          scroll={false}
+          className="cp-pill"
+          data-on={open ? "" : undefined}
+          onClick={() => {
+            if (!open) askReveal("list");
+          }}
+        >
           Write
         </Link>
         <Link href={writeHref} className="cp-pill">

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { addEditId, editScreen, hrefWith, NEW_ID, parseEditIds, removeEditId } from "./edit-list";
+import { askReveal } from "./canvas-reveal";
 import { raisePanel } from "./Movable";
 import { closePanel, openPanel } from "./panel-open";
 
@@ -33,6 +34,8 @@ export function PillLink({ id, className, children }: { id: string; className?: 
           raisePanel(`pn-${id}`);
           return;
         }
+        askReveal(`pn-${id}`);
+        askReveal("child");
         openPanel(screen, id);
       }}
     >
@@ -69,7 +72,16 @@ export function NewLink({ value = "1", className, children }: { value?: string; 
   const { pathname, params } = useScreen();
   const href = hrefWith(pathname, params, (next) => next.set("new", value));
   return (
-    <Link href={href} replace scroll={false} className={className}>
+    <Link
+      href={href}
+      replace
+      scroll={false}
+      className={className}
+      onClick={() => {
+        askReveal("pn-new");
+        askReveal("child");
+      }}
+    >
       {children}
     </Link>
   );

@@ -5,6 +5,7 @@ import "@/styles/admin-children.css";
 import { useContext, type ReactNode } from "react";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import type { AdminIconName } from "@/config/admin-menu";
+import { askReveal } from "./canvas-reveal";
 import { Movable } from "./Movable";
 import { PanelScope } from "./PanelIdentity";
 import { useOpenPanels } from "./useOpenPanels";
@@ -40,7 +41,10 @@ export function ChildPanels({ items, label }: { items: ChildDef[]; label: string
             className="cp-pill"
             data-on={open.includes(panelOf(item.id)) ? "" : undefined}
             aria-expanded={open.includes(panelOf(item.id))}
-            onClick={() => toggle(panelOf(item.id))}
+            onClick={() => {
+              if (!open.includes(panelOf(item.id))) askReveal(panelOf(item.id));
+              toggle(panelOf(item.id));
+            }}
           >
             <AdminIcon name="plus" className="size-3.5" />
             {item.label}

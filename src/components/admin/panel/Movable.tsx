@@ -11,6 +11,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { revealPanel, takeReveal } from "./canvas-reveal";
 import { getView } from "./canvas-view";
 import { getBoxes, setBox, subscribeBoxes, type PanelBox } from "./panel-layout";
 
@@ -21,10 +22,12 @@ const WIDE = "(min-width: 1024px)";
 // The panel you touched last goes on top. This is not saved.
 let topZ = 20;
 
-// Brings the panel with this DOM id to the front (a pill of a panel that is already open uses it).
+// Brings the panel with this DOM id to the front and into view (a pill of a panel that is already open uses it).
 export function raisePanel(domId: string): void {
   const el = document.getElementById(domId);
-  if (el) el.style.zIndex = String(++topZ);
+  if (!el) return;
+  el.style.zIndex = String(++topZ);
+  revealPanel(el);
 }
 
 type Mode = "move" | "x" | "xy";
@@ -71,10 +74,14 @@ export function Movable({ panelId, className, hidden, domId, cascade, children }
   const drag = useRef<Drag | null>(null);
   const self = useRef<HTMLElement | null>(null);
 
-  // A panel that opens (or comes back after a reload) goes on top of the others.
+  // A panel that opens (or comes back after a reload) goes on top of the others. If a click asked for it,
+  // the canvas also glides until the panel is in view. A reload asks for nothing, so it moves nothing.
   useEffect(() => {
-    if (!hidden && self.current) self.current.style.zIndex = String(++topZ);
-  }, [hidden]);
+    const el = self.current;
+    if (hidden || !el) return;
+    el.style.zIndex = String(++topZ);
+    if (takeReveal(panelId, domId)) revealPanel(el);
+  }, [hidden, panelId, domId]);
 
   const vars: Record<string, string> = {};
   if (cascade !== undefined) vars["--pn-i"] = String(cascade);

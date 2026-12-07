@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { addEditId, hrefWith, mergeTarget, parseEditIds } from "@/components/admin/panel/edit-list";
+import { askReveal } from "@/components/admin/panel/canvas-reveal";
 import { AdminIcon } from "@/components/admin/shell/AdminIcon";
 import { pushToast } from "@/components/ui/toast/toast-store";
 import type { ActionResult } from "@/types/form";
@@ -28,6 +29,9 @@ export function NewArticleButton({ action, local = false }: { action: () => Prom
                 for (const id of parseEditIds(made)) addEditId(next, id);
               })
             : mergeTarget(href, pathname, params);
+          for (const id of parseEditIds(new URL(href, "http://admin.local").searchParams.get("edit"))) {
+            askReveal(`pn-${id}`);
+          }
           router.replace(to, { scroll: false });
         }
       } catch {
