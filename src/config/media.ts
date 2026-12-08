@@ -42,6 +42,8 @@ export const mediaConfig = {
     // maxPx = longest side. quality 0 to 1. Raise either one if a picture ever looks soft.
     maxPx: 3200,
     quality: 0.92,
+    // The small copy the Gallery panel shows instead of the full file (made in the browser, see lib/site-image.ts).
+    thumb: { folder: "site-thumb", maxPx: 360, quality: 0.8, maxKb: 400 },
     types: [
       { mime: "image/jpeg", ext: "jpg" },
       { mime: "image/png", ext: "png" },

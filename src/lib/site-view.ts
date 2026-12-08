@@ -1,5 +1,6 @@
 import type { BackgroundView } from "@/config/background";
 import { itemLimits } from "@/config/item-data";
+import { mediaConfig } from "@/config/media";
 import { fileKey, hasAbout, resolvePage, type BlockPage, type SiteSettings } from "@/config/site-content";
 import type { Block, SocialItem } from "@/types/block";
 
@@ -10,6 +11,15 @@ export function mediaKind(url: string): MediaKind {
   if (/\.(mp4|webm)$/i.test(path)) return "video";
   if (/\.gif$/i.test(path)) return "gif";
   return "image";
+}
+
+// The address of the small copy of a Gallery photo: <user>/site/<id>.ext becomes <user>/site-thumb/<id>.webp.
+// null when the address is not an uploaded still picture of the site folder. Pure text work: browser and server both use it.
+export function siteThumbUrl(url: string): string | null {
+  const clean = url.split("?")[0].split("#")[0];
+  const m = /^(.*)\/([0-9a-f-]{36})\/([^/]+)\/([0-9a-f-]{36})\.(?:jpg|png|webp)$/i.exec(clean);
+  if (!m || m[3] !== mediaConfig.siteMedia.folder) return null;
+  return `${m[1]}/${m[2]}/${mediaConfig.siteMedia.thumb.folder}/${m[4]}.webp`;
 }
 
 // The credit (source) text written for a media, or null.

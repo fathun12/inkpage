@@ -9,10 +9,10 @@ import { mediaConfig } from "@/config/media";
 import { fileKey } from "@/config/site-content";
 import { uploadToSignedPath } from "@/lib/direct-upload";
 import { roleLabels } from "@/lib/item-data";
-import { prepareSiteImage } from "@/lib/site-image";
-import { mediaKind, type MediaKind } from "@/lib/site-view";
+import { makeSiteThumb, prepareSiteImage } from "@/lib/site-image";
+import { mediaKind, siteThumbUrl, type MediaKind } from "@/lib/site-view";
 import { itemRatios, type ItemFile, type ItemRatio } from "@/types/block";
-import type { VideoSignAction } from "@/types/media";
+import type { VideoSignAction, VideoSignResult } from "@/types/media";
 import { UploadBar, type UploadState } from "./UploadBar";
 
 type Props = {
@@ -30,7 +30,10 @@ type Props = {
   // Only for a Projects item: the address of the media chosen for the Stack layouts (null = automatic).
   // Left out = no Stack choice is shown.
   stackUrl?: string | null;
+  // Gallery page only: asks the server for permission to upload the small copy of a photo.
+  signThumb?: ThumbSignAction;
 };
+export type ThumbSignAction = (path: string, size: number) => Promise<VideoSignResult>;
 type Added = { path: string; preview: string; kind: MediaKind };
 type Entry = { token: string; preview: string; kind: MediaKind; fresh: boolean; ratio: ItemRatio; credit: string };
 type Note = { tone: "info" | "error"; text: string } | null;
@@ -42,16 +45,20 @@ const creditHint = "Credit or source (shown small, bottom right)";
 const smallButton =
   "border border-line px-2 py-1 font-mono text-[11px] uppercase tracking-widest hover:border-ink disabled:opacity-40";
 
-function Thumb({ src, kind }: { src: string; kind: MediaKind }) {
+function Thumb({ src, kind, small }: { src: string; kind: MediaKind; small?: boolean }) {
   const box = "ink-border aspect-video w-full bg-surface object-cover";
+  // small = show the small copy of a Gallery photo. A photo without one (uploaded before) shows the full file.
+  const [failed, setFailed] = useState(false);
   if (kind === "video") return <video src={`${src}#t=0.1`} muted preload="metadata" className={box} />;
-  return <Img src={src} className={box} />;
+  const thumb = small && !failed ? siteThumbUrl(src) : null;
+  return <Img src={thumb ?? src} className={box} onError={thumb ? () => setFailed(true) : undefined} />;
 }
 
 // Picks files for one slot of the website (hero, list background, gallery, About photo, a Projects item, a Writing image).
 // A file uploads straight to Storage as soon as it is picked. Only its storage path travels with the form,
 // and "Remove" boxes tell the server which saved files to drop.
-export function SiteMediaInput({ slot, current, max, sign, credits, files, inputId, noCredit, stackUrl }: Props) {
+export function SiteMediaInput({ slot, current, max, sign, credits, files, inputId, noCredit, stackUrl, signThumb }: Props) {
+  const thumbs = slot === "gallerypage" && signThumb !== undefined;
   const wrapRef = useRef<HTMLDivElement>(null);
   const { ask, dialog } = useCrop();
   const item = files !== undefined;
@@ -140,9 +147,22 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
           problems.push(`${file.name}: upload failed, ${failure}`);
           continue;
         }
+        // A Gallery photo also gets a small copy that the panel shows. If this fails the upload still counts:
+        // the panel then shows the full file.
+        let shown: File = ready;
+        if (thumbs && signThumb) {
+          setBar({ phase: "up", pct: null, label: `Making a thumbnail for ${file.name}${step}` });
+          const small = await makeSiteThumb(ready);
+          if (small) {
+            const slip = await signThumb(signed.path, small.size);
+            if (!("error" in slip) && !(await uploadToSignedPath(mediaConfig.bucket, slip.path, slip.token, small))) {
+              shown = small;
+            }
+          }
+        }
         done.push({
           path: signed.path,
-          preview: URL.createObjectURL(ready),
+          preview: URL.createObjectURL(shown),
           kind: mediaKind(`x.${signed.path.split(".").pop()}`),
         });
         if (ready !== file) {
@@ -328,7 +348,7 @@ export function SiteMediaInput({ slot, current, max, sign, credits, files, input
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {current.map((url) => (
             <li key={url} className="flex flex-col gap-1">
-              <Thumb src={url} kind={mediaKind(url)} />
+              <Thumb src={url} kind={mediaKind(url)} small={thumbs} />
               <label className="flex items-center gap-2 text-xs">
                 <input
                   type="checkbox"

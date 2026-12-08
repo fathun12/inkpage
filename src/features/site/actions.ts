@@ -18,7 +18,7 @@ import {
   type VisitItem,
 } from "@/config/site-content";
 import { requireUser } from "@/features/auth/queries";
-import { findSitePaths, signSiteUpload } from "@/features/media/upload";
+import { findSitePaths, signSiteThumb, signSiteUpload, sweepSiteThumbs } from "@/features/media/upload";
 import { getProfileById } from "@/features/profile/queries";
 import { field } from "@/lib/form";
 import { musicEmbed } from "@/lib/music";
@@ -194,6 +194,12 @@ const one = (url: string | null | undefined): string[] => (url ? [url] : []);
 export async function signSiteUploadAction(input: VideoSignInput): Promise<VideoSignResult> {
   const user = await requireUser();
   return signSiteUpload(user.id, input);
+}
+
+// Called by the browser before it uploads the small copy of a Gallery photo.
+export async function signSiteThumbAction(path: string, size: number): Promise<VideoSignResult> {
+  const user = await requireUser();
+  return signSiteThumb(user.id, typeof path === "string" ? path : "", typeof size === "number" ? size : 0);
 }
 
 function ok(message: string): ActionResult {
@@ -570,6 +576,8 @@ async function saveSite(formData: FormData): Promise<ActionResult> {
   }
 
   const leftover = await sweepKeeping(user.id, siteMediaUrls(next));
+  // Small copies of removed Gallery photos go too. Never part of the result: a failure is only logged.
+  if (tab === "gallery") await sweepSiteThumbs(user.id, siteMediaUrls(next)).catch(() => null);
   if (leftover) return ok(`${pagesTabLabels[tab]} saved, but old files could not be deleted from storage: ${leftover}`);
   return ok(`${pagesTabLabels[tab]} saved.`);
 }

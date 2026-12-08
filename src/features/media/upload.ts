@@ -10,6 +10,7 @@ import {
   r2SignPut,
   r2Size,
 } from "@/lib/r2";
+import { siteThumbUrl } from "@/lib/site-view";
 import { createClient } from "@/lib/supabase/server";
 import type { CardMedia } from "@/types/block";
 import type { VideoSignInput, VideoSignResult } from "@/types/media";
@@ -373,6 +374,21 @@ export async function signSiteUpload(userId: string, input: VideoSignInput): Pro
   return { path: made.path, token: made.token };
 }
 
+// Permission to upload the small copy of ONE site picture. The copy gets the id of the original, in its own folder.
+export async function signSiteThumb(userId: string, originalPath: string, size: number): Promise<VideoSignResult> {
+  const prefix = `${userId}/${siteRules.folder}/`;
+  const name = originalPath.startsWith(prefix) ? originalPath.slice(prefix.length) : "";
+  const match = /^([0-9a-f-]{36})\.(jpg|png|webp)$/.exec(name);
+  if (!match) return { error: "The thumbnail does not belong to a valid picture." };
+  const maxKb = siteRules.thumb.maxKb;
+  if (!Number.isFinite(size) || size <= 0 || size > maxKb * 1024) {
+    return { error: `The thumbnail is too large. The limit is ${maxKb} KB.` };
+  }
+  const made = await createPublicUpload(`${userId}/${siteRules.thumb.folder}/${match[1]}.webp`, "image/webp");
+  if ("error" in made) return made;
+  return { path: made.path, token: made.token };
+}
+
 // Checks that files uploaded by the browser really exist, belong to this user and are small enough.
 // Returns their public addresses in the same order.
 export async function findSitePaths(
@@ -405,6 +421,12 @@ export async function findSitePaths(
 // files that were uploaded but never saved, and files that were replaced or removed.
 export async function sweepSiteMedia(userId: string, keepUrls: string[]): Promise<string | null> {
   return sweepPublicFolder("sweepSiteMedia", `${userId}/${siteRules.folder}`, keepUrls);
+}
+
+// Deletes the small copies whose picture is not used any more (keepUrls = the pictures that stay).
+export async function sweepSiteThumbs(userId: string, keepUrls: string[]): Promise<string | null> {
+  const keep = keepUrls.map(siteThumbUrl).filter((u): u is string => u !== null);
+  return sweepPublicFolder("sweepSiteThumbs", `${userId}/${siteRules.thumb.folder}`, keep);
 }
 
 // ---- Small pictures that go straight from the browser to storage: Links card photo, card media, avatar ----

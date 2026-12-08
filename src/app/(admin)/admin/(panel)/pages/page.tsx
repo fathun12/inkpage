@@ -13,7 +13,7 @@ import { requireUser } from "@/features/auth/queries";
 import { deleteBlockResult, reorderBlocksResult, setBlockFlagResult } from "@/features/blocks/actions";
 import { getOwnBlocks } from "@/features/blocks/queries";
 import { getProfileById } from "@/features/profile/queries";
-import { saveSiteResult, signSiteUploadAction } from "@/features/site/actions";
+import { saveSiteResult, signSiteThumbAction, signSiteUploadAction } from "@/features/site/actions";
 import { saveProjectResult, saveWritingResult } from "@/features/site/items";
 import { savedText } from "@/lib/flash";
 import { ArticlesTab } from "./ArticlesTab";
@@ -116,7 +116,15 @@ export default async function PagesPage({ searchParams }: Props) {
           <ShopTab key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />
         </div>
       )}
-      {tab === "gallery" && <GalleryPageForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />}
+      {tab === "gallery" && (
+        <GalleryPageForm
+          key={formKey}
+          action={saveSiteResult}
+          sign={signSiteUploadAction}
+          signThumb={signSiteThumbAction}
+          site={site}
+        />
+      )}
       {tab === "about" && <AboutForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />}
       {tab === "footer" && <FooterForm key={formKey} action={saveSiteResult} sign={signSiteUploadAction} site={site} />}
     </div>

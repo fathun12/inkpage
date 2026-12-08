@@ -44,3 +44,32 @@ export async function prepareSiteImage(file: File): Promise<File> {
     return file;
   }
 }
+
+// A small WebP copy of a still picture for the admin panel (longest side thumb.maxPx). null for a GIF, a video,
+// an animated WebP or anything the browser cannot open: the panel then simply shows the full file.
+export async function makeSiteThumb(file: File): Promise<File | null> {
+  const { maxPx, quality } = mediaConfig.siteMedia.thumb;
+  if (!stills.includes(file.type)) return null;
+  try {
+    if (file.type === "image/webp" && (await isAnimatedWebp(file))) return null;
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await loadImage(url);
+      const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+      if (!blob || blob.type !== "image/webp") return null;
+      return new File([blob], "thumb.webp", { type: "image/webp" });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch {
+    return null;
+  }
+}

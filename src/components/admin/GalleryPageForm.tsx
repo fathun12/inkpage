@@ -7,12 +7,12 @@ import { fingerprint } from "./panel/fingerprint";
 import { MediaPanel } from "./panel/MediaPanel";
 import { PanelBlock } from "./panel/PanelBlock";
 import { PanelForm } from "./panel/PanelForm";
-import { SiteMediaInput } from "./SiteMediaInput";
+import { SiteMediaInput, type ThumbSignAction } from "./SiteMediaInput";
 
-type Props = { action: ResultAction; sign: VideoSignAction; site: SiteSettings };
+type Props = { action: ResultAction; sign: VideoSignAction; signThumb: ThumbSignAction; site: SiteSettings };
 
 // The texts and the photos of the Gallery page. Width and layout are set in Customize, page Gallery.
-export function GalleryPageForm({ action, sign, site }: Props) {
+export function GalleryPageForm({ action, sign, signThumb, site }: Props) {
   const gallery = site.galleryPage;
   return (
     <PanelForm resultAction={action} resetKey={fingerprint(gallery)} title="Gallery page" saveLabel="Save Gallery">
@@ -38,6 +38,7 @@ export function GalleryPageForm({ action, sign, site }: Props) {
             current={gallery.photos}
             max={siteLimits.galleryPhotos}
             sign={sign}
+            signThumb={signThumb}
             credits={site.credits}
             noCredit
           />
