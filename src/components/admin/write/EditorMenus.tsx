@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type CSSProperties } from "react";
 import { NodeSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu, FloatingMenu } from "@tiptap/react/menus";
@@ -182,10 +182,15 @@ export function EditorMenus({ editor, onPickImage }: { editor: Editor; onPickIma
   const rawLatex: unknown = mathNode?.attrs.latex;
   const mathLatex = typeof rawLatex === "string" ? rawLatex : "";
 
+  // Changing the attributes replaces the marker, and a replaced node loses its selection (the cursor drops next
+  // to it and this menu would close). The selection is put back on the marker in the same step.
   function setNote(runs: DocNode[], plain: string) {
+    const sel = editor.state.selection;
+    if (!(sel instanceof NodeSelection) || sel.node.type.name !== "footnote") return;
     editor
       .chain()
       .updateAttributes("footnote", { note: plain, runs: runs.length > 0 ? runs : null })
+      .setNodeSelection(sel.from)
       .run();
   }
 
@@ -424,10 +429,7 @@ export function EditorMenus({ editor, onPickImage }: { editor: Editor; onPickIma
             aria-expanded={plusOpen}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setPlusOpen((open) => !open)}
-            className={cn(
-              "grid size-8 place-items-center rounded-[10px] border border-line bg-surface text-ink-soft transition-[color,border-color,transform] duration-(--dur-fast) hover:border-ink hover:text-ink",
-              plusOpen && "rotate-45 border-ink text-ink",
-            )}
+            className="em-plus grid size-8 place-items-center rounded-[10px] border border-line bg-surface text-ink-soft hover:border-ink hover:text-ink aria-expanded:border-ink aria-expanded:text-ink"
           >
             <Glyph name="plus" />
           </button>
@@ -435,19 +437,20 @@ export function EditorMenus({ editor, onPickImage }: { editor: Editor; onPickIma
             <div
               role="toolbar"
               aria-label="Insert"
-              className={cn("absolute left-full top-1/2 ml-2 -translate-y-1/2", barClass)}
+              className={cn("em-bar absolute left-full top-1/2 ml-2 -translate-y-1/2", barClass)}
             >
-              {inserts.map((item) => (
-                <Tool
-                  key={item.label}
-                  label={item.label}
-                  onRun={() => {
-                    item.run();
-                    setPlusOpen(false);
-                  }}
-                >
-                  <Glyph name={item.icon} />
-                </Tool>
+              {inserts.map((item, i) => (
+                <span key={item.label} className="em-item" style={{ "--i": i } as CSSProperties}>
+                  <Tool
+                    label={item.label}
+                    onRun={() => {
+                      item.run();
+                      setPlusOpen(false);
+                    }}
+                  >
+                    <Glyph name={item.icon} />
+                  </Tool>
+                </span>
               ))}
             </div>
           )}

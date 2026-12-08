@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import "@/styles/footnote.css";
 
 // The pieces the floating menus of the editor share: icons, buttons and the one look of every floating bar
 // (the same surface, thin line, soft shadow and radius as the admin panels).
@@ -193,7 +194,7 @@ export function Tool({ label, hint, active = false, onRun, children }: ToolProps
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRun}
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-(--dur-fast)",
+        "grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg transition-colors duration-(--dur-fast)",
         active
           ? "bg-highlight text-ink shadow-[inset_0_0_0_1px_var(--c-ink)]"
           : "text-ink-soft hover:bg-highlight hover:text-ink",
@@ -216,7 +217,7 @@ export function Swatch({ label, color, active, onRun }: SwatchProps) {
       aria-pressed={active}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRun}
-      className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-highlight"
+      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-highlight"
     >
       <span
         className={cn(
