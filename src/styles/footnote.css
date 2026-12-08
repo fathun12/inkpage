@@ -74,3 +74,29 @@
     transition: none;
   }
 }
+
+/* The note box of the editor: no outline of any kind. When you type in it, a thin accent glow shows at its edge. */
+.fn-field,
+.fn-field:focus,
+.fn-field:focus-visible,
+.fn-field .ProseMirror,
+.fn-field .ProseMirror:focus,
+.fn-field .ProseMirror:focus-visible {
+  outline: none !important;
+}
+
+.fn-field {
+  transition: box-shadow 220ms ease;
+}
+
+.fn-field:focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c-accent, var(--c-ink)) 40%, transparent),
+    0 0 14px color-mix(in srgb, var(--c-accent, var(--c-ink)) 26%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-field {
+    transition: none;
+  }
+}

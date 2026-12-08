@@ -230,8 +230,10 @@
 }
 
 .article-prose sup[data-footnote].ProseMirror-selectednode {
-  outline: 1px solid var(--c-ink);
-  outline-offset: 2px;
+  outline: none;
+  border-radius: 0.25em;
+  background-color: color-mix(in srgb, var(--c-accent, var(--c-ink)) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent, var(--c-ink)) 18%, transparent);
 }
 
 .article-prose sup.fn-ref a {
