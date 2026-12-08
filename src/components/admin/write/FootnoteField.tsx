@@ -8,6 +8,7 @@ import { articleLimits } from "@/config/article";
 import { normalizeHref } from "@/lib/article-doc";
 import { cn } from "@/lib/utils";
 import type { DocNode } from "@/types/article";
+import { Divider, Glyph, Tool, fieldClass, hints } from "./ToolbarBits";
 import "@/styles/footnote.css";
 
 type Props = {
@@ -29,30 +30,8 @@ function runsOf(json: DocNode): DocNode[] {
   return (first?.content ?? []).filter((node) => node.type === "text" && Boolean(node.text));
 }
 
-type BtnProps = { label: string; active?: boolean; onRun: () => void; children?: React.ReactNode };
-
-// mousedown is cancelled so the click never steals the selection from the note.
-function Btn({ label, active = false, onRun, children }: BtnProps) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      aria-pressed={active}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onRun}
-      className={cn(
-        "inline-flex h-8 min-w-8 items-center justify-center px-2 text-sm transition-colors duration-(--dur-base)",
-        active ? "bg-ink text-bg" : "hover:bg-ink/10",
-      )}
-    >
-      {children ?? label}
-    </button>
-  );
-}
-
 // The box of a selected footnote: a tiny editor with one paragraph (bold, italic, underline, link).
-// The parent gives it a key per footnote, so it starts fresh each time.
+// The parent gives it a key per footnote, so it starts fresh each time. Icons only; the names are tooltips.
 export function FootnoteField({ runs, note, onChange, onDone, onRemove }: Props) {
   const changeRef = useRef(onChange);
   const doneRef = useRef(onDone);
@@ -114,7 +93,7 @@ export function FootnoteField({ runs, note, onChange, onDone, onRemove }: Props)
     },
   });
 
-  if (!editor) return <div className="h-8 w-72" />;
+  if (!editor) return <div className="h-8 w-64" />;
 
   function openLink() {
     const current = editor?.getAttributes("link").href;
@@ -142,7 +121,7 @@ export function FootnoteField({ runs, note, onChange, onDone, onRemove }: Props)
 
   return (
     <>
-      <div className={cn("fn-field max-h-28 w-72 overflow-y-auto px-3 py-1.5", linkOpen && "hidden")}>
+      <div className={cn("fn-field max-h-28 w-64 overflow-y-auto rounded-lg bg-highlight px-3 py-1.5", linkOpen && "hidden")}>
         <EditorContent editor={editor} />
       </div>
       {linkOpen ? (
@@ -164,31 +143,36 @@ export function FootnoteField({ runs, note, onChange, onDone, onRemove }: Props)
             placeholder="https://"
             aria-label="Link address"
             aria-invalid={linkError}
-            className="w-48 bg-transparent px-3 py-1.5 text-sm text-ink outline-none placeholder:text-ink-soft"
+            className={cn(fieldClass, "w-48", linkError && "outline outline-1 outline-accent")}
           />
-          {linkError && <span className="pr-2 text-xs">Not a link</span>}
-          <Btn label="Apply" onRun={applyLink} />
-          <Btn label="Cancel" onRun={() => setLinkOpen(false)} />
+          <Tool label="Apply link" onRun={applyLink}>
+            <Glyph name="check" />
+          </Tool>
+          <Tool label="Close" onRun={() => setLinkOpen(false)}>
+            <Glyph name="close" />
+          </Tool>
         </>
       ) : (
         <>
-          <Btn label="Bold" active={editor.isActive("bold")} onRun={() => editor.chain().focus().toggleBold().run()}>
-            <span className="font-bold">B</span>
-          </Btn>
-          <Btn label="Italic" active={editor.isActive("italic")} onRun={() => editor.chain().focus().toggleItalic().run()}>
-            <span className="font-display italic">I</span>
-          </Btn>
-          <Btn
-            label="Underline"
-            active={editor.isActive("underline")}
-            onRun={() => editor.chain().focus().toggleUnderline().run()}
-          >
-            <span className="underline underline-offset-2">U</span>
-          </Btn>
-          <Btn label="Link" active={editor.isActive("link")} onRun={openLink} />
-          <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-          <Btn label="Done" onRun={() => onDone()} />
-          <Btn label="Remove" onRun={onRemove} />
+          <Tool label="Bold" hint={hints.bold} active={editor.isActive("bold")} onRun={() => editor.chain().focus().toggleBold().run()}>
+            <Glyph name="bold" />
+          </Tool>
+          <Tool label="Italic" hint={hints.italic} active={editor.isActive("italic")} onRun={() => editor.chain().focus().toggleItalic().run()}>
+            <Glyph name="italic" />
+          </Tool>
+          <Tool label="Underline" hint={hints.underline} active={editor.isActive("underline")} onRun={() => editor.chain().focus().toggleUnderline().run()}>
+            <Glyph name="underline" />
+          </Tool>
+          <Tool label="Link" active={editor.isActive("link")} onRun={openLink}>
+            <Glyph name="link" />
+          </Tool>
+          <Divider />
+          <Tool label="Done" onRun={() => onDone()}>
+            <Glyph name="check" />
+          </Tool>
+          <Tool label="Remove footnote" onRun={onRemove}>
+            <Glyph name="trash" />
+          </Tool>
         </>
       )}
     </>
