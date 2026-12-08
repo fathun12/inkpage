@@ -8,7 +8,9 @@ import { lowlight } from "@/lib/lowlight";
 import type { DocMark, DocNode } from "@/types/article";
 
 // Footnotes are numbered in reading order while the text is drawn; the list goes under the article.
-type Ctx = { notes: string[] };
+// "runs" = the formatted note (bold, italic, underline, link); without it the note is plain text.
+type Note = { text: string; runs: DocNode[] | null };
+type Ctx = { notes: Note[] };
 
 // The part of lowlight's syntax tree (hast) that we draw: text and spans with class names.
 type Hast = { type: string; value?: string; properties?: { className?: unknown }; children?: Hast[] };
@@ -187,7 +189,8 @@ function renderNode(node: DocNode, key: string, ctx: Ctx): ReactNode {
     case "footnote": {
       const note = typeof node.attrs?.note === "string" ? node.attrs.note : "";
       if (!note) return null;
-      ctx.notes.push(note);
+      const runs = Array.isArray(node.attrs?.runs) ? (node.attrs.runs as DocNode[]) : null;
+      ctx.notes.push({ text: note, runs });
       const n = ctx.notes.length;
       return (
         <sup key={key} className="fn-ref">
@@ -220,7 +223,7 @@ export function ArticleBody({ doc }: { doc: DocNode }) {
           <ol>
             {ctx.notes.map((note, i) => (
               <li key={i} id={`fn-${i + 1}`}>
-                {note}{" "}
+                {note.runs ? note.runs.map((run, r) => renderNode(run, `fn${i}.${r}`, ctx)) : note.text}{" "}
                 <a href={`#fnref-${i + 1}`} aria-label="Back to the text">
                   ↩
                 </a>

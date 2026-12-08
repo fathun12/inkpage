@@ -117,6 +117,27 @@ function spanOf(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value > 1 && value <= articleLimits.tableCols ? value : 1;
 }
 
+// A formatted footnote: short pieces of text with bold, italic, underline or a link. Nothing else survives.
+const noteMarks = new Set(["bold", "italic", "underline", "link"]);
+
+function cleanNoteRuns(raw: unknown): DocNode[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: DocNode[] = [];
+  let size = 0;
+  for (const item of raw) {
+    if (typeof item !== "object" || item === null) continue;
+    const run = item as RawNode;
+    if (run.type !== "text" || typeof run.text !== "string") continue;
+    const text = run.text.replace(/\s+/g, " ").slice(0, articleLimits.footnote - size);
+    if (text === "") continue;
+    size += text.length;
+    const marks = cleanMarks(run.marks)?.filter((mark) => noteMarks.has(mark.type));
+    out.push(marks && marks.length > 0 ? { type: "text", text, marks } : { type: "text", text });
+    if (size >= articleLimits.footnote) break;
+  }
+  return out.length > 0 ? out : undefined;
+}
+
 type Budget = { nodes: number; images: number; userId?: string };
 
 function cleanNode(raw: unknown, depth: number, budget: Budget): DocNode | null {
@@ -141,9 +162,14 @@ function cleanNode(raw: unknown, depth: number, budget: Budget): DocNode | null 
     return { type: "image", attrs: caption ? { src, caption } : { src } };
   }
   if (n.type === "footnote") {
-    const note =
-      typeof n.attrs?.note === "string" ? n.attrs.note.replace(/\s+/g, " ").trim().slice(0, articleLimits.footnote) : "";
-    return note ? { type: "footnote", attrs: { note } } : null;
+    const runs = cleanNoteRuns(n.attrs?.runs);
+    const note = runs
+      ? runs.map((run) => run.text ?? "").join("").trim()
+      : typeof n.attrs?.note === "string"
+        ? n.attrs.note.replace(/\s+/g, " ").trim().slice(0, articleLimits.footnote)
+        : "";
+    if (!note) return null;
+    return { type: "footnote", attrs: runs ? { note, runs } : { note } };
   }
   if (n.type === "inlineMath" || n.type === "blockMath") {
     const latex = typeof n.attrs?.latex === "string" ? n.attrs.latex.trim().slice(0, articleLimits.latex) : "";

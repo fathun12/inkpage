@@ -6,6 +6,7 @@ import type { DocNode } from "@/types/article";
 import { ArticleBody } from "./ArticleBody";
 import { ReaderShell } from "./ReaderShell";
 import { LikeButton } from "./LikeButton";
+import { FootnotePeek } from "./FootnotePeek";
 import { ShareButtons } from "./ShareButtons";
 
 type Props = {
@@ -80,6 +81,7 @@ export function ArticleView({
         {cover && <Img src={cover} className="mt-8 aspect-2/1 w-full bg-surface object-cover" />}
         <div className="mt-10">
           <ArticleBody doc={doc} />
+          <FootnotePeek />
         </div>
         {tags && tags.length > 0 && (
           <div className="mt-10 flex flex-wrap gap-x-4 gap-y-2">
