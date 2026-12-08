@@ -98,6 +98,8 @@ export function BigName({ text, above, align, look, pinned }: Props) {
         colsEl.getBoundingClientRect().height -
         gap -
         1;
+      // The columns alone are already taller than the screen (a phone): one screen is not possible, so no limit.
+      if (left <= 0) return null;
       return Math.max(MIN_SIZE, Math.floor((left / boxEm) * 100) / 100);
     };
 
