@@ -248,7 +248,7 @@ export function EditorMenus({ editor, onPickImage }: { editor: Editor; onPickIma
   return (
     <>
       <BubbleMenu editor={editor} options={bubbleOptions} shouldShow={showBubble}>
-        <div role="toolbar" aria-label="Text formatting" className={barClass}>
+        <div role="toolbar" aria-label="Text formatting" data-note={footnoteOn ? "" : undefined} className={barClass}>
           {footnoteOn ? (
             <FootnoteField
               key={selection.from}

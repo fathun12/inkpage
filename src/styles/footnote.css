@@ -85,18 +85,20 @@
   outline: none !important;
 }
 
-.fn-field {
-  transition: box-shadow 220ms ease;
-}
-
-.fn-field:focus-within {
+/* The panel that holds the note (the whole bar) gets the accent glow at its edge, not the input inside it. */
+div[data-note][role="toolbar"] {
+  border-color: color-mix(in srgb, var(--c-accent, var(--c-ink)) 45%, var(--c-line));
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c-accent, var(--c-ink)) 40%, transparent),
-    0 0 14px color-mix(in srgb, var(--c-accent, var(--c-ink)) 26%, transparent);
+    0 0 0 3px color-mix(in srgb, var(--c-accent, var(--c-ink)) 16%, transparent),
+    0 0 22px color-mix(in srgb, var(--c-accent, var(--c-ink)) 24%, transparent),
+    0 16px 40px rgb(0 0 0 / 0.06);
+  transition:
+    box-shadow 220ms ease,
+    border-color 220ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fn-field {
+  div[data-note][role="toolbar"] {
     transition: none;
   }
 }
