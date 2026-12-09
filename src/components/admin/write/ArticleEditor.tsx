@@ -38,6 +38,7 @@ import type { SeriesOption } from "@/types/series";
 import { ArticleImage } from "./ArticleImage";
 import { ArticleCodeBlock } from "./ArticleCodeBlock";
 import { ArticleDirection, ArticleFootnote } from "./ArticleExtras";
+import { FootnoteList } from "./FootnoteList";
 import { ArticleTypography } from "./ArticleTypography";
 import { EditorMenus } from "./EditorMenus";
 import { PublishDrawer, type DrawerSnapshot } from "./PublishDrawer";
@@ -541,6 +542,7 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
         />
         <div className="relative mt-8" data-indent={indent ? "true" : undefined}>
           <EditorContent editor={editor} />
+          {editor && <FootnoteList editor={editor} />}
           {editor && <EditorMenus editor={editor} onPickImage={() => fileInput.current?.click()} />}
           <input
             ref={fileInput}
