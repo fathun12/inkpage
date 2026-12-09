@@ -30,6 +30,10 @@ const TAU = 0.16;
 const OVER = 0.12;
 // With the Pinned curtain the name never gets smaller than this (px), even on a very short screen.
 const MIN_SIZE = 48;
+// The one screen limit is used only when it keeps at least this share of the edge to edge size. Under it the footer
+// cannot fit one screen anyway (a phone), so the name stays as wide as the screen. This also keeps the size the same
+// when the address bar of a phone shows or hides and the height changes.
+const MIN_SHARE = 0.6;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -123,7 +127,7 @@ export function BigName({ text, above, align, look, pinned }: Props) {
       if (natural <= 0) return;
       let size = Math.floor((100 * lastW * 100) / natural) / 100;
       const limit = sizeLimit();
-      if (limit !== null && limit < size) {
+      if (limit !== null && limit < size && limit >= size * MIN_SHARE) {
         size = limit;
         boxEl.style.textAlign = "center";
       }
