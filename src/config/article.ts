@@ -35,6 +35,7 @@ export const articleConfig = {
 export const articleImages = {
   accept: "image/jpeg,image/png,image/webp",
   folder: "articles",
+  publicHost: "media.mfniam.com", // the R2 domain (R2_PUBLIC_URL). New pictures are stored there.
   maxPerArticle: 30,
   maxPx: 1600,
   quality: 0.82,

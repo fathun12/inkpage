@@ -45,13 +45,16 @@ export function isSafeHref(href: unknown): href is string {
 
 const bucketName = mediaConfig.bucket.replace(/[^\w-]/g, "");
 
-// A picture of an article lives in OUR bucket: .../public/<bucket>/<user>/articles/<article>/<file>.
-// With userId, it must also be that user's folder.
+const r2Host = articleImages.publicHost.replace(/\./g, "\\.");
+
+// A picture of an article lives in OUR storage, in one of two places:
+// Supabase (.../storage/v1/object/public/<bucket>/...) or R2 (https://<publicHost>/...).
+// Either way the rest is <user>/articles/<article>/<file>. With userId, it must also be that user's folder.
 export function isArticleImageSrc(src: unknown, userId?: string): src is string {
   if (typeof src !== "string" || src.length > 500) return false;
   const owner = userId && /^[0-9a-f-]{36}$/i.test(userId) ? userId : "[0-9a-f-]{36}";
   const pattern = new RegExp(
-    `^https://[^/\\s]+/storage/v1/object/public/${bucketName}/${owner}/${articleImages.folder}/[0-9a-f-]{36}/(?:cover-)?[0-9a-f-]{36}\\.(?:webp|jpg|png)$`,
+    `^https://(?:[^/\\s]+/storage/v1/object/public/${bucketName}|${r2Host})/${owner}/${articleImages.folder}/[0-9a-f-]{36}/(?:cover-)?[0-9a-f-]{36}\\.(?:webp|jpg|png)$`,
     "i",
   );
   return pattern.test(src);
