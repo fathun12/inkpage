@@ -119,9 +119,10 @@ div[data-note][role="toolbar"] {
   inset: -8px -6px;
 }
 
+/* box-shadow takes no room, so the line never reflows when a note opens. */
 .article-prose sup.fn-ref a[data-open] {
-  padding: 0.1em 0.45em;
   background-color: var(--c-accent, var(--c-ink));
+  box-shadow: 0 0 0 0.15em var(--c-accent, var(--c-ink));
   color: var(--c-bg);
 }
 
@@ -165,6 +166,8 @@ div[data-note][role="toolbar"] {
 
 /* Wide screens: in the right margin, part of the page, so it scrolls with the text. */
 .fn-panel[data-side] {
+  /* Under the site header (30) and the news bar (40), like the article text. */
+  z-index: 10;
   position: absolute;
   right: auto;
   bottom: auto;
