@@ -103,78 +103,107 @@ div[data-note][role="toolbar"] {
   }
 }
 
-/* Reader: the number. A bit of padding makes it easier to tap. */
+/* Reader: the number. The invisible ::after makes the tap area much bigger than the digit. */
 .article-prose sup.fn-ref a {
+  position: relative;
   padding: 0 0.2em;
-  border-radius: 0.25em;
+  border-radius: 1em;
   background-image: none;
   color: var(--c-accent, var(--c-ink));
+  cursor: pointer;
+}
+
+.article-prose sup.fn-ref a::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
 }
 
 .article-prose sup.fn-ref a[data-open] {
-  background-color: color-mix(in srgb, var(--c-accent, var(--c-ink)) 20%, transparent);
+  padding: 0.1em 0.45em;
+  background-color: var(--c-accent, var(--c-ink));
+  color: var(--c-bg);
 }
 
-/* Reader: hover preview and note panel. */
+/* Reader: the note, written like a note in the margin of a book. */
 .fn-hint,
 .fn-panel {
-  position: fixed;
   z-index: 60;
-  border: 1px solid var(--c-line);
-  border-radius: 12px;
-  background: var(--c-surface);
+  border-top: 1px solid var(--c-accent, var(--c-ink));
   color: var(--c-ink);
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  line-height: 1.65;
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.12);
+  font-family: var(--nf-f-newsreader), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .fn-hint {
+  position: fixed;
   width: min(320px, calc(100vw - 16px));
   max-height: 9.5rem;
   overflow: hidden;
-  padding: 0.6rem 0.85rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--c-bg);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.1);
   pointer-events: none;
 }
 
-/* Narrow screens: a card at the bottom. */
+/* Narrow screens: a sheet at the bottom. */
 .fn-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  left: 12px;
-  right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  max-width: 36rem;
   max-height: 55vh;
-  margin-inline: auto;
+  padding: 0.5rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background: var(--c-bg);
+  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.1);
+  animation: fn-in 280ms var(--ease-out, ease-out) both;
 }
 
-/* Wide screens: in the right margin. It stays there while the page scrolls. */
+/* Wide screens: in the right margin, part of the page, so it scrolls with the text. */
 .fn-panel[data-side] {
+  position: absolute;
   right: auto;
   bottom: auto;
   width: 288px;
-  max-height: min(28rem, calc(100vh - 104px));
-  margin: 0;
+  max-height: none;
+  padding: 0.5rem 0 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* The line that ties the note to the text column. */
+.fn-panel[data-side]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 100%;
+  width: 24px;
+  height: 1px;
+  background: var(--c-accent, var(--c-ink));
 }
 
 .fn-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--c-line);
-  padding: 0.5rem 0.6rem 0.5rem 1rem;
-  font-size: 0.75rem;
-  color: var(--c-ink-soft);
+}
+
+.fn-panel-head span {
+  color: var(--c-accent, var(--c-ink));
+  font-size: 2rem;
+  line-height: 1.2;
 }
 
 .fn-panel-head button {
   width: 2rem;
   height: 2rem;
-  border-radius: 8px;
   cursor: pointer;
+  color: var(--c-ink-soft);
+  font-family: var(--font-body);
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -187,7 +216,11 @@ div[data-note][role="toolbar"] {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.75rem 1rem;
+  padding-top: 0.25rem;
+}
+
+.fn-panel[data-side] .fn-panel-body {
+  overflow: visible;
 }
 
 .fn-panel-body a {
@@ -196,10 +229,28 @@ div[data-note][role="toolbar"] {
 }
 
 .fn-panel-go {
-  border-top: 1px solid var(--c-line);
-  padding: 0.65rem 1rem;
+  align-self: flex-start;
+  margin-top: 0.75rem;
+  color: var(--c-ink-soft);
+  font-family: var(--font-body);
   font-size: 0.8rem;
+}
+
+.fn-panel-go:hover {
   color: var(--c-accent, var(--c-ink));
+}
+
+@keyframes fn-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-panel {
+    animation: none;
+  }
 }
 
 /* "Go to note": keep the note clear of the header and mark it. */

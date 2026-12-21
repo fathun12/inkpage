@@ -95,10 +95,11 @@ export function FootnotePeek() {
       const edge = prose ? prose.getBoundingClientRect().right : 0;
       const r = a.getBoundingClientRect();
       const side = prose !== null && window.innerWidth - edge >= PANEL_W + 40;
-      // Beside the number, but never under the header or past the bottom of the screen.
-      const top = Math.max(88, Math.min(r.top - 8, window.innerHeight - 464));
+      // Level with the number, in page coordinates, so the note scrolls together with the text.
+      const top = r.top + r.height / 2 + window.scrollY;
+      const left = edge + window.scrollX + 24;
       // Same number again closes the panel.
-      setPanel((prev) => (prev && prev.n === n ? null : { n, side, top, left: edge + 24, byKey: e.detail === 0 }));
+      setPanel((prev) => (prev && prev.n === n ? null : { n, side, top, left, byKey: e.detail === 0 }));
     };
     // A new window width moves the column, so close. A phone's address bar only changes the height.
     let width = window.innerWidth;
@@ -155,10 +156,10 @@ export function FootnotePeek() {
       clone.querySelectorAll('a[href^="#fnref-"]').forEach((a) => a.remove());
       body.replaceChildren(...Array.from(clone.childNodes));
     }
-    if (panel.byKey) closeRef.current?.focus();
+    if (panel.byKey) closeRef.current?.focus({ preventScroll: true });
     return () => {
       anchor?.removeAttribute("data-open");
-      if (panel.byKey) anchor?.focus();
+      if (panel.byKey) anchor?.focus({ preventScroll: true });
     };
   }, [panel]);
 
@@ -179,7 +180,7 @@ export function FootnotePeek() {
           style={panel.side ? { top: panel.top, left: panel.left } : undefined}
         >
           <div className="fn-panel-head">
-            <span>Note {panel.n}</span>
+            <span>{panel.n}</span>
             <button ref={closeRef} type="button" aria-label="Close note" onClick={() => setPanel(null)}>
               &times;
             </button>
