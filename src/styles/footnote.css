@@ -102,3 +102,111 @@ div[data-note][role="toolbar"] {
     transition: none;
   }
 }
+
+/* Reader: the number. A bit of padding makes it easier to tap. */
+.article-prose sup.fn-ref a {
+  padding: 0 0.2em;
+  border-radius: 0.25em;
+  background-image: none;
+  color: var(--c-accent, var(--c-ink));
+}
+
+.article-prose sup.fn-ref a[data-open] {
+  background-color: color-mix(in srgb, var(--c-accent, var(--c-ink)) 20%, transparent);
+}
+
+/* Reader: hover preview and note panel. */
+.fn-hint,
+.fn-panel {
+  position: fixed;
+  z-index: 60;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.12);
+  overflow-wrap: anywhere;
+}
+
+.fn-hint {
+  width: min(320px, calc(100vw - 16px));
+  max-height: 9.5rem;
+  overflow: hidden;
+  padding: 0.6rem 0.85rem;
+  pointer-events: none;
+}
+
+/* Narrow screens: a card at the bottom. */
+.fn-panel {
+  display: flex;
+  flex-direction: column;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 36rem;
+  max-height: 55vh;
+  margin-inline: auto;
+}
+
+/* Wide screens: in the right margin. It stays there while the page scrolls. */
+.fn-panel[data-side] {
+  right: auto;
+  bottom: auto;
+  width: 288px;
+  max-height: min(28rem, calc(100vh - 104px));
+  margin: 0;
+}
+
+.fn-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--c-line);
+  padding: 0.5rem 0.6rem 0.5rem 1rem;
+  font-size: 0.75rem;
+  color: var(--c-ink-soft);
+}
+
+.fn-panel-head button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.fn-panel-head button:hover {
+  color: var(--c-ink);
+}
+
+.fn-panel-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1rem;
+}
+
+.fn-panel-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fn-panel-go {
+  border-top: 1px solid var(--c-line);
+  padding: 0.65rem 1rem;
+  font-size: 0.8rem;
+  color: var(--c-accent, var(--c-ink));
+}
+
+/* "Go to note": keep the note clear of the header and mark it. */
+.article-notes li {
+  scroll-margin-top: 7rem;
+}
+
+.article-notes li:target {
+  color: var(--c-ink);
+}

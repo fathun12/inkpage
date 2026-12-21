@@ -95,12 +95,18 @@ export function FootnotePeek() {
       const edge = prose ? prose.getBoundingClientRect().right : 0;
       const r = a.getBoundingClientRect();
       const side = prose !== null && window.innerWidth - edge >= PANEL_W + 40;
+      // Beside the number, but never under the header or past the bottom of the screen.
+      const top = Math.max(88, Math.min(r.top - 8, window.innerHeight - 464));
       // Same number again closes the panel.
-      setPanel((prev) =>
-        prev && prev.n === n
-          ? null
-          : { n, side, top: r.top + window.scrollY - 8, left: edge + window.scrollX + 24, byKey: e.detail === 0 },
-      );
+      setPanel((prev) => (prev && prev.n === n ? null : { n, side, top, left: edge + 24, byKey: e.detail === 0 }));
+    };
+    // A new window width moves the column, so close. A phone's address bar only changes the height.
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      setPanel(null);
+      setHint(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPanel(null);
@@ -121,6 +127,7 @@ export function FootnotePeek() {
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerup", onPointerUp);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
     return () => {
       window.clearTimeout(showTimer);
       window.clearTimeout(hideTimer);
@@ -132,6 +139,7 @@ export function FootnotePeek() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
