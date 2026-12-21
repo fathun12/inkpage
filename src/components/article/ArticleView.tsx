@@ -96,7 +96,7 @@ export function ArticleView({
             ))}
           </div>
         )}
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-line pt-6">
+        <div className="mt-10 flex flex-wrap items-center gap-x-1 gap-y-3 border-t border-line pt-6">
           {like && <LikeButton articleId={like.articleId} initialLiked={like.liked} initialCount={like.count} />}
           <ShareButtons url={shareUrl ?? null} title={title} />
         </div>

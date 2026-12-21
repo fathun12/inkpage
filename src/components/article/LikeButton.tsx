@@ -30,14 +30,14 @@ export function LikeButton({ articleId, initialLiked, initialCount }: Props) {
   const label = state.liked ? "Unlike" : "Like";
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="-ml-[7px] flex items-center gap-3">
       <button
         type="button"
         onClick={click}
         aria-pressed={state.liked}
         aria-label={label}
         title={label}
-        className={`inline-flex h-8 items-center gap-2 rounded-full pr-1 font-mono text-[11px] tracking-widest transition-colors hover:text-ink ${
+        className={`inline-flex h-8 items-center gap-2 rounded-full px-[7px] font-mono text-[11px] tracking-widest transition-colors hover:text-ink ${
           state.liked ? "text-ink" : "text-ink-soft"
         }`}
       >
