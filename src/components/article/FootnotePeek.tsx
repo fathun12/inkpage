@@ -91,23 +91,24 @@ export function FootnotePeek() {
       e.preventDefault();
       window.clearTimeout(showTimer);
       setHint(null);
+      setPanel((prev) => (prev && prev.n === n ? null : { n, byKey: e.detail === 0, ...place(a) }));
+    };
+    const place = (a: HTMLAnchorElement) => {
       const prose = a.closest(".article-prose");
       const edge = prose ? prose.getBoundingClientRect().right : 0;
       const r = a.getBoundingClientRect();
-      const side = prose !== null && window.innerWidth - edge >= PANEL_W + 40;
-      // Level with the number, in page coordinates, so the note scrolls together with the text.
-      const top = r.top + r.height / 2 + window.scrollY;
-      const left = edge + window.scrollX + 24;
-      // Same number again closes the panel.
-      setPanel((prev) => (prev && prev.n === n ? null : { n, side, top, left, byKey: e.detail === 0 }));
+      return {
+        side: prose !== null && window.innerWidth - edge >= PANEL_W + 40,
+        top: r.top + r.height / 2 + window.scrollY,
+        left: edge + window.scrollX + 24,
+      };
     };
-    // A new window width moves the column, so close. A phone's address bar only changes the height.
-    let width = window.innerWidth;
     const onResize = () => {
-      if (window.innerWidth === width) return;
-      width = window.innerWidth;
-      setPanel(null);
       setHint(null);
+      setPanel((prev) => {
+        const a = prev && document.getElementById(`fnref-${prev.n}`);
+        return prev && a instanceof HTMLAnchorElement ? { ...prev, ...place(a) } : null;
+      });
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPanel(null);
