@@ -49,6 +49,7 @@ export type ItemLink = { label: string; url: string };
 
 // Extra per-type data stored in blocks.data (jsonb).
 export type BlockData = {
+  me?: boolean;
   images?: string[]; // gallery
   items?: SocialItem[]; // socials
   target?: string; // countdown, ISO date

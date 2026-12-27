@@ -9,7 +9,7 @@ import { getPublicBlocks } from "@/features/blocks/queries";
 import { getProfileByUsername } from "@/features/profile/queries";
 import { fetchSteam } from "@/features/site/steam";
 import { personLd } from "@/lib/person-ld";
-import { creditOf, socialsOf } from "@/lib/site-view";
+import { creditOf } from "@/lib/site-view";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,7 +37,7 @@ export default async function AboutPage({ params }: Props) {
     fetchSteam(site.steamId),
     site.steamId2 ? fetchSteam(site.steamId2) : Promise.resolve(null),
   ]);
-  const person = personLd(profile, site, socialsOf(blocks));
+  const person = personLd(profile, site, blocks);
   const url = cleanUrl(profile.username, "/about");
 
   return (

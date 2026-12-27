@@ -171,6 +171,7 @@ async function saveProject(formData: FormData): Promise<ActionResult> {
   if (stackUrl && ordered.includes(stackUrl)) data.stackMedia = stackUrl;
   // Older card media is kept as it is.
   if (current?.data?.media) data.media = current.data.media;
+  if (current?.data?.me) data.me = true;
 
   // image_url is empty from now on: an older cover image is now the first file of the list.
   const row = {

@@ -1,19 +1,20 @@
 import { cleanUrl } from "@/config/seo";
 import { hasAbout, type SiteSettings } from "@/config/site-content";
-import type { SocialItem } from "@/types/block";
+import { socialsOf } from "@/lib/site-view";
+import type { Block } from "@/types/block";
 
 type Who = { username: string; display_name: string; bio?: string | null };
 
 // The author as search engines read it: one Person with a fixed id, so every page points to the same person.
 // null when the account has no clean address (only the owner's account has one).
-// socials = the Social links block, so the profiles of the owner on other sites are listed as "sameAs".
-export function personLd(who: Who, site: SiteSettings, socials: SocialItem[] = []): Record<string, unknown> | null {
+export function personLd(who: Who, site: SiteSettings, blocks: Block[] = []): Record<string, unknown> | null {
   const home = cleanUrl(who.username, "/");
   if (!home) return null;
   const about = hasAbout(site) ? cleanUrl(who.username, "/about") : null;
   const profiles = [
     site.githubUser ? `https://github.com/${site.githubUser}` : null,
-    ...socials.map((s) => s.url),
+    ...socialsOf(blocks).map((s) => s.url),
+    ...blocks.filter((b) => b.type === "link" && b.data.me === true).map((b) => b.url),
   ].filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url));
   const sameAs = [...new Set(profiles)];
   return {

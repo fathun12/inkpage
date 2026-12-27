@@ -24,10 +24,10 @@ type Props = {
 
 const imageHint = `JPG, PNG or WebP, up to ${mediaConfig.maxMb} MB.`;
 
-function Check({ name, value, label }: { name: string; value?: string; label: string }) {
+function Check({ name, value, label, checked }: { name: string; value?: string; label: string; checked?: boolean }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" name={name} value={value} className="accent-accent" />
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="accent-accent" />
       {label}
     </label>
   );
@@ -228,6 +228,13 @@ export function BlockFields({ type, block, gifFree, sign, discard }: Props) {
       {showsPage && (
         <PanelBlock kind="options">
           <PageSelect id={`${uid}-page`} value={block ? resolvePage(block.page) : undefined} />
+          {type === "link" && (
+            <>
+              <input type="hidden" name="me_field" value="1" />
+              <Check name="me" label="This is my profile" checked={block?.data.me === true} />
+              <p className="text-xs text-ink-soft">Tells search engines this link is your own profile. Visitors see no change.</p>
+            </>
+          )}
         </PanelBlock>
       )}
     </>

@@ -140,6 +140,7 @@ function toRow(
   if (v.type === "gallery") data.images = images;
   if (v.type === "socials") data.items = toSocialItems(splitLines(v.links));
   if (v.type === "countdown") data.target = localInputToIso(v.target) ?? undefined;
+  if (v.type === "link" && (v.meShown ? v.me : current?.me)) data.me = true;
   // The media comes from planMedia, so saving a block never drops it.
   if (hasImage && media) data.media = media;
   // Home flag, shape and download links are set on the Pages screen (item_fields=1).

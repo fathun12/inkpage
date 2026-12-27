@@ -45,7 +45,6 @@ import {
   homeWriting,
   listBlocks,
   resolveHomeMedia,
-  socialsOf,
 } from "@/lib/site-view";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -397,7 +396,7 @@ export default async function HomePage({ params }: Props) {
     ),
   };
 
-  const person = personLd(profile, site, socialsOf(blocks));
+  const person = personLd(profile, site, blocks);
   const home = cleanUrl(profile.username, "/");
 
   return (

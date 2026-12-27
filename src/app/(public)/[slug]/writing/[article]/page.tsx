@@ -15,7 +15,6 @@ import { getSeriesByIds } from "@/features/series/queries";
 import { pickMoreFrom } from "@/lib/more-from";
 import { personLd } from "@/lib/person-ld";
 import { buildSeriesCards } from "@/lib/series-view";
-import { socialsOf } from "@/lib/site-view";
 
 type Props = { params: Promise<{ slug: string; article: string }> };
 
@@ -49,7 +48,7 @@ export default async function ArticlePage({ params }: Props) {
 
   const site = readSite(profile.site);
   const aboutPage = hasAbout(site);
-  const person = personLd(profile, site, socialsOf(await getPublicBlocks(profile.id)));
+  const person = personLd(profile, site, await getPublicBlocks(profile.id));
   const url = cleanUrl(profile.username, `/writing/${articleSlug}`);
 
   // Every live article: the series card and "More from" are made from this list.
