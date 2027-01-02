@@ -81,16 +81,9 @@ const stateLabels: Record<ArticleState, string> = { draft: "Draft", scheduled: "
 
 type AutoProps = { value: string; onChange: (value: string) => void; onEnter: () => void };
 
-// A title box that grows with its text.
 function AutoTextarea({ value, onChange, onEnter }: AutoProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<number | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [value]);
   // After a typing rule changed the text, the caret goes back right after the typed character.
   useLayoutEffect(() => {
     const el = ref.current;
@@ -118,7 +111,7 @@ function AutoTextarea({ value, onChange, onEnter }: AutoProps) {
           onEnter();
         }
       }}
-      className="w-full resize-none overflow-hidden bg-transparent font-display text-4xl font-semibold leading-tight tracking-tight outline-none placeholder:text-ink-soft sm:text-5xl"
+      className="field-sizing-content w-full resize-none overflow-hidden bg-transparent font-display text-4xl font-semibold leading-tight tracking-tight outline-none placeholder:text-ink-soft sm:text-5xl"
     />
   );
 }
@@ -517,7 +510,7 @@ export function ArticleEditor({ initial, username, backHref, viewHref, previewHr
       )}
 
       <main
-        className={panel ? "pn-body" : "mx-auto w-full max-w-2xl px-5 pb-40 pt-10 sm:px-8"}
+        className={panel ? "pn-body *:shrink-0" : "mx-auto w-full max-w-2xl px-5 pb-40 pt-10 sm:px-8"}
         style={panel ? { paddingBottom: "10rem" } : undefined}
       >
         <AutoTextarea value={title} onChange={onTitle} onEnter={() => subtitleInput.current?.focus()} />
